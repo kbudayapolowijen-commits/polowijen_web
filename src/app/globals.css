@@ -1,31 +1,60 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   Kampung Budaya Polowijen — "Veld & Warm Sand" design system
+   Architecture adopted from the Tengile MalaMala editorial layout:
+   full-canvas container, 4/12-col grid, serif display + Inter UI,
+   warm linen ground, olive ink, geometric bamboo strip.
+   ========================================================================= */
+
 :root {
-  /* Light Mode: Limestone Courtyard (@docs/style.md) */
-  --ground: #F4F3EF;
-  --surface: #EAE8E1;
-  --curtain: #DEDAD0;
-  --glass: rgba(244, 243, 239, 0.84);
-  --ink: #121316;
-  --muted: #52555E;
-  --line: rgba(18, 19, 22, 0.12);
-  --accent: #C83E2B;
-  --accent-fg: #FAF8F5;
-  --jade: #1F5E4B;
+  /* Palette */
+  --ground: #f5eee9;      /* warm linen */
+  --surface: #fbf8f6;     /* alabaster cream */
+  --surface-alt: #e3e1d4; /* sage sand */
+  --ink: #373f1d;         /* deep olive bark */
+  --accent: #5c6e21;      /* veld green */
+  --accent-hover: #48561a;
+  --accent-soft: #788843;
+  --muted: #8f8f7d;
+  --forest: #242d23;
+  --jade: #00443b;        /* bamboo deep teal */
+  --gold: #8f8500;        /* bamboo gold */
+  --line: #e3e1d4;
+  --glass: rgba(245, 238, 233, 0.82);
+  --accent-fg: #fbf8f6;
+  --curtain: #e3e1d4;
+
+  /* Fluid canvas (rem-based; deliberately NOT the 10px root trick so
+     Tailwind utilities keep their native scale) */
+  --gutter: 2.4rem;
+  --grid-gap: 1.6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  /* Type */
+  --step-suptitle: 0.6875rem;
+  --step-body: 1rem;
+  --step-lead: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  --step-h3: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  --step-h2: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  --step-h1: clamp(2.5rem, 1.2rem + 6.2vw, 7rem);
+  --step-quote: clamp(1.75rem, 1.1rem + 3vw, 3.5rem);
 }
 
-html.dark {
-  /* Dark Mode: Wayang Night (@docs/style.md) */
-  --ground: #0B0C0E;
-  --surface: #131519;
-  --curtain: #1B1E24;
-  --glass: rgba(19, 21, 25, 0.84);
-  --ink: #F2EFE9;
-  --muted: #9CA0AB;
-  --line: rgba(242, 239, 233, 0.12);
-  --accent: #E0533C;
-  --accent-fg: #0B0C0E;
-  --jade: #348F73;
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 3.2rem;
+    --grid-gap: 2.4rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --gutter: 4.8rem;
+  }
 }
 
 @layer base {
@@ -33,52 +62,470 @@ html.dark {
     background-color: var(--ground);
     color: var(--ink);
     font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
     scroll-behavior: auto;
-    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body {
     background-color: var(--ground);
     color: var(--ink);
+    font-size: var(--step-body);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
     overflow-x: hidden;
     min-height: 100dvh;
   }
 
   ::selection {
     background-color: var(--accent);
-    color: #FAF8F5;
+    color: var(--accent-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
+/* ---------------------------------------------------------------- Typography */
+
 .font-display {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 .font-mono-tech {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
 }
 
-/* Fluid Typography Scales (@docs/style.md & @awwwards) */
 .text-hero-fluid {
-  font-size: clamp(2.4rem, 5vw + 0.9rem, 5.15rem);
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--step-h1);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  text-wrap: balance;
 }
 
 .text-section-fluid {
-  font-size: clamp(1.85rem, 3.2vw + 0.75rem, 3.4rem);
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--step-h2);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 400;
 }
 
 .text-card-fluid {
-  font-size: clamp(1.25rem, 1.4vw + 0.5rem, 1.7rem);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--step-h3);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 400;
 }
 
-/* Reduced Motion Accessibility Guard (@gsap-core & @awwwards) */
+.text-lead {
+  font-size: var(--step-lead);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.text-quote {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--step-quote);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.suptitle {
+  font-size: var(--step-suptitle);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------- Layout */
+
+.kbp-container,
+.phi-container,
+.phi-container-narrow {
+  width: calc(100% - (var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.phi-container-narrow {
+  max-width: 68rem;
+}
+
+/* Mobile: single stacked column. Desktop: 12-col editorial canvas. */
+.kbp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-gap);
+}
+
+@media (min-width: 1024px) {
+  .kbp-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  /* Column helpers are desktop-only; on mobile the grid is already 1 column. */
+  .col-1-2 { grid-column: 1 / span 2; }
+  .col-1-3 { grid-column: 1 / span 3; }
+  .col-1-4 { grid-column: 1 / span 4; }
+  .col-1-5 { grid-column: 1 / span 5; }
+  .col-1-6 { grid-column: 1 / span 6; }
+  .col-1-7 { grid-column: 1 / span 7; }
+  .col-1-8 { grid-column: 1 / span 8; }
+  .col-2-11 { grid-column: 2 / span 10; }
+  .col-5-7 { grid-column: 5 / span 3; }
+  .col-7-9 { grid-column: 7 / span 3; }
+  .col-7-10 { grid-column: 7 / span 4; }
+  .col-7-11 { grid-column: 7 / span 5; }
+  .col-7-12 { grid-column: 7 / span 6; }
+  .col-8-9 { grid-column: 8 / span 2; }
+  .col-8-12 { grid-column: 8 / span 5; }
+  .col-9-12 { grid-column: 9 / span 4; }
+  .col-10-12 { grid-column: 10 / span 3; }
+
+  /* Auto-flow spans for repeated cards (explicit col-X-Y would overlap) */
+  .span-3 { grid-column: span 3 / span 3; }
+  .span-4 { grid-column: span 4 / span 4; }
+  .span-5 { grid-column: span 5 / span 5; }
+  .span-6 { grid-column: span 6 / span 6; }
+}
+
+.phi-section {
+  padding-block: clamp(4.5rem, 8vw, 9rem);
+}
+
+.phi-card-pad {
+  padding: clamp(1.25rem, 2vw, 2rem);
+}
+
+/* Legacy golden-ratio grid helpers remapped to the 12-col canvas */
+.phi-grid-major-left,
+.phi-grid-major-right {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 3.4vw, 3.5rem);
+}
+
+@media (min-width: 1024px) {
+  .phi-grid-major-left {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .phi-grid-major-right {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.phi-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 768px) {
+  .phi-bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .phi-col-major { grid-column: span 7 / span 7; }
+  .phi-col-minor { grid-column: span 5 / span 5; }
+}
+
+/* ------------------------------------------------------------------ Elements */
+
+@layer components {
+/* Dual-box pill button: label box + arrow box (Tengile ButtonPill) */
+.btn-pill {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.btn-pill > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+}
+
+.btn-pill > span:last-child {
+  padding-inline: 0.65rem;
+  border-radius: 2px;
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out),
+    border-radius 0.45s var(--ease-out);
+}
+
+.btn-pill:hover > span,
+.btn-pill:focus-visible > span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn-pill:hover > span:last-child {
+  border-radius: 999px;
+}
+
+.btn-pill--solid > span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn-pill--solid:hover > span {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Flat pill chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.chip--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.chip--jade {
+  background: var(--jade);
+  border-color: var(--jade);
+  color: var(--accent-fg);
+}
+
+/* Geometric bamboo strip (Polowijen motif) */
+.bamboo {
+  height: 12px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 14px,
+    var(--forest) 14px 20px,
+    var(--gold) 20px 26px,
+    var(--forest) 26px 32px
+  );
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+/* Portrait editorial card (ActionCard 460/560) */
+.action-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface-alt);
+  aspect-ratio: 460 / 560;
+}
+
+.action-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-expo);
+}
+
+.action-card:hover > img {
+  transform: scale(1.06);
+}
+
+.action-card__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(36, 45, 35, 0.82) 0%,
+    rgba(36, 45, 35, 0.22) 42%,
+    rgba(36, 45, 35, 0.05) 100%
+  );
+}
+
+.action-card__foot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem;
+  color: var(--surface);
+}
+
+/* Media placeholder / lazy image ground */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.media-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aspect-phi-landscape {
+  aspect-ratio: 16 / 10;
+}
+
+.aspect-phi-hero {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 1024px) {
+  .aspect-phi-hero {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+.phi-package-card {
+  width: 100%;
+}
+
+/* Form controls on the warm ground */
+.field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  transition: border-color 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.field-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+}
+
+/* -------------------------------------------------------------- Scroll reveal */
+
+[data-in-view] .appear-blur-in {
+  animation: kbp-blur-in 1s var(--ease-out) both;
+}
+
+[data-in-view] .appear-scale-in {
+  animation: kbp-scale-in 2s var(--ease-expo) both;
+}
+
+@keyframes kbp-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes kbp-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Native sticky parallax cover (no JS clock, no layout thrash) */
+.cover-stage {
+  position: relative;
+  height: 200dvh;
+}
+
+.cover-stage__inner {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ Utilities */
+
+.rule {
+  height: 1px;
+  background: var(--line);
+}
+
+.marquee-track {
+  display: flex;
+  gap: var(--grid-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: var(--gutter);
+  padding-bottom: 0.5rem;
+}
+
+.marquee-track::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee-track > * {
+  scroll-snap-align: start;
+  flex: 0 0 min(78vw, 26rem);
+}
+
+@media (min-width: 1024px) {
+  .marquee-track > * {
+    flex-basis: 33.333%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

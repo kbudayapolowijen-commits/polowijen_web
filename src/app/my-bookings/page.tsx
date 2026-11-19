@@ -1,0 +1,165 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarBlank,
+  PlusCircle,
+  Ticket,
+  UsersThree,
+} from "@phosphor-icons/react/dist/ssr";
+import { sql } from "@/db";
+import { getSessionUser } from "@/lib/auth";
+import { formatRupiah } from "@/lib/booking-rules";
+import { Navbar } from "@/components/Navbar";
+
+export const dynamic = "force-dynamic";
+
+export default async function MyBookingsPage() {
+  const user = await getSessionUser();
+  if (!user) {
+    redirect("/auth");
+  }
+
+  const bookings = await sql`
+    SELECT
+      b.id,
+      b.booking_code,
+      b.visit_date::text AS visit_date,
+      b.institution_name,
+      b.pax_count,
+      b.total_price,
+      b.status,
+      b.created_at::text AS created_at,
+      p.name AS package_name,
+      p.price_type
+    FROM bookings b
+    JOIN packages p ON p.id = b.package_id
+    WHERE b.user_id = ${user.id} OR LOWER(b.coordinator_email) = ${user.email.toLowerCase()}
+    ORDER BY b.visit_date DESC, b.id DESC
+    LIMIT 50
+  `;
+
+  return (
+    <main className="min-h-[100dvh] bg-[var(--ground)]">
+      <Navbar user={user} />
+
+      <div className="phi-container-narrow pt-26 pb-20">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link
+              href="/"
+              className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
+            >
+              <ArrowLeft size={14} weight="bold" />
+              <span>Kembali ke Beranda</span>
+            </Link>
+            <h1 className="font-display text-section-fluid font-extrabold text-[var(--ink)]">
+              Riwayat Kunjungan Rombongan Saya.
+            </h1>
+            <p className="text-sm text-[var(--muted)]">
+              Terdaftar sebagai <strong className="text-[var(--ink)]">{user.name}</strong> ({user.email})
+            </p>
+          </div>
+
+          <Link
+            href="/book/paket-edukasi"
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5"
+          >
+            <PlusCircle size={18} weight="bold" />
+            <span>Buat Reservasi Baru</span>
+          </Link>
+        </div>
+
+        {bookings.length === 0 ? (
+          <div className="rounded-[2px] border border-[var(--line)] bg-[var(--surface)] p-12 text-center">
+            <Ticket size={42} className="mx-auto mb-3 text-[var(--muted)]" />
+            <h2 className="font-display mb-2 text-lg font-bold text-[var(--ink)]">
+              Belum Ada Riwayat Reservasi Kunjungan
+            </h2>
+            <p className="mx-auto mb-6 max-w-md text-xs leading-relaxed text-[var(--muted)]">
+              Pilih salah satu dari 6 Paket Layanan Budaya Polowijen untuk
+              menjadwalkan kunjungan edukasi grup (10–30 peserta).
+            </p>
+            <Link
+              href="/book/paket-edukasi"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-semibold text-white"
+            >
+              <span>Jelajahi &amp; Pesan Paket</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {bookings.map((b) => {
+              const badge =
+                b.status === "CONFIRMED"
+                  ? "bg-[var(--jade)] text-white"
+                  : b.status === "WAITING_VERIFICATION"
+                  ? "bg-amber-600 text-white"
+                  : b.status === "CANCELLED"
+                  ? "bg-red-600 text-white"
+                  : "bg-[var(--accent)] text-white";
+
+              return (
+                <article
+                  key={b.id}
+                  className="flex flex-col justify-between rounded-[2px] border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]"
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="font-mono-tech text-sm font-extrabold text-[var(--ink)]">
+                        {b.booking_code}
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 font-mono-tech text-[10px] font-bold ${badge}`}
+                      >
+                        {b.status}
+                      </span>
+                    </div>
+
+                    <h2 className="font-display text-lg font-bold text-[var(--ink)]">
+                      {b.package_name}
+                    </h2>
+                    <p className="mt-1 text-xs font-semibold text-[var(--muted)]">
+                      {b.institution_name}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-3 font-mono-tech text-xs text-[var(--ink)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarBlank size={15} className="text-[var(--accent)]" />
+                        {b.visit_date}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <UsersThree size={15} className="text-[var(--jade)]" />
+                        {b.pax_count} Orang
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4">
+                    <div>
+                      <span className="font-mono-tech block text-[10px] text-[var(--muted)] uppercase">
+                        TOTAL BIAYA
+                      </span>
+                      <span className="font-display text-lg font-extrabold text-[var(--accent)]">
+                        {formatRupiah(Number(b.total_price))}
+                      </span>
+                    </div>
+
+                    <Link
+                      href={`/booking/${encodeURIComponent(String(b.booking_code))}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--ground)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
+                    >
+                      <span>Detail &amp; Bukti Bayar</span>
+                      <ArrowUpRight size={14} weight="bold" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

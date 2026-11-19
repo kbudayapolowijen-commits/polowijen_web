@@ -1,91 +1,51 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  CalendarCheck,
-  Compass,
-  MagnifyingGlass,
-  MoonStars,
-  ShieldCheck,
-  SignIn,
-  SignOut,
-  SunDim,
-  Ticket,
-  X,
-} from "@phosphor-icons/react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { ArrowRight, List, ShieldCheck, SignOut, Ticket, X } from "@phosphor-icons/react";
 import type { SessionUser } from "@/lib/auth";
 
+const NAV_LINKS = [
+  { id: "sejarah", label: "Sejarah & Silsilah", index: "01" },
+  { id: "paket-budaya", label: "6 Paket Layanan", index: "02" },
+  { id: "maestro", label: "Kutipan Maestro", index: "03" },
+  { id: "pelestarian", label: "Pelestarian Budaya", index: "04" },
+  { id: "eksplorasi-budaya", label: "Berita, Event & Galeri", index: "05" },
+  { id: "reservasi", label: "Reservasi Rombongan", index: "06" },
+] as const;
+
 export function Navbar({ user }: { user: SessionUser | null }) {
-  const navRef = useRef<HTMLElement>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
 
-  const [isDark, setIsDark] = useState(true);
-  const [lookupOpen, setLookupOpen] = useState(false);
-  const [bookingCodeInput, setBookingCodeInput] = useState("");
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [code, setCode] = useState("");
 
   useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const { contextSafe } = useGSAP({ scope: navRef });
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
 
-  const toggleTheme = () => {
-    const html = document.documentElement;
-    const nextDark = !html.classList.contains("dark");
-    html.classList.toggle("dark", nextDark);
-    setIsDark(nextDark);
-    try {
-      localStorage.setItem("kbp_theme", nextDark ? "dark" : "light");
-    } catch {}
-  };
-
-  const scrollToSection = contextSafe((sectionId: string) => {
+  const goTo = (id: string) => {
+    setOpen(false);
     if (pathname !== "/") {
-      router.push(`/#${sectionId}`);
+      router.push(`/#${id}`);
       return;
     }
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-    gsap.to(window, {
-      duration: 0.9,
-      scrollTo: { y: target, offsetY: 84 },
-      ease: "power3.inOut",
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-  });
-
-  useGSAP(
-    () => {
-      if (!modalRef.current) return;
-      if (lookupOpen) {
-        gsap.to(modalRef.current, {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.3,
-          ease: "power3.out",
-        });
-      } else {
-        gsap.to(modalRef.current, {
-          autoAlpha: 0,
-          y: -10,
-          duration: 0.2,
-          ease: "power2.in",
-        });
-      }
-    },
-    { dependencies: [lookupOpen] }
-  );
-
-  const handleLookupSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = bookingCodeInput.trim().toUpperCase();
-    if (!cleaned) return;
-    setLookupOpen(false);
-    router.push(`/booking/${encodeURIComponent(cleaned)}`);
   };
 
   const handleLogout = async () => {
@@ -94,175 +54,220 @@ export function Navbar({ user }: { user: SessionUser | null }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "logout" }),
     });
+    setOpen(false);
     router.refresh();
   };
 
+  const handleLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = code.trim().toUpperCase();
+    if (!cleaned) return;
+    setOpen(false);
+    router.push(`/booking/${encodeURIComponent(cleaned)}`);
+  };
+
+  const solid = scrolled || open || pathname !== "/";
+
   return (
-    <header
-      ref={navRef}
-      className="fixed top-0 right-0 left-0 z-40 border-b border-[var(--line)] bg-[var(--glass)] backdrop-blur-md"
-    >
-      <div className="mx-auto flex h-18 max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-10">
-        {/* Brand Identity */}
-        <Link
-          href="/"
-          className="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] font-mono-tech text-xs font-bold tracking-wider text-[var(--accent)] transition-transform duration-300 group-hover:scale-105">
-            KBP
-          </span>
-          <div className="flex flex-col">
-            <span className="font-display text-sm font-bold tracking-tight sm:text-base">
-              POLOWIJEN
-            </span>
-            <span className="font-mono-tech text-[10px] tracking-[0.16em] text-[var(--muted)] uppercase">
-              Kampung Budaya
-            </span>
-          </div>
-        </Link>
-
-        {/* Single-line Desktop Navigation */}
-        <nav aria-label="Navigasi Utama" className="hidden items-center gap-7 lg:flex">
-          <button
-            type="button"
-            onClick={() => scrollToSection("sejarah")}
-            className="cursor-pointer text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-          >
-            Latar Belakang
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection("paket-budaya")}
-            className="cursor-pointer text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-          >
-            6 Paket Layanan
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection("eksplorasi-budaya")}
-            className="cursor-pointer text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-          >
-            Berita, Event & Galeri
-          </button>
-          <button
-            type="button"
-            onClick={() => setLookupOpen((v) => !v)}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-          >
-            <MagnifyingGlass size={16} weight="bold" />
-            <span>Cek Kode Booking</span>
-          </button>
-        </nav>
-
-        {/* Actions: Theme Toggle, Auth / Member, Primary CTA */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setLookupOpen((v) => !v)}
-            aria-label="Cek Kode Booking"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-transform active:scale-95 lg:hidden"
-          >
-            <MagnifyingGlass size={18} weight="bold" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? "Ubah ke Tema Terang" : "Ubah ke Tema Gelap"}
-            title={isDark ? "Mode Terang (Limestone Courtyard)" : "Mode Gelap (Wayang Night)"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-transform hover:border-[var(--accent)] active:scale-95"
-          >
-            {isDark ? <SunDim size={19} weight="duotone" /> : <MoonStars size={19} weight="duotone" />}
-          </button>
-
-          {user ? (
-            <div className="flex items-center gap-2">
-              {user.role === "ADMIN" && (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] transition-transform hover:-translate-y-0.5"
-                >
-                  <ShieldCheck size={16} weight="fill" className="text-[var(--accent)]" />
-                  <span className="hidden sm:inline">Admin CRUD</span>
-                </Link>
-              )}
-              <Link
-                href="/my-bookings"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
-              >
-                <Ticket size={16} weight="duotone" />
-                <span className="max-w-[96px] truncate sm:max-w-[140px]">{user.name}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Keluar Akun"
-                aria-label="Keluar Akun"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
-              >
-                <SignOut size={16} weight="bold" />
-              </button>
-            </div>
-          ) : (
-            <Link
-              href="/auth"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
-            >
-              <SignIn size={16} weight="bold" />
-              <span>Masuk</span>
-            </Link>
-          )}
-
-          <Link
-            href="/book/paket-edukasi"
-            className="hidden items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 active:scale-98 sm:inline-flex"
-          >
-            <CalendarCheck size={16} weight="bold" />
-            <span>Pesan Kunjungan</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Quick Booking Code Lookup Dropdown Modal (controlled with GSAP autoAlpha) */}
-      <div
-        ref={modalRef}
-        style={{ visibility: "hidden", opacity: 0 }}
-        className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-4 shadow-xl"
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${
+          solid
+            ? "border-b bg-[var(--ground)]/95 text-[var(--ink)] backdrop-blur-md"
+            : "border-b border-transparent bg-transparent text-[var(--surface)]"
+        }`}
+        style={{ borderColor: solid ? "var(--line)" : "transparent" }}
       >
-        <form
-          onSubmit={handleLookupSubmit}
-          className="mx-auto flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center"
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-            <Compass size={18} className="text-[var(--accent)]" />
-            <span>Lacak Pesanan Guest / Upload Bukti:</span>
-          </div>
-          <input
-            type="text"
-            value={bookingCodeInput}
-            onChange={(e) => setBookingCodeInput(e.target.value)}
-            placeholder="Masukkan Kode Booking (contoh: KBP-20261125-A9X)"
-            aria-label="Kode Booking"
-            className="flex-1 rounded-full border border-[var(--line)] bg-[var(--ground)] px-4 py-2 font-mono-tech text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          <div className="flex items-center gap-2">
-            <button
-              type="submit"
-              className="cursor-pointer rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-white transition-transform active:scale-95"
-            >
-              Cek Status
-            </button>
+        <div className="kbp-container grid h-16 grid-cols-3 items-center md:h-20">
+          {/* Left: MENU */}
+          <div className="flex items-center justify-start">
             <button
               type="button"
-              onClick={() => setLookupOpen(false)}
-              aria-label="Tutup pencarian kode booking"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)]"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="kbp-drawer"
+              className="group inline-flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.12em] uppercase"
             >
-              <X size={15} />
+              <List
+                size={17}
+                weight="bold"
+                className={solid ? "text-[var(--accent)]" : "text-current"}
+              />
+              <span className="hidden sm:inline">Menu</span>
             </button>
           </div>
-        </form>
+
+          {/* Center: wordmark */}
+          <Link
+            href="/"
+            className="flex flex-col items-center justify-center text-center leading-none"
+            aria-label="Kampung Budaya Polowijen — Beranda"
+          >
+            <span className="font-display text-[0.8rem] whitespace-nowrap uppercase tracking-[0.06em] md:text-[1.15rem] md:tracking-[0.02em]">
+              Kampung Budaya
+            </span>
+            <span
+              className={`font-display mt-0.5 text-[0.8rem] whitespace-nowrap uppercase tracking-[0.2em] md:text-[1.15rem] md:tracking-[0.24em] ${
+                solid ? "text-[var(--accent)]" : "text-current"
+              }`}
+            >
+              Polowijen
+            </span>
+          </Link>
+
+          {/* Right: enquiry / account */}
+          <div className="flex items-center justify-end gap-4">
+            {user && (
+              <Link
+                href="/my-bookings"
+                className="hidden items-center gap-1.5 text-[0.6875rem] font-medium tracking-[0.12em] uppercase hover:text-[var(--accent)] md:inline-flex"
+              >
+                <Ticket size={14} />
+                <span className="max-w-[9rem] truncate">
+                  {user.name.split(" ").slice(0, 2).join(" ")}
+                </span>
+              </Link>
+            )}
+            <Link href="/book/paket-edukasi" className="btn-pill btn-pill--solid hidden sm:inline-flex">
+              <span>Reservasi</span>
+              <span>
+                <ArrowRight size={12} weight="bold" />
+              </span>
+            </Link>
+            <Link
+              href={user ? "/my-bookings" : "/auth"}
+              className="text-[0.6875rem] font-medium tracking-[0.12em] uppercase sm:hidden"
+            >
+              {user ? "Akun" : "Masuk"}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-over drawer */}
+      <div
+        id="kbp-drawer"
+        aria-hidden={!open}
+        className={`fixed inset-0 z-50 transition-opacity duration-500 ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div
+          className="absolute inset-0 bg-[var(--forest)]/35 backdrop-blur-[2px]"
+          onClick={() => setOpen(false)}
+        />
+
+        <div
+          className={`absolute inset-y-0 left-0 flex w-full max-w-[46rem] flex-col bg-[var(--ground)] transition-transform duration-700 md:w-[62%] ${
+            open ? "translate-x-0" : "-translate-x-full"
+          }`}
+          style={{ transitionTimingFunction: "cubic-bezier(0.19, 1, 0.22, 1)" }}
+        >
+          <div className="flex items-center justify-between px-[var(--gutter)] py-6">
+            <span className="suptitle text-[var(--muted)]">Navigasi</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup menu"
+              className="inline-flex items-center gap-2 text-[0.6875rem] font-medium tracking-[0.12em] uppercase"
+            >
+              <span>Tutup</span>
+              <X size={16} weight="bold" />
+            </button>
+          </div>
+
+          <div className="hairline flex-1 overflow-y-auto border-t px-[var(--gutter)] py-8">
+            <nav aria-label="Navigasi utama" className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-[var(--grid-gap)]">
+              <ul className="flex flex-col md:col-span-6">
+                {NAV_LINKS.map((item) => (
+                  <li key={item.id} className="hairline border-b">
+                    <button
+                      type="button"
+                      onClick={() => goTo(item.id)}
+                      className="group flex w-full items-baseline gap-4 py-3 text-left"
+                    >
+                      <span className="font-mono-tech text-[0.625rem] text-[var(--muted)]">
+                        {item.index}
+                      </span>
+                      <span className="font-display text-[1.6rem] leading-tight transition-colors group-hover:text-[var(--accent)] md:text-[2rem]">
+                        {item.label}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-col gap-6 md:col-span-6">
+                <div className="hairline border p-4">
+                  <p className="suptitle mb-2 text-[var(--muted)]">Lacak Booking</p>
+                  <form onSubmit={handleLookup} className="flex flex-col gap-2">
+                    <input
+                      type="text"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder="KBP-YYYYMMDD-XXX"
+                      aria-label="Kode booking"
+                      className="field font-mono-tech text-xs uppercase"
+                    />
+                    <button type="submit" className="btn-pill btn-pill--solid w-full justify-between">
+                      <span>Cek Status</span>
+                      <span>
+                        <ArrowRight size={12} weight="bold" />
+                      </span>
+                    </button>
+                  </form>
+                </div>
+
+                <div className="flex flex-col gap-2 text-xs">
+                  <Link
+                    href={user ? "/my-bookings" : "/auth"}
+                    onClick={() => setOpen(false)}
+                    className="hairline flex items-center justify-between border-b pb-2 hover:text-[var(--accent)]"
+                  >
+                    <span>{user ? "Riwayat Pesanan Saya" : "Masuk / Daftar Akun"}</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                  {user?.role === "ADMIN" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpen(false)}
+                      className="hairline flex items-center justify-between border-b pb-2 hover:text-[var(--accent)]"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <ShieldCheck size={14} weight="fill" /> Dashboard Admin
+                      </span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  )}
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="hairline flex cursor-pointer items-center justify-between border-b pb-2 text-left hover:text-[var(--accent)]"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <SignOut size={14} weight="bold" /> Keluar Akun
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="text-xs leading-relaxed text-[var(--muted)]">
+                  <p className="suptitle mb-2 text-[var(--ink)]">Kunjungan</p>
+                  <p>
+                    Jl. Cakalang, Polowijen, Kec. Blimbing,
+                    <br />
+                    Kota Malang, Jawa Timur.
+                  </p>
+                  <p className="mt-2">Eksklusif 1 rombongan per hari · 10–30 peserta.</p>
+                </div>
+              </div>
+            </nav>
+          </div>
+
+          <div className="bamboo shrink-0" aria-hidden="true" />
+        </div>
       </div>
-    </header>
+    </>
   );
 }

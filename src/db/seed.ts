@@ -119,7 +119,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=1200&q=80",
+        "/images/paket-edukasi.webp",
     },
     {
       slug: "paket-sobo-pawon",
@@ -138,7 +138,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+        "/images/sobo-pawon.webp",
     },
     {
       slug: "paket-sambung-kampung",
@@ -157,7 +157,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80",
+        "/images/sambung-kampung.webp",
     },
     {
       slug: "paket-medoyoh",
@@ -176,7 +176,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80",
+        "/images/medoyoh.webp",
     },
     {
       slug: "paket-selamatan-metri",
@@ -195,7 +195,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1200&q=80",
+        "/images/selamatan-metri.webp",
     },
     {
       slug: "paket-hasta-karya",
@@ -214,7 +214,7 @@ export async function ensureSchemaAndSeed() {
       minPax: 10,
       maxPax: 30,
       imageWebp:
-        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
+        "/images/hasta-karya.webp",
     },
   ];
 
@@ -254,7 +254,7 @@ export async function ensureSchemaAndSeed() {
         "Kampung Budaya Polowijen mendokumentasikan ulang karakter pahatan topeng warisan Ki Tjondro Suwono (Mbah Reni) bersama puluhan mahasiswa antropologi dan desain visual.",
       eventDate: null,
       imageWebp:
-        "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=1000&q=80",
+        "/images/arsip-topeng.webp",
     },
     {
       category: "EVENT",
@@ -264,7 +264,7 @@ export async function ensureSchemaAndSeed() {
         "Agenda tahunan bersih desa, kirab topeng, dan sarasehan sejarah Ken Dedes di pelataran Situs Sumur Windu Polowijen.",
       eventDate: "2026-12-12",
       imageWebp:
-        "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1000&q=80",
+        "/images/arsip-tari.webp",
     },
     {
       category: "GALLERY",
@@ -274,7 +274,7 @@ export async function ensureSchemaAndSeed() {
         "Dokumentasi kegiatan Paket Edukasi dan Hasta Karya mewarnai Topeng Malangan di gazebo bambu Kampung Budaya Polowijen.",
       eventDate: null,
       imageWebp:
-        "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1000&q=80",
+        "/images/arsip-galeri.webp",
     },
     {
       category: "EVENT",
@@ -284,7 +284,7 @@ export async function ensureSchemaAndSeed() {
         "Sesi terbuka pembelajaran teknik pahat dasar dan pencantingan motif sulur Sumur Windu bersama perajin senior.",
       eventDate: "2026-11-28",
       imageWebp:
-        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80",
+        "/images/arsip-wayang.webp",
     },
     {
       category: "GALLERY",
@@ -294,7 +294,7 @@ export async function ensureSchemaAndSeed() {
         "Keakraban peserta kunjungan grup saat mencicipi sajian dapur tradisional warga Polowijen.",
       eventDate: null,
       imageWebp:
-        "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80",
+        "/images/sobo-pawon.webp",
     },
     {
       category: "NEWS",
@@ -304,7 +304,7 @@ export async function ensureSchemaAndSeed() {
         "Untuk menjaga keintiman interaksi antara warga, pemandu, dan peserta (10-30 orang), KBP kini membuka jadwal eksklusif 1 rombongan per hari.",
       eventDate: null,
       imageWebp:
-        "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80",
+        "/images/hero.webp",
     },
   ];
 

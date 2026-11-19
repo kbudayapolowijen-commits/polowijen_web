@@ -54,8 +54,7 @@ export async function POST(request: Request) {
             .map((f) => f.trim())
             .filter(Boolean);
       const imageWebp =
-        String(body.imageWebp || "").trim() ||
-        "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=1000&q=80";
+        String(body.imageWebp || "").trim() || "/images/arsip-topeng.webp";
 
       if (!name || !tagline || !description || price <= 0) {
         return NextResponse.json(
@@ -122,8 +121,7 @@ export async function POST(request: Request) {
       const content = String(body.content || "").trim();
       const eventDate = body.eventDate ? String(body.eventDate).trim() : null;
       const imageWebp =
-        String(body.imageWebp || "").trim() ||
-        "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1000&q=80";
+        String(body.imageWebp || "").trim() || "/images/arsip-tari.webp";
 
       if (!title || !content) {
         return NextResponse.json(
