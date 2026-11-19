@@ -1,0 +1,95 @@
+{
+  "project": "5173835347963048259",
+  "fetchedAt": "2026-11-19T15:39:57.237Z",
+  "screens": [
+    {
+      "slug": "pengaturan-sistem",
+      "id": "d26ac09a27e545d089d74d64e349e801",
+      "title": "Pengaturan Sistem - KBP Admin",
+      "width": "2560",
+      "height": "6538",
+      "deviceType": "DESKTOP",
+      "html": "pengaturan-sistem.html",
+      "screenshot": "pengaturan-sistem.jpg"
+    },
+    {
+      "slug": "detail-jadwal-logistik",
+      "id": "5cda385698154dd2aa8618cca8ff2204",
+      "title": "Detail Jadwal & Logistik - KBP Admin",
+      "width": "2560",
+      "height": "5490",
+      "deviceType": "DESKTOP",
+      "html": "detail-jadwal-logistik.html",
+      "screenshot": "detail-jadwal-logistik.jpg"
+    },
+    {
+      "slug": "detail-paket-budaya",
+      "id": "204557936178414390c277fce5b74abd",
+      "title": "Detail Paket Budaya - KBP Admin",
+      "width": "2560",
+      "height": "5092",
+      "deviceType": "DESKTOP",
+      "html": "detail-paket-budaya.html",
+      "screenshot": "detail-paket-budaya.jpg"
+    },
+    {
+      "slug": "detail-verifikasi-bayar",
+      "id": "f04079254d47490da3a1019cddc73d0a",
+      "title": "Detail Verifikasi Bayar - KBP Admin",
+      "width": "2560",
+      "height": "4964",
+      "deviceType": "DESKTOP",
+      "html": "detail-verifikasi-bayar.html",
+      "screenshot": "detail-verifikasi-bayar.jpg"
+    },
+    {
+      "slug": "jadwal-kuota",
+      "id": "4374e5e7ad584e0aa11f0a9fe6a741c8",
+      "title": "Jadwal & Kuota - KBP Admin",
+      "width": "2560",
+      "height": "5256",
+      "deviceType": "DESKTOP",
+      "html": "jadwal-kuota.html",
+      "screenshot": "jadwal-kuota.jpg"
+    },
+    {
+      "slug": "ringkasan-dashboard",
+      "id": "03c0cbf43d574e9c8e40685e50df79f4",
+      "title": "Ringkasan Dashboard - KBP Admin",
+      "width": "2560",
+      "height": "4990",
+      "deviceType": "DESKTOP",
+      "html": "ringkasan-dashboard.html",
+      "screenshot": "ringkasan-dashboard.jpg"
+    },
+    {
+      "slug": "konfirmasi-pembayaran",
+      "id": "1775f8c4574041d4b72fa53aab9e0739",
+      "title": "Konfirmasi Pembayaran - KBP Admin",
+      "width": "2560",
+      "height": "4572",
+      "deviceType": "DESKTOP",
+      "html": "konfirmasi-pembayaran.html",
+      "screenshot": "konfirmasi-pembayaran.jpg"
+    },
+    {
+      "slug": "kelola-paket-budaya",
+      "id": "e9bde7cdccd145b587e9c75011083178",
+      "title": "Kelola Paket Budaya - KBP Admin",
+      "width": "2560",
+      "height": "5614",
+      "deviceType": "DESKTOP",
+      "html": "kelola-paket-budaya.html",
+      "screenshot": "kelola-paket-budaya.jpg"
+    },
+    {
+      "slug": "style",
+      "id": "4813903210967640260",
+      "title": "style.md",
+      "width": "780",
+      "height": "1768",
+      "html": "style.md",
+      "screenshot": null
+    }
+  ]
+}

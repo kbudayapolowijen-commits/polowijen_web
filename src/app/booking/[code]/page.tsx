@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   CalendarBlank,
   CheckCircle,
   Clock,
-  CopySimple,
   Ticket,
   UsersThree,
   WhatsappLogo,
@@ -14,7 +12,7 @@ import {
 import { sql } from "@/db";
 import { getSessionUser } from "@/lib/auth";
 import { formatRupiah } from "@/lib/booking-rules";
-import { Navbar } from "@/components/Navbar";
+import { DashboardShell } from "@/components/DashboardShell";
 import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 
 export const dynamic = "force-dynamic";
@@ -90,28 +88,21 @@ export default async function BookingDetailPage({
   );
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--ground)]">
-      <Navbar user={user} />
+    <DashboardShell user={user} variant={user ? "user" : "guest"} active={user ? "HISTORY" : "TRACK"}>
+      <main id="main-content" className="min-h-dvh bg-[var(--ground)]">
+        <div className="phi-container-narrow pt-10 pb-28 lg:pt-12 lg:pb-20">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <span className="suptitle text-[var(--accent)]">E-Ticket Kunjungan</span>
 
-      <div className="phi-container-narrow pt-26 pb-20">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
-          >
-            <ArrowLeft size={15} weight="bold" />
-            <span>Kembali ke Beranda</span>
-          </Link>
-
-          {user && (
-            <Link
-              href="/my-bookings"
-              className="font-mono-tech text-xs font-semibold text-[var(--accent)] hover:underline"
-            >
-              Lihat Semua Riwayat Pesanan Saya &rarr;
-            </Link>
-          )}
-        </div>
+            {user && (
+              <Link
+                href="/my-bookings"
+                className="font-mono-tech text-xs font-semibold text-[var(--accent)] hover:underline"
+              >
+                Lihat Semua Riwayat Pesanan Saya &rarr;
+              </Link>
+            )}
+          </div>
 
         {/* Status Header Banner */}
         <div className="mb-8 rounded-[2px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
@@ -281,8 +272,9 @@ export default async function BookingDetailPage({
               </a>
             </div>
           </div>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </DashboardShell>
   );
 }

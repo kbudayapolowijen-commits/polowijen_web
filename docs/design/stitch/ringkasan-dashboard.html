@@ -1,0 +1,619 @@
+<!DOCTYPE html><html class="dark" lang="id"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Syne:wght@600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#a88a84", "primary-fixed-dim": "#ffb4a6", "on-secondary-container": "#99f2d1", "ink-light": "#121316", "secondary": "#7fd7b7", "on-secondary-fixed-variant": "#00513d", "on-background": "#e3e2e5", "curtain-light": "#DEDAD0", "on-tertiary-container": "#002f37", "glass-light": "rgba(244, 243, 239, 0.82)", "ink-dark": "#F2EFE9", "surface": "#121315", "on-secondary-fixed": "#002117", "error-container": "#93000a", "curtain-dark": "#1B1E24", "surface-variant": "#343537", "surface-container-highest": "#343537", "surface-bright": "#38393b", "tertiary": "#6cd5ec", "on-error": "#690005", "line-dark": "rgba(242, 239, 233, 0.12)", "jade-dark": "#348F73", "on-secondary": "#00382a", "on-primary-container": "#5a0500", "tertiary-fixed": "#a8edff", "primary-container": "#f36149", "on-tertiary": "#00363f", "accent-vermilion-dark": "#E0533C", "secondary-fixed": "#9bf4d3", "on-error-container": "#ffdad6", "surface-tint": "#ffb4a6", "tertiary-fixed-dim": "#6cd5ec", "surface-light": "#EAE8E1", "ground-light": "#F4F3EF", "surface-container-lowest": "#0d0e10", "surface-container": "#1f2022", "muted-light": "#52555E", "jade-light": "#1F5E4B", "inverse-primary": "#af301d", "on-primary-fixed-variant": "#8d1607", "secondary-fixed-dim": "#7fd7b7", "inverse-on-surface": "#303033", "muted-dark": "#9CA0AB", "line-light": "rgba(18, 19, 22, 0.12)", "tertiary-container": "#289eb4", "inverse-surface": "#e3e2e5", "on-primary": "#660700", "primary": "#ffb4a6", "error": "#ffb4ab", "glass-dark": "rgba(19, 21, 25, 0.82)", "on-primary-fixed": "#3f0300", "surface-dark": "#131519", "surface-container-high": "#292a2c", "on-surface": "#e3e2e5", "ground-dark": "#0B0C0E", "surface-container-low": "#1b1c1e", "primary-fixed": "#ffdad4", "surface-dim": "#121315", "on-tertiary-fixed-variant": "#004e5b", "on-tertiary-fixed": "#001f25", "on-surface-variant": "#e1bfb9", "outline-variant": "#59413d", "secondary-container": "#027157", "background": "#121315", "accent-vermilion-light": "#C83E2B" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-lg": "1.5rem", "space-md": "1rem", "space-xl": "2.5rem", "gutter": "1.5rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "3rem", "space-xs": "0.25rem", "gutter-mobile": "1rem" }, "fontFamily": { "body-lg": ["Plus Jakarta Sans"], "headline-sm": ["Syne"], "headline-xl-mobile": ["Syne"], "body-md": ["Plus Jakarta Sans"], "label-md": ["JetBrains Mono"], "headline-lg-mobile": ["Syne"], "headline-md": ["Syne"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Syne"], "headline-xl": ["Syne"], "label-sm": ["JetBrains Mono"] }, "fontSize": { "body-lg": ["1.125rem", { "lineHeight": "1.55", "fontWeight": "400" }], "headline-sm": ["1.25rem", { "lineHeight": "1.25", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-xl-mobile": ["2.5rem", { "lineHeight": "1.08", "letterSpacing": "-0.03em", "fontWeight": "800" }], "body-md": ["1rem", { "lineHeight": "1.55", "fontWeight": "400" }], "label-md": ["0.875rem", { "lineHeight": "1.2", "fontWeight": "500" }], "headline-lg-mobile": ["1.875rem", { "lineHeight": "1.12", "letterSpacing": "-0.025em", "fontWeight": "700" }], "headline-md": ["1.75rem", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["0.875rem", { "lineHeight": "1.5", "fontWeight": "400" }], "headline-lg": ["3.5rem", { "lineHeight": "1.08", "letterSpacing": "-0.03em", "fontWeight": "700" }], "headline-xl": ["5.25rem", { "lineHeight": "1.04", "letterSpacing": "-0.035em", "fontWeight": "800" }], "label-sm": ["0.75rem", { "lineHeight": "1.0", "letterSpacing": "0.16em", "fontWeight": "500" }] } } } };</script></head><body class="bg-ground-dark font-body-md text-on-surface antialiased selection:bg-accent-vermilion-dark selection:text-ink-dark min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-dark z-50 flex flex-col justify-between shadow-[0_1px_16px_rgba(0,0,0,0.5)] border-r border-line-dark"><div class="flex flex-col"><div class="h-16 px-6 flex items-center justify-between bg-surface-container-lowest border-b border-line-dark"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-accent-vermilion-dark flex items-center justify-center rounded-lg"><span class="material-symbols-outlined text-ink-dark text-[20px]">theater_comedy</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase text-ink-dark tracking-tight leading-none">KBP Ops</span><span class="font-label-sm text-label-sm uppercase text-muted-dark tracking-widest text-[9px] mt-1">Polowijen Admin</span></div></div><span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-accent-vermilion-dark uppercase text-[10px] tracking-widest">v2.4</span></div><div class="px-6 py-3.5 bg-surface-container-low flex items-center justify-between border-b border-line-dark"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-jade-dark animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface uppercase text-[11px] tracking-wider">Sistem Aktif</span></div><span class="font-label-sm text-label-sm text-muted-dark text-[11px] tracking-widest">PAHAT/TIRTA</span></div><nav class="flex flex-col gap-1 px-4 py-6" data-active-classes="bg-accent-vermilion-dark text-ink-dark font-semibold shadow-sm"><a aria-current="page" class="flex items-center justify-between px-3.5 py-3 rounded-lg transition-colors bg-accent-vermilion-dark text-ink-dark font-semibold shadow-sm" data-path="ringkasan" href="#"><span>Ringkasan</span></a><a class="flex items-center justify-between px-3.5 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="kelola-paket-budaya" href="#"><span>Kelola Paket Budaya</span></a><a class="flex items-center justify-between px-3.5 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="verifikasi-bayar" href="#"><span>Verifikasi Bayar</span><span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-jade-light text-secondary-fixed text-[10px] tracking-wide">3 Baru</span></a><a class="flex items-center justify-between px-3.5 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="jadwal-kuota" href="#"><span>Jadwal &amp; Kuota</span></a><a class="flex items-center justify-between px-3.5 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="pengaturan" href="#"><span>Pengaturan</span></a></nav></div><div class="p-4 bg-surface-container-lowest border-t border-line-dark"><div class="p-3.5 rounded-lg bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-accent-vermilion-dark flex items-center justify-center"><span class="material-symbols-outlined text-ink-dark text-[20px]">person</span></div><div class="flex flex-col overflow-hidden"><span class="font-body-sm text-body-sm font-semibold text-ink-dark truncate">Sekar Arum</span><span class="font-label-sm text-label-sm text-muted-dark text-[10px] uppercase tracking-wider truncate">Pengelola KBP</span></div></div><button aria-label="Keluar" class="p-1.5 rounded hover:bg-surface-container text-muted-dark hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[18px]">logout</span></button></div></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-dark/95 backdrop-blur-md z-40 px-8 flex items-center justify-between border-b border-line-dark shadow-sm"><div class="flex items-center gap-4"><div class="flex items-center gap-2.5 px-3 py-1.5 bg-surface-container-low rounded-lg font-label-sm text-label-sm text-ink-dark border border-line-dark"><span class="material-symbols-outlined text-[18px] text-accent-vermilion-dark">water_drop</span><span class="tracking-wide">Sumur Windu, Polowijen</span></div><div class="h-4 w-px bg-surface-variant"></div><div class="flex items-center gap-2 font-label-sm text-label-sm text-muted-dark"><span class="material-symbols-outlined text-[16px] text-secondary">masks</span><span class="tracking-wider uppercase text-[11px]">Topeng Malangan Conservation</span></div></div><div class="flex items-center gap-5"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3.5 text-muted-dark text-[18px]">search</span><input class="w-72 pl-10 pr-4 py-2 rounded-lg bg-surface-container-low border border-line-dark font-label-sm text-label-sm text-ink-dark placeholder:text-muted-dark outline-none focus:border-accent-vermilion-dark focus:bg-surface-container transition-all" placeholder="Cari kode resi, tamu, paket..." type="text"></div><div class="relative p-2 rounded-lg bg-surface-container-low border border-line-dark text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent-vermilion-dark ring-2 ring-surface-dark"></span></div><div class="flex items-center gap-3 pl-2 border-l border-line-dark"><div class="w-9 h-9 rounded-full bg-surface-container-high border border-line-dark flex items-center justify-center"><span class="material-symbols-outlined text-secondary text-[20px]">person</span></div><div class="hidden xl:flex flex-col"><span class="font-body-sm text-body-sm font-semibold text-ink-dark leading-tight">Sekar Arum</span><span class="font-label-sm text-label-sm text-muted-dark text-[10px] tracking-wider uppercase">Pengelola KBP</span></div></div></div></header><main class="w-full pt-16 px-10 py-10 flex-1 bg-ground-dark"><div class="flex flex-col w-full pb-16">
+<!-- Top Ambient Banner & Executive Header -->
+<section class="relative w-full mb-8 overflow-hidden rounded-xl bg-surface-dark shadow-xl p-8 xl:p-10">
+
+
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="flex flex-col gap-2 max-w-2xl">
+<div class="flex flex-wrap items-center gap-3">
+<span class="px-2.5 py-1 rounded bg-surface-container font-label-sm text-label-sm text-secondary uppercase tracking-widest text-[10px]">
+            Wewengkon Kraton Amangkurat
+          </span>
+<span class="flex items-center gap-1.5 font-label-sm text-label-sm text-muted-dark text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark"></span>
+            Tirta Sumur Windu: Tenang (Debit Sakral Aman)
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg tracking-tight text-ink-dark leading-none mt-1">
+          Rahayu, Sekar Arum.
+        </h1>
+<p class="font-body-md text-body-md text-muted-dark leading-relaxed">
+          Pusat kendali reservasi, ritual tata kelola pewayangan, dan pemeliharaan kuota sakral <span class="text-ink-dark font-medium">1 Grup / Hari</span> untuk pelestarian Topeng Malangan Polowijen.
+        </p>
+</div>
+<!-- Action Cluster -->
+<div class="flex flex-wrap items-center gap-3 self-start lg:self-center">
+<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-high text-on-surface shadow-sm font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-accent-vermilion-dark">calendar_today</span>
+<span>Juni 2025</span>
+<span class="text-muted-dark text-[11px] ml-1">Masa Sura</span>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-bright text-on-surface transition-colors font-body-sm text-body-sm shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Ekspor Laporan</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-vermilion-dark hover:bg-accent-vermilion-light text-ink-dark transition-colors font-body-sm text-body-sm font-semibold shadow-md">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Tambah Reservasi</span>
+</button>
+</div>
+</div>
+<!-- Micro Operational Strip -->
+<div class="relative z-10 mt-8 pt-6 grid grid-cols-2 md:grid-cols-4 gap-4 bg-surface-container-lowest/60 rounded-lg p-4 backdrop-blur-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Waktu Sanggar</span>
+<span class="font-label-md text-label-md text-ink-dark mt-0.5">08:00 – 16:30 WIB</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Mpu Pahat On-Duty</span>
+<span class="font-label-md text-label-md text-secondary mt-0.5">Mpu Yongki Irawan</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Status Gerbang Pawon</span>
+<span class="font-label-md text-label-md text-ink-dark mt-0.5">Siap Saji (Dapur Tradisi)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Sinkronisasi Rekening</span>
+<span class="font-label-md text-label-md text-jade-dark mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">sync</span> Otomatis (BCA KBP)
+        </span>
+</div>
+</div>
+</section>
+<!-- Section: 4 KPI Cards (Spacious, Brutalist Editorial Contrast) -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+<!-- Card 1: Revenue -->
+<div class="relative p-6 rounded-xl bg-surface-dark shadow-md flex flex-col justify-between overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Kas Sanggar Masuk</span>
+<span class="font-headline-md text-headline-md text-ink-dark mt-2 tracking-tight">Rp 48.650k</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-accent-vermilion-dark">
+<span class="material-symbols-outlined text-[22px]">payments</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between pt-4">
+<div class="flex items-center gap-1 text-jade-dark font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+18.4%</span>
+</div>
+<span class="font-label-sm text-label-sm text-muted-dark text-[11px]">vs Mei 2025</span>
+</div>
+</div>
+<!-- Card 2: Sacred Quota Lock -->
+<div class="relative p-6 rounded-xl bg-surface-dark shadow-md flex flex-col justify-between overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Okupansi Sakral 1 Grup/Hari</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-md text-headline-md text-ink-dark tracking-tight">21</span>
+<span class="font-body-md text-body-md text-muted-dark">/ 30 Hari</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">event_seat</span>
+</div>
+</div>
+<div class="mt-6 flex flex-col gap-2 pt-2">
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 70%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-[11px] text-muted-dark">
+<span>70% Terkunci</span>
+<span class="text-ink-dark font-medium">9 Hari Bebas</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Registered Delegations -->
+<div class="relative p-6 rounded-xl bg-surface-dark shadow-md flex flex-col justify-between overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Rombongan Budaya</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-md text-headline-md text-ink-dark tracking-tight">24</span>
+<span class="font-body-sm text-body-sm text-secondary">Delegasi</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[22px]">diversity_3</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between pt-4">
+<span class="font-label-sm text-label-sm text-ink-dark font-medium">580 Peserta</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[11px]">Siswa, Peneliti &amp; Turis</span>
+</div>
+</div>
+<!-- Card 4: Actionable Pipeline -->
+<div class="relative p-6 rounded-xl bg-surface-dark shadow-md flex flex-col justify-between overflow-hidden border border-line-dark">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-accent-vermilion-dark uppercase tracking-widest text-[10px] font-semibold">Tindakan Diperlukan</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-headline-md text-headline-md text-ink-dark tracking-tight">4</span>
+<span class="font-body-sm text-body-sm text-error">Slip Pending</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-error-container/40 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">receipt_long</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between pt-4">
+<span class="font-label-sm text-label-sm text-ink-dark font-semibold">Rp 8.450.000</span>
+<a class="font-label-sm text-label-sm text-accent-vermilion-dark hover:underline flex items-center gap-0.5 text-[11px]" href="#">
+          Verifikasi Sekarang <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Section: Main 2-Column Asymmetric Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT COLUMN: Cultural Calendar & Immediate Next Visits (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-8">
+<!-- Module A: Cultural Availability Matrix (Juni 2025) -->
+<div class="p-6 xl:p-8 rounded-xl bg-surface-dark shadow-xl flex flex-col">
+<div class="flex flex-wrap items-center justify-between gap-4 pb-6">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Penanggalan Sasih KBP</span>
+<h2 class="font-headline-sm text-headline-sm text-ink-dark mt-1">Okupansi Sanggar: 1 Grup / Hari</h2>
+</div>
+<!-- Legend -->
+<div class="flex items-center gap-3 font-label-sm text-label-sm text-[11px]">
+<span class="flex items-center gap-1.5 text-secondary">
+<span class="w-2.5 h-2.5 rounded-full bg-jade-dark"></span> Terkunci
+            </span>
+<span class="flex items-center gap-1.5 text-primary">
+<span class="w-2.5 h-2.5 rounded-full bg-accent-vermilion-dark"></span> Menunggu DP
+            </span>
+<span class="flex items-center gap-1.5 text-muted-dark">
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-high"></span> Luang
+            </span>
+</div>
+</div>
+<!-- 7-Day Matrix Header -->
+<div class="grid grid-cols-7 gap-2 text-center font-label-sm text-label-sm text-muted-dark py-2">
+<span>MIN</span><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span>
+</div>
+<!-- Calendar Days (Simulated Month of June 2025, Sunday June 1) -->
+<div class="grid grid-cols-7 gap-2 text-center font-label-md text-label-md mt-2">
+<!-- W1 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">1</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">2</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">3</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">4</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">5</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-primary-container/20 text-primary-fixed-dim flex flex-col items-center font-semibold">
+<span class="text-[12px]">6</span>
+<span class="w-1.5 h-1.5 rounded-full bg-accent-vermilion-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">7</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<!-- W2 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">8</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">9</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">10</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">11</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<!-- Today: June 12 -->
+<div class="p-2.5 rounded-lg bg-accent-vermilion-dark text-ink-dark flex flex-col items-center font-bold">
+<span class="text-[12px]">12</span>
+<span class="text-[8px] uppercase tracking-tighter mt-0.5">Hari Ini</span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">13</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">14</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<!-- W3 -->
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">15</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-primary-container/20 text-primary-fixed-dim flex flex-col items-center font-semibold">
+<span class="text-[12px]">16</span>
+<span class="w-1.5 h-1.5 rounded-full bg-accent-vermilion-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">17</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">18</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">19</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">20</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">21</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<!-- W4 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">22</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">23</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-primary-container/20 text-primary-fixed-dim flex flex-col items-center font-semibold">
+<span class="text-[12px]">24</span>
+<span class="w-1.5 h-1.5 rounded-full bg-accent-vermilion-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">25</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">26</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">27</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">28</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+<!-- W5 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low text-muted-dark/50 flex flex-col items-center">
+<span class="text-[12px]">29</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container mt-1"></span>
+</div>
+<div class="p-2.5 rounded-lg bg-secondary-container/20 text-secondary flex flex-col items-center font-semibold">
+<span class="text-[12px]">30</span>
+<span class="w-1.5 h-1.5 rounded-full bg-jade-dark mt-1"></span>
+</div>
+</div>
+<div class="mt-6 pt-4 flex items-center justify-between font-body-sm text-body-sm text-muted-dark">
+<span>*Ketentuan Sanggar: Reservasi wajib disahkan minimal H-7 untuk penyiapan lempung kayu sengon &amp; sesaji tirta.</span>
+</div>
+</div>
+<!-- Module B: Upcoming Visits (Next 3 Days Schedule) -->
+<div class="p-6 xl:p-8 rounded-xl bg-surface-dark shadow-xl flex flex-col">
+<div class="flex items-center justify-between pb-6">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Roster Operasional</span>
+<h2 class="font-headline-sm text-headline-sm text-ink-dark mt-1">Kunjungan Terdekat (3 Hari Kedepan)</h2>
+</div>
+<span class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm text-[11px]">
+            Semua Pemandu Siap
+          </span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Visit 1: Today -->
+<div class="p-5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-accent-vermilion-dark/15 flex flex-col items-center justify-center text-accent-vermilion-dark font-headline-sm">
+<span class="text-[10px] font-label-sm uppercase leading-none">Hari Ini</span>
+<span class="text-base font-bold leading-none mt-1">12</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-ink-dark">SMA Negeri 3 Malang</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary text-[10px]">35 Siswa</span>
+</div>
+<div class="flex flex-wrap items-center gap-3 mt-1.5 font-label-sm text-label-sm text-muted-dark text-[11px]">
+<span class="flex items-center gap-1 text-ink-dark"><span class="material-symbols-outlined text-[14px]">schedule</span> 08:30 - 13:00</span>
+<span>•</span>
+<span>Paket: Edukasi Topeng &amp; Mewarnai</span>
+<span>•</span>
+<span class="text-jade-dark font-medium">Lunas (BCA)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-muted-dark">
+<span class="material-symbols-outlined text-[16px]">carpenter</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-ink-dark leading-none">Mpu Yongki I.</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px]">Pemandu Utama</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-bright text-on-surface font-label-sm text-label-sm text-[11px]">
+                Presensi
+              </button>
+</div>
+</div>
+<!-- Visit 2: Tomorrow -->
+<div class="p-5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex flex-col items-center justify-center text-on-surface font-headline-sm">
+<span class="text-[10px] font-label-sm uppercase leading-none text-muted-dark">Besok</span>
+<span class="text-base font-bold leading-none mt-1">13</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-ink-dark">Fakultas Budaya UB (DKV Lab)</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary text-[10px]">18 Peneliti</span>
+</div>
+<div class="flex flex-wrap items-center gap-3 mt-1.5 font-label-sm text-label-sm text-muted-dark text-[11px]">
+<span class="flex items-center gap-1 text-ink-dark"><span class="material-symbols-outlined text-[14px]">schedule</span> 09:00 - 15:30</span>
+<span>•</span>
+<span>Paket: Arsip Riset &amp; Anatomi Pahat</span>
+<span>•</span>
+<span class="text-jade-dark font-medium">Lunas (Institusi)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-muted-dark">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-ink-dark leading-none">Ki Sugeng S.</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px]">Arsiparis</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-bright text-on-surface font-label-sm text-label-sm text-[11px]">
+                Brief
+              </button>
+</div>
+</div>
+<!-- Visit 3: Day After -->
+<div class="p-5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex flex-col items-center justify-center text-on-surface font-headline-sm">
+<span class="text-[10px] font-label-sm uppercase leading-none text-muted-dark">Sabtu</span>
+<span class="text-base font-bold leading-none mt-1">14</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-ink-dark">Komunitas Pusaka Nusantara</h3>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary text-[10px]">26 Tamu</span>
+</div>
+<div class="flex flex-wrap items-center gap-3 mt-1.5 font-label-sm text-label-sm text-muted-dark text-[11px]">
+<span class="flex items-center gap-1 text-ink-dark"><span class="material-symbols-outlined text-[14px]">schedule</span> 10:00 - 17:00</span>
+<span>•</span>
+<span>Paket: Sehari Neng Polowijen + Tirta</span>
+<span>•</span>
+<span class="text-jade-dark font-medium">Lunas</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-muted-dark">
+<span class="material-symbols-outlined text-[16px]">theater_comedy</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-ink-dark leading-none">Nyi Endah</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px]">Koreografer Tari</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-bright text-on-surface font-label-sm text-label-sm text-[11px]">
+                Brief
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Package Popularity, Live Feed, Quick Actions (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-8">
+<!-- Module C: Popular Package Distribution (SVG Visual Donut Chart) -->
+<div class="p-6 xl:p-8 rounded-xl bg-surface-dark shadow-xl flex flex-col">
+<div class="flex items-center justify-between pb-6">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Proporsi Reservasi</span>
+<h2 class="font-headline-sm text-headline-sm text-ink-dark mt-1">Paket Budaya Terlaris</h2>
+</div>
+<span class="font-label-sm text-label-sm text-muted-dark text-[11px]">24 Grup Terdaftar</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-6 my-2">
+<!-- Inline Donut SVG -->
+<div class="relative w-40 h-40 shrink-0">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+<!-- Background Circle -->
+<circle class="text-surface-container-lowest" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-width="4.2"></circle>
+<!-- Topeng Malangan: 45% -> 45 of 87.96 circ = 39.58 -->
+<circle class="text-accent-vermilion-dark" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="39.6 88" stroke-dashoffset="0" stroke-width="4.2"></circle>
+<!-- Sobo Pawon: 25% -> 22 of 87.96 -->
+<circle class="text-secondary" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="22 88" stroke-dashoffset="-39.6" stroke-width="4.2"></circle>
+<!-- Sehari Neng Polowijen: 15% -> 13.2 of 87.96 -->
+<circle class="text-jade-light" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="13.2 88" stroke-dashoffset="-61.6" stroke-width="4.2"></circle>
+<!-- Arsip Riset: 10% -> 8.8 of 87.96 -->
+<circle class="text-jade-dark" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="8.8 88" stroke-dashoffset="-74.8" stroke-width="4.2"></circle>
+<!-- Tari Grebeg: 5% -> 4.4 of 87.96 -->
+<circle class="text-surface-variant" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="4.4 88" stroke-dashoffset="-83.6" stroke-width="4.2"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+<span class="font-headline-md text-headline-md text-ink-dark leading-none">24</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[9px] uppercase tracking-wider mt-1">Total Slot</span>
+</div>
+</div>
+<!-- Legend Breakdown -->
+<div class="flex flex-col gap-2.5 w-full">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="flex items-center gap-2 text-ink-dark">
+<span class="w-2.5 h-2.5 rounded-sm bg-accent-vermilion-dark"></span>
+<span>Edukasi Topeng</span>
+</span>
+<span class="font-label-md text-label-md text-ink-dark font-medium">45%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="flex items-center gap-2 text-ink-dark">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>
+<span>Sobo Pawon Tradisi</span>
+</span>
+<span class="font-label-md text-label-md text-ink-dark font-medium">25%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="flex items-center gap-2 text-ink-dark">
+<span class="w-2.5 h-2.5 rounded-sm bg-jade-light"></span>
+<span>Sehari Neng Polowijen</span>
+</span>
+<span class="font-label-md text-label-md text-ink-dark font-medium">15%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="flex items-center gap-2 text-ink-dark">
+<span class="w-2.5 h-2.5 rounded-sm bg-jade-dark"></span>
+<span>Arsip Riset Akademik</span>
+</span>
+<span class="font-label-md text-label-md text-ink-dark font-medium">10%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="flex items-center gap-2 text-muted-dark">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-variant"></span>
+<span>Tari Grebeg Jawa</span>
+</span>
+<span class="font-label-md text-label-md text-muted-dark font-medium">5%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Module D: Live Activity Feed (Log Audit & Notifikasi) -->
+<div class="p-6 xl:p-8 rounded-xl bg-surface-dark shadow-xl flex flex-col">
+<div class="flex items-center justify-between pb-6">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Realtime Audit Trail</span>
+<h2 class="font-headline-sm text-headline-sm text-ink-dark mt-1">Aktivitas Terkini</h2>
+</div>
+<span class="w-2 h-2 rounded-full bg-jade-dark animate-pulse"></span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Feed Item 1 -->
+<div class="flex items-start gap-3.5 pb-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm font-semibold text-ink-dark truncate">Mutasi Masuk BCA (Otomatis)</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px] shrink-0">14:22</span>
+</div>
+<p class="font-body-sm text-body-sm text-muted-dark mt-0.5">
+                Rp 2.800.000 dari <span class="text-on-surface">SMP Al-Azhar Surabaya</span> (DP 50% Paket Topeng).
+              </p>
+</div>
+</div>
+<!-- Feed Item 2 -->
+<div class="flex items-start gap-3.5 pb-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-accent-vermilion-dark shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm font-semibold text-ink-dark truncate">Verifikasi Kuota Disetujui</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px] shrink-0">11:05</span>
+</div>
+<p class="font-body-sm text-body-sm text-muted-dark mt-0.5">
+                Tanggal <span class="text-secondary font-medium">20 Juni 2025</span> dikunci untuk rombongan Balai Pelestarian Kebudayaan.
+              </p>
+</div>
+</div>
+<!-- Feed Item 3 -->
+<div class="flex items-start gap-3.5 pb-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-tertiary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm font-semibold text-ink-dark truncate">WhatsApp Reminder Terkirim</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px] shrink-0">09:12</span>
+</div>
+<p class="font-body-sm text-body-sm text-muted-dark mt-0.5">
+                Brief tata krama &amp; panduan busana adat terkirim ke Narahubung SMA 3 Malang.
+              </p>
+</div>
+</div>
+<!-- Feed Item 4 -->
+<div class="flex items-start gap-3.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-muted-dark shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm font-semibold text-ink-dark truncate">Modifikasi Pax Rombongan</span>
+<span class="font-label-sm text-label-sm text-muted-dark text-[10px] shrink-0">08:00</span>
+</div>
+<p class="font-body-sm text-body-sm text-muted-dark mt-0.5">
+                DKV UB menambah 3 pax modul konservasi canting kayu.
+              </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Module E: Operational Quick Action Hub -->
+<div class="p-6 rounded-xl bg-surface-container-low shadow-md flex flex-col gap-4">
+<span class="font-label-sm text-label-sm text-muted-dark uppercase tracking-widest text-[10px]">Aksi Mandiri Operasional</span>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<button class="p-3 rounded-lg bg-surface-dark hover:bg-surface-container-high transition-colors flex flex-col items-center text-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-accent-vermilion-dark">calendar_month</span>
+<span class="font-label-sm text-label-sm text-ink-dark text-[11px]">Kalender Kuota</span>
+</button>
+<button class="p-3 rounded-lg bg-surface-dark hover:bg-surface-container-high transition-colors flex flex-col items-center text-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-secondary">approval</span>
+<span class="font-label-sm text-label-sm text-ink-dark text-[11px]">Verifikasi Cepat</span>
+</button>
+<button class="p-3 rounded-lg bg-surface-dark hover:bg-surface-container-high transition-colors flex flex-col items-center text-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-tertiary">support_agent</span>
+<span class="font-label-sm text-label-sm text-ink-dark text-[11px]">Paguyuban KBP</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Cultural Vignette Strip / Archival Safeguard Stamp -->
+<section class="mt-12 p-6 rounded-xl bg-surface-container-lowest flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+<div class="flex items-center gap-5">
+<div class="w-14 h-14 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[28px]">temple_buddhist</span>
+</div>
+<div class="flex flex-col">
+<h4 class="font-headline-sm text-headline-sm text-ink-dark">Prinsip Pelestarian 1 Hari 1 Kelompok</h4>
+<p class="font-body-sm text-body-sm text-muted-dark max-w-xl mt-0.5">
+          Pembatasan kuota diterapkan ketat guna menjaga ketenangan meditasi pahat Topeng Malangan dan menjaga kemurnian mata air ritual Sumur Windu Polowijen.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="font-label-sm text-label-sm text-muted-dark text-[11px]">SK Kelurahan Polowijen No. 43/2018</span>
+<span class="px-3 py-1 rounded bg-surface-container text-ink-dark font-label-sm text-label-sm text-[10px] uppercase tracking-wider">Terlindungi</span>
+</div>
+</section>
+</div></main></div>
+
+</body></html>

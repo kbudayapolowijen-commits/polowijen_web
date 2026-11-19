@@ -1,15 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  CalendarCheck,
   CheckCircle,
   Eye,
-  Newspaper,
-  Package,
   PencilSimple,
   Plus,
   Trash,
@@ -18,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { formatRupiah } from "@/lib/booking-rules";
 import { compressImageToWebp } from "@/lib/image-compress";
+
+export type AdminTab = "BOOKINGS" | "PACKAGES" | "POSTS";
 
 export interface AdminBookingRow {
   id: number;
@@ -62,16 +59,17 @@ export interface AdminPostRow {
 }
 
 export function AdminDashboardClient({
+  tab,
   initialBookings,
   initialPackages,
   initialPosts,
 }: {
+  tab: AdminTab;
   initialBookings: AdminBookingRow[];
   initialPackages: AdminPackageRow[];
   initialPosts: AdminPostRow[];
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"BOOKINGS" | "PACKAGES" | "POSTS">("BOOKINGS");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [proofModal, setProofModal] = useState<string | null>(null);
@@ -211,61 +209,23 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="phi-container pt-26 pb-20">
+    <div className="phi-container pt-10 pb-28 lg:pt-12 lg:pb-20">
       {/* Header */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/"
-            className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
-          >
-            <ArrowLeft size={14} weight="bold" />
-            <span>Lihat Halaman Publik</span>
-          </Link>
-          <h1 className="font-display text-section-fluid font-extrabold text-[var(--ink)]">
-            Dashboard Pengelola Kampung Budaya Polowijen.
-          </h1>
-        </div>
-
-        {/* Section Switcher Tabs */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setTab("BOOKINGS")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-colors ${
-              tab === "BOOKINGS"
-                ? "bg-[var(--accent)] text-white"
-                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
-            }`}
-          >
-            <CalendarCheck size={16} weight="bold" />
-            <span>Verifikasi Booking ({initialBookings.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("PACKAGES")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-colors ${
-              tab === "PACKAGES"
-                ? "bg-[var(--accent)] text-white"
-                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
-            }`}
-          >
-            <Package size={16} weight="bold" />
-            <span>CRUD Paket Layanan ({initialPackages.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("POSTS")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-colors ${
-              tab === "POSTS"
-                ? "bg-[var(--accent)] text-white"
-                : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
-            }`}
-          >
-            <Newspaper size={16} weight="bold" />
-            <span>CRUD Berita, Event &amp; Galeri ({initialPosts.length})</span>
-          </button>
-        </div>
+      <div className="mb-8">
+        <span className="suptitle text-[var(--accent)]">
+          {tab === "BOOKINGS"
+            ? "Verifikasi"
+            : tab === "PACKAGES"
+              ? "Layanan"
+              : "Publikasi"}
+        </span>
+        <h1 className="font-display text-section-fluid mt-2 font-extrabold text-[var(--ink)]">
+          {tab === "BOOKINGS"
+            ? "Verifikasi Booking & Jadwal Kunjungan."
+            : tab === "PACKAGES"
+              ? "Kelola Paket Layanan Budaya."
+              : "Kelola Berita, Event & Galeri."}
+        </h1>
       </div>
 
       {feedback && (

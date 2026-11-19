@@ -64,7 +64,7 @@ export default function AuthPage() {
       setPassword("polowijen123");
     } else {
       setEmail("koordinator@kampus.ac.id");
-      setPassword("mahasiswa123");
+      setPassword("polowijen123");
     }
   };
 

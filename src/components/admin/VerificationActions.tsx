@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Prohibit, WarningCircle } from "@phosphor-icons/react";
+
+export function VerificationActions({
+  bookingId,
+  status,
+  compact = false,
+}: {
+  bookingId: number;
+  status: string;
+  compact?: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const update = async (nextStatus: string) => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_booking_status",
+          bookingId,
+          status: nextStatus,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback(`Error: ${data.error || "Gagal memperbarui status."}`);
+      } else {
+        setFeedback(
+          nextStatus === "CONFIRMED"
+            ? "Pembayaran disahkan. Jadwal terkunci dan tiket diterbitkan."
+            : nextStatus === "CANCELLED"
+              ? "Transaksi ditolak. Tanggal kunjungan dibuka kembali."
+              : "Status diperbarui."
+        );
+        router.refresh();
+      }
+    } catch {
+      setFeedback("Error: Gagal menghubungi server admin.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={compact ? "" : "space-y-3"}>
+      {!compact && feedback && (
+        <div className="a-card border-[var(--accent)] px-4 py-3 text-[0.7rem] text-[var(--accent-soft)]">
+          {feedback}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={busy || status === "CONFIRMED"}
+          onClick={() => update("CONFIRMED")}
+          className="a-btn a-btn-jade"
+        >
+          <Check size={14} weight="bold" /> Konfirmasi &amp; Kunci Kuota
+        </button>
+        <button
+          type="button"
+          disabled={busy || status === "CANCELLED"}
+          onClick={() => update("CANCELLED")}
+          className="a-btn a-btn-ghost !border-[var(--error)]/40 !text-[var(--error)]"
+        >
+          <Prohibit size={14} /> Tolak Transaksi
+        </button>
+        <button
+          type="button"
+          disabled={busy || status !== "CONFIRMED"}
+          onClick={() => update("WAITING_VERIFICATION")}
+          className="a-btn a-btn-ghost"
+        >
+          <WarningCircle size={14} /> Tandai Perlu Verifikasi
+        </button>
+      </div>
+      {compact && feedback && (
+        <p className="mt-2 text-[0.65rem] text-[var(--accent-soft)]">{feedback}</p>
+      )}
+    </div>
+  );
+}

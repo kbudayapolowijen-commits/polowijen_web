@@ -526,6 +526,196 @@
   }
 }
 
+/* ============================================================================
+   KBP Ops — "Wayang Night" admin console.
+   Scoped token override: public pages keep the warm editorial palette.
+   ========================================================================= */
+
+html:has(.admin-scope),
+body:has(.admin-scope) {
+  background-color: #0b0c0e;
+}
+
+.admin-scope {
+  --ground: #0b0c0e;
+  --surface: #121315;
+  --surface-alt: #1b1c1e;
+  --surface-2: #1f2022;
+  --surface-3: #292a2c;
+  --surface-4: #38393b;
+  --ink: #f2efe9;
+  --on-surface: #e3e2e5;
+  --muted: #9ca0ab;
+  --muted-2: #a88a84;
+  --line: rgba(242, 239, 233, 0.12);
+  --accent: #e0533c;
+  --accent-hover: #c83e2b;
+  --accent-soft: #ffb4a6;
+  --accent-fg: #121315;
+  --jade: #348f73;
+  --jade-deep: #1f5e4b;
+  --secondary: #7fd7b7;
+  --tertiary: #6cd5ec;
+  --error: #ffb4ab;
+  --forest: #0d0e10;
+  --gold: #6cd5ec;
+
+  color: var(--on-surface);
+  background: var(--ground);
+  font-family: var(--font-admin-body), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+
+.admin-scope ::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+@layer components {
+  .a-display {
+    font-family: var(--font-admin-display), "Syne", sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .a-label {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .a-card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .a-card-soft {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface-2);
+  }
+
+  .a-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 0.3rem 0.55rem;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .a-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .a-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .a-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .a-btn-ghost {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--on-surface);
+  }
+
+  .a-btn-ghost:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--muted);
+  }
+
+  .a-btn-jade {
+    border-color: var(--jade);
+    background: var(--jade);
+  }
+
+  .a-btn-jade:hover:not(:disabled) {
+    background: var(--jade-deep);
+    border-color: var(--jade-deep);
+  }
+
+  .a-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .a-pill--ok { background: rgba(52, 143, 115, 0.18); color: var(--secondary); }
+  .a-pill--wait { background: rgba(224, 83, 60, 0.16); color: var(--accent-soft); }
+  .a-pill--info { background: rgba(108, 213, 236, 0.14); color: var(--tertiary); }
+  .a-pill--muted { background: var(--surface-3); color: var(--muted); }
+  .a-pill--danger { background: rgba(255, 180, 171, 0.14); color: var(--error); }
+
+  .a-field {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface-2);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--on-surface);
+  }
+
+  .a-field::placeholder { color: var(--muted); }
+  .a-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .a-table { width: 100%; border-collapse: collapse; }
+  .a-table th {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .a-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+    vertical-align: middle;
+  }
+  .a-table tbody tr:hover { background: var(--surface-2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
