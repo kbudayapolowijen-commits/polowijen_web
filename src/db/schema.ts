@@ -1,0 +1,102 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+export const users = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    phone: text("phone"),
+    passwordHash: text("password_hash").notNull(),
+    role: text("role").notNull().default("VISITOR"), // VISITOR | ADMIN
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check("users_role_check", sql`${table.role} IN ('VISITOR', 'ADMIN')`),
+  ]
+);
+
+export const packages = pgTable(
+  "packages",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    tagline: text("tagline").notNull(),
+    description: text("description").notNull(),
+    facilities: text("facilities").array().notNull(),
+    priceType: text("price_type").notNull(), // PER_PERSON | PER_GROUP
+    price: integer("price").notNull(),
+    minPax: integer("min_pax").notNull().default(10),
+    maxPax: integer("max_pax").notNull().default(30),
+    imageWebp: text("image_webp").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check("packages_price_type_check", sql`${table.priceType} IN ('PER_PERSON', 'PER_GROUP')`),
+  ]
+);
+
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: serial("id").primaryKey(),
+    bookingCode: text("booking_code").notNull().unique(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    packageId: integer("package_id")
+      .notNull()
+      .references(() => packages.id, { onDelete: "restrict" }),
+    visitDate: date("visit_date", { mode: "string" }).notNull(),
+    institutionName: text("institution_name").notNull(),
+    coordinatorName: text("coordinator_name").notNull(),
+    coordinatorEmail: text("coordinator_email").notNull(),
+    whatsappNumber: text("whatsapp_number").notNull(),
+    paxCount: integer("pax_count").notNull(),
+    totalPrice: integer("total_price").notNull(),
+    notes: text("notes"),
+    // ponytail: stored as <80KB WebP data URI in Postgres for $0 stack; move to R2/Blob if DB > 400MB
+    paymentProofWebp: text("payment_proof_webp"),
+    status: text("status").notNull().default("PENDING_PAYMENT"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check("bookings_pax_range_check", sql`${table.paxCount} BETWEEN 10 AND 30`),
+    check(
+      "bookings_status_check",
+      sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'CANCELLED')`
+    ),
+    uniqueIndex("uniq_active_visit_date")
+      .on(table.visitDate)
+      .where(sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED')`),
+  ]
+);
+
+export const posts = pgTable(
+  "posts",
+  {
+    id: serial("id").primaryKey(),
+    category: text("category").notNull(), // NEWS | EVENT | GALLERY
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    content: text("content").notNull(),
+    eventDate: date("event_date", { mode: "string" }),
+    imageWebp: text("image_webp").notNull(),
+    isPublished: boolean("is_published").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check("posts_category_check", sql`${table.category} IN ('NEWS', 'EVENT', 'GALLERY')`),
+  ]
+);

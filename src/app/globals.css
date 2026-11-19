@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Mode: Limestone Courtyard (@docs/style.md) */
+  --ground: #F4F3EF;
+  --surface: #EAE8E1;
+  --curtain: #DEDAD0;
+  --glass: rgba(244, 243, 239, 0.84);
+  --ink: #121316;
+  --muted: #52555E;
+  --line: rgba(18, 19, 22, 0.12);
+  --accent: #C83E2B;
+  --accent-fg: #FAF8F5;
+  --jade: #1F5E4B;
+}
+
+html.dark {
+  /* Dark Mode: Wayang Night (@docs/style.md) */
+  --ground: #0B0C0E;
+  --surface: #131519;
+  --curtain: #1B1E24;
+  --glass: rgba(19, 21, 25, 0.84);
+  --ink: #F2EFE9;
+  --muted: #9CA0AB;
+  --line: rgba(242, 239, 233, 0.12);
+  --accent: #E0533C;
+  --accent-fg: #0B0C0E;
+  --jade: #348F73;
+}
+
+@layer base {
+  html {
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    scroll-behavior: auto;
+    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body {
+    background-color: var(--ground);
+    color: var(--ink);
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #FAF8F5;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Fluid Typography Scales (@docs/style.md & @awwwards) */
+.text-hero-fluid {
+  font-size: clamp(2.4rem, 5vw + 0.9rem, 5.15rem);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.text-section-fluid {
+  font-size: clamp(1.85rem, 3.2vw + 0.75rem, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.text-card-fluid {
+  font-size: clamp(1.25rem, 1.4vw + 0.5rem, 1.7rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Reduced Motion Accessibility Guard (@gsap-core & @awwwards) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
