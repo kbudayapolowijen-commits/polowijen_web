@@ -4,3 +4,7 @@ node_modules/
 .next/
 next-env.d.ts
 .shots/
+.codebase-memory/
+.agents/
+.claude/
+docs/
