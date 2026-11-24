@@ -2,13 +2,11 @@ import Link from "next/link";
 import {
   Archive,
   ArrowRight,
-  Download,
   Package,
   PencilSimple,
   PlusCircle,
   TrendUp,
   UsersThree,
-  Wallet,
 } from "@phosphor-icons/react/dist/ssr";
 import { formatRupiah } from "@/lib/booking-rules";
 import {
@@ -55,29 +53,23 @@ export default async function AdminPaketPage({
   });
 
   const activeBookings = bookings.filter((b) => ACTIVE_STATUSES.includes(b.status));
-  const priceValues = packages.map((p) => Number(p.price));
   const activeCount = packages.filter((p) => p.is_active).length;
   const totalPax = activeBookings.reduce((s, b) => s + b.pax_count, 0);
 
   return (
     <AdminFrame user={user} active="PAKET" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // KATALOG"
+        kicker="Paket"
         title="Kelola Paket Budaya"
-        desc="Atur katalog paket, kuota rombongan 10–30 pax, tipe tarif, dan status tayang publik untuk reservasi live."
+        desc="Atur tarif, kuota, dan status tayang paket."
         actions={
-          <>
-            <Link href="/admin/paket" className="a-btn a-btn-ghost">
-              <Download size={14} /> Ekspor CSV
-            </Link>
-            <Link href="/admin/paket/baru" className="a-btn">
-              <PlusCircle size={14} /> Tambah Paket Baru
-            </Link>
-          </>
+          <Link href="/admin/paket/baru" className="a-btn">
+            Tambah Paket Baru
+          </Link>
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Total Paket Katalog"
           value={String(packages.length).padStart(2, "0")}
@@ -104,13 +96,6 @@ export default async function AdminPaketPage({
           note="Berdasarkan reservasi aktif"
           icon={<TrendUp size={17} />}
           tone="accent"
-        />
-        <AdminStat
-          label="Kisaran Kontribusi"
-          value={`${Math.min(...priceValues) / 1000}k – ${Math.max(...priceValues) / 1000}k`}
-          note="Tarif per paket"
-          icon={<Wallet size={17} />}
-          tone="info"
         />
       </div>
 
@@ -139,7 +124,7 @@ export default async function AdminPaketPage({
         <span className="a-label">Urutkan: No. Urut (01–{String(packages.length).padStart(2, "0")})</span>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {shown.map((p) => {
           const bookingsForPackage = activeBookings.filter((b) => b.package_slug === p.slug);
           return (

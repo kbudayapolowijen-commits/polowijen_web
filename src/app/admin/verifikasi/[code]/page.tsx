@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Bank,
-  CalendarBlank,
   CheckCircle,
   Clock,
   Receipt,
@@ -61,7 +60,7 @@ export default async function AdminVerificationDetailPage({
   return (
     <AdminFrame user={user} active="VERIFIKASI" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // INSPEKSI PEMBAYARAN"
+        kicker="Verifikasi"
         title={booking.booking_code}
         desc={`${booking.institution_name} · ${booking.package_name} · ${formatDateId(booking.visit_date)}`}
         back={{ href: "/admin/verifikasi", label: "Kembali ke antrean verifikasi" }}
@@ -75,7 +74,7 @@ export default async function AdminVerificationDetailPage({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Total Tagihan"
           value={formatRupiah(Number(booking.total_price)).replace(",00", "")}
@@ -97,16 +96,9 @@ export default async function AdminVerificationDetailPage({
           icon={<UsersThree size={17} />}
           tone="jade"
         />
-        <AdminStat
-          label="Status Slot"
-          value={booking.status === "CONFIRMED" ? "Terkunci" : "Ditahan"}
-          note="Satu grup per tanggal"
-          icon={<CalendarBlank size={17} />}
-          tone="info"
-        />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <AdminSection
             title="Inspeksi Bukti Transfer"

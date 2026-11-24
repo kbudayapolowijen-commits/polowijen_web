@@ -4,7 +4,7 @@ import {
   AdminDashboardClient,
   type AdminPostRow,
 } from "@/components/AdminDashboardClient";
-import { AdminFrame } from "@/components/admin/AdminFrame";
+import { AdminFrame, AdminHeading } from "@/components/admin/AdminFrame";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,11 @@ export default async function AdminKontenPage() {
 
   return (
     <AdminFrame user={user} active="KONTEN" counts={counts}>
+      <AdminHeading
+        kicker="Konten"
+        title="Berita, Event & Galeri"
+        desc="Kelola publikasi yang tampil di situs publik."
+      />
       <AdminDashboardClient
         tab="POSTS"
         initialBookings={[]}

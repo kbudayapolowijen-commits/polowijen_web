@@ -6,11 +6,9 @@ import { useRouter } from "next/navigation";
 import {
   CalendarCheck,
   CalendarBlank,
-  CaretRight,
   House,
   MagnifyingGlass,
   Newspaper,
-  Notification,
   Package,
   PlusCircle,
   SignOut,
@@ -175,31 +173,15 @@ function AdminSidebar({
   onLogout: () => void;
 }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
-      <div className="flex h-16 items-center justify-between border-b border-[var(--line)] bg-[var(--forest)] px-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)]">
-            <Ticket size={18} weight="fill" className="text-[var(--ink)]" />
-          </span>
-          <span className="flex flex-col">
-            <span className="a-display text-sm uppercase leading-none text-[var(--ink)]">KBP Ops</span>
-            <span className="a-label mt-1 !text-[9px]">Polowijen Admin</span>
-          </span>
-        </div>
-        <span className="a-label rounded bg-[var(--surface-2)] px-2 py-1 !text-[10px] !text-[var(--accent)]">
-          v2.4
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
+      <div className="flex h-16 items-center gap-3 border-b border-[var(--line)] px-6">
+        <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
+          <Ticket size={17} weight="fill" />
         </span>
+        <span className="a-display text-sm uppercase tracking-wide text-[var(--ink)]">KBP Ops</span>
       </div>
 
-      <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--surface-alt)] px-5 py-3">
-        <span className="flex items-center gap-2">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--jade)]" />
-          <span className="a-label !tracking-wider !text-[var(--on-surface)]">Sistem Aktif</span>
-        </span>
-        <span className="a-label !tracking-widest">PAHAT/TIRTA</span>
-      </div>
-
-      <nav aria-label="Navigasi admin" className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
+      <nav aria-label="Navigasi admin" className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
         {ADMIN_NAV.map((item) => {
           const isActive = item.key === active;
           const badge = item.key === "VERIFIKASI" ? counts?.pending : undefined;
@@ -208,10 +190,10 @@ function AdminSidebar({
               key={item.key}
               href={item.href!}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center justify-between rounded-lg px-3.5 py-3 text-[0.8125rem] transition-colors ${
+              className={`flex items-center justify-between rounded px-3 py-2.5 text-[0.8125rem] transition-colors ${
                 isActive
-                  ? "bg-[var(--accent)] font-semibold text-[var(--ink)]"
-                  : "text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--on-surface)]"
+                  ? "bg-[var(--accent)] font-semibold text-white"
+                  : "text-[var(--on-surface)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -220,8 +202,8 @@ function AdminSidebar({
               </span>
               {badge !== undefined && badge > 0 && (
                 <span
-                  className={`a-label rounded-full px-2 py-1 !text-[10px] ${
-                    isActive ? "bg-black/20 !text-[var(--ink)]" : "bg-[var(--jade-deep)] !text-[var(--secondary)]"
+                  className={`a-label rounded px-2 py-1 ${
+                    isActive ? "bg-white/20 !text-white" : "bg-[var(--surface-3)]"
                   }`}
                 >
                   {badge} Baru
@@ -234,10 +216,10 @@ function AdminSidebar({
           <Link
             href="/admin/konten"
             aria-current={active === "KONTEN" ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3.5 py-3 text-[0.8125rem] transition-colors ${
+            className={`flex items-center gap-3 rounded px-3 py-2.5 text-[0.8125rem] transition-colors ${
               active === "KONTEN"
-                ? "bg-[var(--accent)] font-semibold text-[var(--ink)]"
-                : "text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--on-surface)]"
+                ? "bg-[var(--accent)] font-semibold text-white"
+                : "text-[var(--on-surface)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
             }`}
           >
             <Newspaper size={18} weight="bold" />
@@ -246,101 +228,49 @@ function AdminSidebar({
         </div>
       </nav>
 
-      <div className="border-t border-[var(--line)] bg-[var(--forest)] p-4">
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-2)] p-3">
-          <span className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]">
-              <span className="a-display text-xs !text-[var(--ink)]">
-                {user?.name.slice(0, 2).toUpperCase() || "KB"}
-              </span>
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-xs font-semibold text-[var(--ink)]">
-                {user?.name || "Pengelola KBP"}
-              </span>
-              <span className="a-label mt-1 block truncate !text-[10px]">Pengelola KBP</span>
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-5 py-4">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[var(--surface-3)] text-[var(--accent)]">
+            <span className="text-[0.6875rem] font-semibold">
+              {user?.name.slice(0, 2).toUpperCase() || "KB"}
             </span>
           </span>
-          <button
-            type="button"
-            onClick={onLogout}
-            aria-label="Keluar akun"
-            className="cursor-pointer rounded p-1 text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            <SignOut size={17} weight="bold" />
-          </button>
-        </div>
+          <span className="block truncate text-xs font-medium text-[var(--ink)]">
+            {user?.name || "Pengelola KBP"}
+          </span>
+        </span>
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Keluar akun"
+          className="cursor-pointer rounded p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+        >
+          <SignOut size={16} />
+        </button>
       </div>
     </aside>
   );
 }
 
 function AdminTopbar({ user, onLogout }: { user: SessionUser | null; onLogout: () => void }) {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)]/90 px-4 backdrop-blur-md lg:px-6">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex items-center gap-2 lg:hidden">
-          <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--accent)]">
-            <Ticket size={15} weight="fill" className="text-[var(--ink)]" />
-          </span>
-          <span className="a-display text-xs uppercase">KBP Ops</span>
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 lg:px-8">
+      <div className="flex items-center gap-2 lg:hidden">
+        <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
+          <Ticket size={15} weight="fill" />
         </span>
-        <span className="hidden items-center gap-2 text-[0.7rem] text-[var(--muted)] lg:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--jade)]" />
-          Sumur Windu, Polowijen
-          <CaretRight size={10} />
-          Pusat Konservasi Topeng Malangan
-        </span>
+        <span className="a-display text-xs uppercase text-[var(--ink)]">KBP Ops</span>
       </div>
+      <span className="a-label hidden lg:inline">Panel Operasional KBP</span>
 
-      <div className="flex items-center gap-2">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (query.trim()) router.push(`/admin/verifikasi?q=${encodeURIComponent(query.trim())}`);
-          }}
-          className="relative hidden sm:block"
-        >
-          <MagnifyingGlass
-            size={14}
-            className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--muted)]"
-          />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari kode booking..."
-            aria-label="Cari kode booking"
-            className="a-field w-52 !py-1.5 !pl-8 text-xs"
-          />
-        </form>
-        <Link
-          href="/admin/verifikasi"
-          aria-label="Notifikasi verifikasi"
-          className="relative flex h-8 w-8 items-center justify-center rounded border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--on-surface)]"
-        >
-          <Notification size={15} />
-          <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        </Link>
-        <span className="hidden items-center gap-2 border-l border-[var(--line)] pl-3 md:flex">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)]">
-            <span className="a-display text-[10px] !text-[var(--ink)]">
-              {user?.name.slice(0, 2).toUpperCase() || "KB"}
-            </span>
-          </span>
-          <span className="hidden flex-col xl:flex">
-            <span className="max-w-32 truncate text-[0.7rem] font-semibold text-[var(--on-surface)]">
-              {user?.name}
-            </span>
-            <span className="a-label !text-[9px]">Pengelola KBP</span>
-          </span>
+      <div className="flex items-center gap-3">
+        <span className="hidden truncate text-xs font-medium text-[var(--on-surface)] sm:block">
+          {user?.name || "Pengelola KBP"}
         </span>
         <button
           type="button"
           onClick={onLogout}
-          className="cursor-pointer text-[var(--muted)] md:hidden"
+          className="cursor-pointer rounded p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)] lg:hidden"
           aria-label="Keluar akun"
         >
           <SignOut size={16} />
@@ -384,7 +314,7 @@ export function DashboardShell({
     return (
       <div className="admin-scope min-h-dvh">
         <AdminSidebar active={active} counts={counts} user={user} onLogout={logout} />
-        <div className="lg:pl-72">
+        <div className="lg:pl-64">
           <AdminTopbar user={user} onLogout={logout} />
           {children}
         </div>

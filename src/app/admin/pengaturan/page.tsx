@@ -45,14 +45,9 @@ export default async function AdminPengaturanPage() {
   return (
     <AdminFrame user={user} active="PENGATURAN" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // KONFIGURASI"
-        title="Pengaturan Sistem &amp; Preservasi"
-        desc="Harmonisasi tata kelola digital sanggar dengan ketetapan adat: daya dukung Sumur Windu, kuota satu grup per hari, dan keberlanjutan Topeng Malangan."
-        actions={
-          <span className="a-kicker hidden sm:inline-flex">
-            <ShieldCheck size={12} /> Aturan inti dilindungi
-          </span>
-        }
+        kicker="Pengaturan"
+        title="Aturan Reservasi & Preservasi"
+        desc="Ketetapan kuota dan jam layanan yang berlaku pada sistem reservasi."
       />
 
       <div className="mb-4 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">

@@ -4,8 +4,6 @@ import {
   CaretLeft,
   CaretRight,
   CheckCircle,
-  Lock,
-  PlusCircle,
   ShieldCheck,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
@@ -14,6 +12,7 @@ import {
   formatDateId,
   getBookings,
   getCounts,
+  getPackages,
   requireAdmin,
   statusPill,
 } from "@/lib/admin-data";
@@ -38,9 +37,10 @@ export default async function AdminJadwalPage({
 }: {
   searchParams: Promise<{ bulan?: string }>;
 }) {
-  const [user, allBookings, counts, { bulan }] = await Promise.all([
+  const [user, allBookings, packages, counts, { bulan }] = await Promise.all([
     requireAdmin(),
     getBookings(),
+    getPackages(),
     getCounts(),
     searchParams,
   ]);
@@ -64,25 +64,29 @@ export default async function AdminJadwalPage({
   const prevMonth = new Date(Date.UTC(yy, mm - 2, 1)).toISOString().slice(0, 7);
   const nextMonth = new Date(Date.UTC(yy, mm, 1)).toISOString().slice(0, 7);
 
+  const packageShare = packages
+    .map((p) => ({
+      name: p.name,
+      count: active.filter((b) => b.package_slug === p.slug).length,
+    }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+  const maxShare = Math.max(1, ...packageShare.map((p) => p.count));
+
   return (
     <AdminFrame user={user} active="JADWAL" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // KAPASITAS"
-        title="Jadwal &amp; Kuota Rombongan"
-        desc="Kepatuhan ketat terhadap daya dukung Sumur Windu dan ruang sanggar pahat. Satu grup per hari, 10–30 peserta."
+        kicker="Jadwal"
+        title="Jadwal & Kuota Rombongan"
+        desc="Satu grup per hari, 10–30 peserta."
         actions={
-          <>
-            <span className="a-kicker hidden sm:inline-flex">
-              <Lock size={12} /> Maks. 1 grup / hari
-            </span>
-            <Link href="/book/paket-edukasi" className="a-btn">
-              <PlusCircle size={14} /> Reservasi Baru
-            </Link>
-          </>
+          <Link href="/book/paket-sambang-kampung" className="a-btn">
+            Reservasi Baru
+          </Link>
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Hari Terisi"
           value={new Set(active.map((b) => b.visit_date)).size}
@@ -106,16 +110,9 @@ export default async function AdminJadwalPage({
           icon={<UsersThree size={17} />}
           tone="accent"
         />
-        <AdminStat
-          label="Kepatuhan Kuota"
-          value="100%"
-          note="Validasi 10–30 pax saat reservasi"
-          icon={<ShieldCheck size={17} />}
-          tone="info"
-        />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-12">
+      <div className="mt-6 grid gap-6 xl:grid-cols-12">
         <AdminSection
           title="Kalender Bulanan"
           note={`Okupansi sanggar — ${MONTHS[mm - 1]} ${yy}`}
@@ -155,10 +152,8 @@ export default async function AdminJadwalPage({
               const booking = day ? byDate.get(date) : undefined;
               const tone = booking
                 ? booking.status === "CONFIRMED"
-                  ? "bg-[var(--jade-deep)] !text-[var(--secondary)]"
-                  : booking.status === "WAITING_VERIFICATION"
-                    ? "bg-[var(--accent)] !text-[var(--ink)]"
-                    : "border border-[var(--tertiary)] text-[var(--tertiary)]"
+                  ? "bg-[var(--accent)] !text-white"
+                  : "bg-[#f4e8df] !text-[#8a4a2c]"
                 : "text-[var(--muted)]";
               return (
                 <span
@@ -175,10 +170,9 @@ export default async function AdminJadwalPage({
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] px-4 py-3 sm:px-5">
             {[
-              ["bg-[var(--jade-deep)]", "Lunas Terkonfirmasi"],
-              ["bg-[var(--accent)]", "Perlu Verifikasi"],
-              ["border border-[var(--tertiary)]", "Menunggu DP"],
-              ["bg-[var(--surface-3)]", "Slot Luang"],
+              ["bg-[var(--accent)]", "Terkunci"],
+              ["bg-[#f4e8df]", "Perlu verifikasi"],
+              ["bg-[var(--surface-3)]", "Slot luang"],
             ].map(([cls, label]) => (
               <span key={label} className="flex items-center gap-1.5 text-[0.65rem] text-[var(--muted)]">
                 <span className={`h-2.5 w-2.5 rounded-sm ${cls}`} /> {label}
@@ -251,7 +245,28 @@ export default async function AdminJadwalPage({
         </AdminSection>
       </div>
 
-      <div className="mt-4 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">
+      <div className="mt-6">
+        <AdminSection title="Proporsi Reservasi" note={`${active.length} grup aktif`}>
+          <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+            {packageShare.map((p) => (
+              <div key={p.name}>
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="truncate text-[var(--on-surface)]">{p.name}</span>
+                  <span className="font-mono font-semibold text-[var(--muted)]">{p.count} grup</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-3)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: `${(p.count / maxShare) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </AdminSection>
+      </div>
+
+      <div className="mt-6 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">
         <div className="flex items-start gap-2">
           <ShieldCheck size={15} className="mt-0.5 text-[var(--secondary)]" />
           <p className="max-w-2xl text-[0.7rem] leading-relaxed text-[var(--muted)]">

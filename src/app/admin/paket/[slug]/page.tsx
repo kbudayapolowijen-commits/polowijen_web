@@ -4,8 +4,6 @@ import {
   CalendarBlank,
   Check,
   ImageSquare,
-  Info,
-  ShieldCheck,
   UsersThree,
   Wallet,
 } from "@phosphor-icons/react/dist/ssr";
@@ -53,7 +51,7 @@ export default async function AdminPackageDetailPage({
   return (
     <AdminFrame user={user} active="PAKET" counts={counts}>
       <AdminHeading
-        kicker={isNew ? "KBP-OPS // PAKET BARU" : `KBP-OPS // DETAIL PAKET #${String(pkg!.id).padStart(2, "0")}`}
+        kicker={isNew ? "Paket Baru" : `Paket #${String(pkg!.id).padStart(2, "0")}`}
         title={isNew ? "Tambah Paket Budaya" : pkg!.name}
         desc={
           isNew
@@ -63,20 +61,15 @@ export default async function AdminPackageDetailPage({
         back={{ href: "/admin/paket", label: "Kembali ke katalog paket" }}
         actions={
           !isNew ? (
-            <>
-              <span className="a-kicker hidden sm:inline-flex">
-                <ShieldCheck size={12} /> Sinkronisasi basis data OK
-              </span>
-              <span className={`a-pill ${pkg!.is_active ? "a-pill--ok" : "a-pill--muted"}`}>
-                {pkg!.is_active ? "Aktif Publik" : "Draft"}
-              </span>
-            </>
+            <span className={`a-pill ${pkg!.is_active ? "a-pill--ok" : "a-pill--muted"}`}>
+              {pkg!.is_active ? "Aktif Publik" : "Draft"}
+            </span>
           ) : undefined
         }
       />
 
       {!isNew && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-6 grid gap-5 sm:grid-cols-3">
           <AdminStat
             label="Total Rombongan"
             value={active.length}
@@ -99,20 +92,13 @@ export default async function AdminPackageDetailPage({
             icon={<Wallet size={17} />}
             tone="accent"
           />
-          <AdminStat
-            label="Tipe Tarif"
-            value={pkg!.price_type === "PER_PERSON" ? "Per Orang" : "Per Grup"}
-            note={formatRupiah(Number(pkg!.price))}
-            icon={<Info size={17} />}
-            tone="info"
-          />
         </div>
       )}
 
       <PackageEditor initial={pkg || null} />
 
       {!isNew && (
-        <div className="mt-4 grid gap-4 lg:grid-cols-12">
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <AdminSection
             title="Fasilitas & Materi Paket"
             note={`${pkg!.facilities.length} item tercatat`}

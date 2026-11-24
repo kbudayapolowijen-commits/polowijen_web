@@ -100,26 +100,26 @@ export async function ensureSchemaAndSeed() {
     ON CONFLICT (email) DO NOTHING;
   `;
 
-  // Seed 6 Authentic Cultural Packages (Mixed Pricing: PER_PERSON & PER_GROUP)
+  // Seed 5 Authentic Cultural Packages (Mixed Pricing: PER_PERSON & PER_GROUP)
   const initialPackages = [
     {
-      slug: "paket-edukasi",
-      name: "Paket Edukasi Topeng & Tari",
-      tagline: "Riset akademis & apresiasi langsung pahatan Topeng Malangan",
+      slug: "paket-sambang-kampung",
+      name: "Paket Sambang Kampung",
+      tagline: "Warisi Tradisi Lestarikan Budaya",
       description:
-        "Dirancang khusus untuk rombongan mahasiswa, pelajar, dan peneliti budaya. Peserta mempelajari silsilah gaya Topeng Malangan Polowijen, filosofi karakter Panji, serta praktik gerak dasar tari topeng dipandu seniman sanggar lokal.",
+        "Paket primer untuk rombongan mahasiswa, pelajar, dan komunitas budaya. Peserta menelusuri sanggar pahat, sumur kuno, dan dapur warga dalam satu tarif grup all-inclusive.",
       facilities: [
         "Sesi materi sejarah Topeng Malangan & Mbah Reni",
-        "Praktik gerak dasar Tari Topeng Malangan",
-        "Pemandu riset & diskusi akademik",
-        "Minuman rempah tradisional & sertifikat kunjungan",
+        "Tur Sumur Windu & makam Mbah Reni",
+        "Workshop batik motif Polowijen",
+        "Jamu/dawet tradisional & sertifikat kunjungan",
       ],
-      priceType: "PER_PERSON",
-      price: 45000,
-      minPax: 10,
+      priceType: "PER_GROUP",
+      price: 1000000,
+      minPax: 30,
       maxPax: 30,
       imageWebp:
-        "/images/paket-edukasi.webp",
+        "/images/paket-sambang-kampung.webp",
     },
     {
       slug: "paket-sobo-pawon",
@@ -134,47 +134,28 @@ export async function ensureSchemaAndSeed() {
         "Resep arsip kuliner tradisional Polowijen",
       ],
       priceType: "PER_PERSON",
-      price: 55000,
+      price: 30000,
       minPax: 10,
       maxPax: 30,
       imageWebp:
         "/images/sobo-pawon.webp",
     },
     {
-      slug: "paket-sambung-kampung",
-      name: "Paket Sambung Kampung",
-      tagline: "Ekspedisi lanskap sejarah Situs Sumur Windu & makam Mbah Reni",
-      description:
-        "Penelusuran jejak arkeologis dan ekologis Kampung Budaya Polowijen dalam satu tarif grup. Menyusuri Situs Sumur Windu yang dikisahkan sebagai tempat pemandian Ken Dedes, hingga ziarah budaya ke makam maestro Topeng Malangan Ki Tjondro Suwono (Mbah Reni).",
-      facilities: [
-        "1 Pemandu sejarah utama untuk 1 grup penuh (10-30 orang)",
-        "Rute eksklusif Situs Sumur Windu & Makam Mbah Reni",
-        "Pemaparan arsip sejarah Ken Dedes & Polowijen Kuno",
-        "Air kelapa muda / wedang tradisi di pendopo utama",
-      ],
-      priceType: "PER_GROUP",
-      price: 750000,
-      minPax: 10,
-      maxPax: 30,
-      imageWebp:
-        "/images/sambung-kampung.webp",
-    },
-    {
       slug: "paket-medoyoh",
-      name: "Paket Medoyoh Sarasehan",
+      name: "Paket Medoyoh",
       tagline: "Dialog budaya mendalam bersama sesepuh & penggerak kampung",
       description:
-        "Sesi bertamu (Medoyoh) formal maupun semi-formal untuk universitas, instansi, dan komunitas riset yang membutuhkan wawancara mendalam mengenai pemberdayaan masyarakat berbasis pelestarian budaya di Polowijen.",
+        "Sesi bertamu (Medoyoh) formal maupun semi-formal untuk universitas, instansi, dan komunitas riset. Dilaksanakan setiap hari Sabtu pukul 13:00–17:00 dengan kapasitas 3–10 pax.",
       facilities: [
-        "Reservasi eksklusif Pendopo Sarasehan untuk 1 grup",
-        "Narasumber utama penggerak Kampung Budaya Polowijen",
-        "Sesi tanya-jawab riset & izin dokumentasi ilmiah",
-        "Suguhan polo pendem & kopi/teh tubruk lokal",
+        "Reservasi eksklusif Pendopo Sarasehan",
+        "Narasumber sesepuh & penggerak kampung",
+        "Sesi tanya-jawab riset",
+        "Polo pendem & kopi/teh tubruk lokal",
       ],
-      priceType: "PER_GROUP",
-      price: 850000,
-      minPax: 10,
-      maxPax: 30,
+      priceType: "PER_PERSON",
+      price: 30000,
+      minPax: 3,
+      maxPax: 10,
       imageWebp:
         "/images/medoyoh.webp",
     },
@@ -185,32 +166,32 @@ export async function ensureSchemaAndSeed() {
       description:
         "Menghadirkan pengalaman sakral tradisi Metri / Selamatan Jawa bagi rombongan yang ingin mempelajari antropologi ritual, simbolisme tumpeng, serta filosofi syukur masyarakat Polowijen.",
       facilities: [
-        "Penyajian Tumpeng Adat lengkap untuk 10-30 peserta",
+        "Penyajian Tumpeng Adat untuk 10–30 peserta",
         "Penjelasan simbolisme ubo rampe & doa tradisi",
         "Iringan karawitan / mocopat pembuka",
         "Santap tumpeng bersama warga & sesepuh",
       ],
       priceType: "PER_GROUP",
-      price: 1250000,
-      minPax: 10,
-      maxPax: 30,
+      price: 1000000,
+      minPax: 20,
+      maxPax: 20,
       imageWebp:
         "/images/selamatan-metri.webp",
     },
     {
       slug: "paket-hasta-karya",
-      name: "Paket Hasta Karya Kriya",
-      tagline: "Praktik membatik motif Polowijen & melukis Topeng Malangan",
+      name: "Paket Hasta Karya",
+      tagline: "Praktik kriya tradisional:ukir, batik, dan lukis Topeng",
       description:
-        "Setiap anggota rombongan mempraktikkan langsung pewarnaan Topeng Malangan berbahan kayu/gipsum atau mencanting batik motif khas Polowijen. Hasil karya menjadi cendera mata edukasi yang dibawa pulang oleh masing-masing peserta.",
+        "Paket workshop kriya dengan aktivitas berbeda:ukir topeng kayu sengon, canting batik motif Polowijen, atau lukis topeng gipsum. Setiap peserta membawa pulang hasil karya sendiri.",
       facilities: [
-        "1 kit bahan kriya (Topeng polos / kain batik) per peserta",
-        "Peralatan cat, kuas, canting, dan malam selama sesi",
-        "Pendampingan langsung oleh perajin kriya Polowijen",
-        "Hasil karya dibawa pulang oleh setiap peserta",
+        "1 kit bahan kriya per peserta (pilih: ukir/ukir/topeng)",
+        "Peralatan lengkap selama sesi workshop",
+        "Pendampingan langsung perajin senior",
+        "Hasil karya dibawa pulang",
       ],
       priceType: "PER_PERSON",
-      price: 65000,
+      price: 100000,
       minPax: 10,
       maxPax: 30,
       imageWebp:

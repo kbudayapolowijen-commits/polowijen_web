@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  CalendarBlank,
   Check,
   Clock,
   FirstAid,
@@ -84,7 +83,7 @@ export default async function AdminJadwalDetailPage({
   return (
     <AdminFrame user={user} active="JADWAL" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // DETAIL SESI KUNJUNGAN"
+        kicker="Jadwal"
         title={booking.institution_name}
         desc={`${formatDateId(booking.visit_date)} · ${booking.package_name}`}
         back={{ href: "/admin/jadwal", label: "Kembali ke kalender jadwal" }}
@@ -104,7 +103,7 @@ export default async function AdminJadwalDetailPage({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Kode Reservasi"
           value={booking.booking_code}
@@ -121,12 +120,6 @@ export default async function AdminJadwalDetailPage({
           tone="jade"
         />
         <AdminStat
-          label="Tanggal Kunjungan"
-          value={booking.visit_date}
-          note={formatDateId(booking.visit_date)}
-          icon={<CalendarBlank size={17} />}
-        />
-        <AdminStat
           label="Nilai Reservasi"
           value={formatRupiah(Number(booking.total_price)).replace(",00", "")}
           note={booking.price_type === "PER_PERSON" ? "Tarif per peserta" : "Tarif rombongan"}
@@ -135,7 +128,7 @@ export default async function AdminJadwalDetailPage({
         />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <AdminSection
             title="Rundown Sesi Kunjungan"

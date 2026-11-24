@@ -128,7 +128,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                 </span>
               </Link>
             )}
-            <Link href="/book/paket-edukasi" className="btn-pill btn-pill--solid hidden sm:inline-flex">
+            <Link href="/book/paket-sambang-kampung" className="btn-pill btn-pill--solid hidden sm:inline-flex">
               <span>Reservasi</span>
               <span>
                 <ArrowRight size={12} weight="bold" />

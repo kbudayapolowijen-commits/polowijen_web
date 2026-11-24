@@ -7,11 +7,13 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarBlank,
+  Check,
   MaskHappy,
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import { formatRupiah } from "@/lib/booking-rules";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export interface PackageItem {
   id: number;
@@ -96,27 +98,73 @@ function SectionHead({
   );
 }
 
+const PACKAGE_SPANS = ["span-5", "span-3", "span-4"];
+
 function PackageCard({ pkg, index }: { pkg: PackageItem; index: number }) {
   const perPerson = pkg.price_type === "PER_PERSON";
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const { contextSafe } = useGSAP({ scope: cardRef });
+
+  const onMove = contextSafe((e: React.MouseEvent<HTMLAnchorElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(imageRef.current, {
+      x: -x * 26,
+      y: -y * 20,
+      duration: 0.8,
+      ease: "malangan",
+      overwrite: "auto",
+    });
+  });
+
+  const onLeave = contextSafe(() => {
+    gsap.to(imageRef.current, {
+      x: 0,
+      y: 0,
+      duration: 0.9,
+      ease: "malangan",
+      overwrite: "auto",
+    });
+  });
+
   return (
-    <Link href={`/book/${pkg.slug}`} className="action-card group">
-      <img src={pkg.image_webp || FALLBACK_IMAGE} alt={pkg.name} loading="lazy" />
-      <div className="action-card__veil" />
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3.5">
+    <Link
+      ref={cardRef}
+      href={`/book/${pkg.slug}`}
+      data-pkg-card
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className="pkg-card group"
+    >
+      <div className="pkg-card__media">
+        <img ref={imageRef} src={pkg.image_webp || FALLBACK_IMAGE} alt={pkg.name} loading="lazy" />
+      </div>
+      <div className="pkg-card__veil" />
+      <div className="pkg-card__head">
         <span className="chip">{String(index + 1).padStart(2, "0")}</span>
         <span className={`chip ${perPerson ? "chip--accent" : "chip--jade"}`}>
           {perPerson ? "Per Orang" : "Per Grup"}
         </span>
       </div>
-      <div className="action-card__foot">
-        <div className="min-w-0">
-          <p className="font-display text-[1.35rem] leading-tight">{pkg.name}</p>
-          <p className="mt-1 text-[0.6875rem] tracking-[0.06em] uppercase opacity-80">
-            {formatRupiah(pkg.price)} {perPerson ? "/ peserta" : "/ rombongan"}
-          </p>
+      <div className="pkg-card__foot">
+        <p className="font-display text-[1.5rem] leading-tight">{pkg.name}</p>
+        <p className="pkg-card__price mt-2">
+          {formatRupiah(pkg.price)} <small>{perPerson ? "/ peserta" : "/ rombongan"}</small>
+        </p>
+        <div className="pkg-card__facilities">
+          {pkg.facilities.slice(0, 3).map((facility) => (
+            <span key={facility}>
+              <Check size={10} weight="bold" /> {facility}
+            </span>
+          ))}
         </div>
-        <span className="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--surface)]/45 transition-transform duration-500 group-hover:rotate-45">
-          <ArrowRight size={13} weight="bold" />
+        <span className="mt-3 inline-flex items-center gap-2 text-[0.625rem] font-semibold tracking-[0.1em] uppercase">
+          Lihat paket
+          <span className="grid size-7 place-items-center rounded-full border border-[var(--surface)]/45 transition-transform duration-500 group-hover:rotate-45">
+            <ArrowRight size={12} weight="bold" />
+          </span>
         </span>
       </div>
     </Link>
@@ -142,6 +190,9 @@ export function LandingShowcase({
   const [quickCode, setQuickCode] = useState("");
 
   const heroPkg = packages[0];
+  const primaryBookHref = `/book/${encodeURIComponent(
+    packages[0]?.slug ?? "paket-sambang-kampung"
+  )}`;
   const media = (i: number) =>
     packages[i]?.image_webp || posts[i]?.image_webp || FALLBACK_IMAGE;
   const gallery = posts.filter((p) => Boolean(p.image_webp));
@@ -183,6 +234,54 @@ export function LandingShowcase({
     return () => io.disconnect();
   }, []);
 
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      gsap
+        .timeline({ defaults: { ease: "malangan" } })
+        .from("[data-hero-line]", { yPercent: 110, duration: 1.15, stagger: 0.12 }, 0)
+        .from("[data-hero-image]", { scale: 1.12, duration: 1.6, ease: "power2.out" }, 0)
+        .from(
+          "[data-hero-meta]",
+          { opacity: 0, y: 18, duration: 0.75, stagger: 0.08 },
+          0.45
+        );
+
+      gsap.to("[data-hero-image]", {
+        yPercent: -8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "+=80%",
+          scrub: true,
+        },
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-pkg-group]").forEach((group) => {
+        gsap.from(group.querySelectorAll("[data-pkg-card]"), {
+          opacity: 0,
+          y: 56,
+          duration: 1,
+          stagger: 0.12,
+          ease: "malangan",
+          scrollTrigger: { trigger: group, start: "top 82%", once: true },
+        });
+      });
+
+      gsap.from(".kbp-footer__inner > *", {
+        opacity: 0,
+        y: 32,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: "malangan",
+        scrollTrigger: { trigger: ".kbp-footer", start: "top 85%", once: true },
+      });
+    },
+    { scope: rootRef }
+  );
+
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = quickCode.trim().toUpperCase();
@@ -198,65 +297,99 @@ export function LandingShowcase({
   return (
     <div ref={rootRef} id="main-content">
       {/* ============================================================ 01 · HERO */}
-      <section className="cover-stage" aria-label="Pembuka">
-        <div className="cover-stage__inner">
+      <section className="kbp-hero" aria-label="Pembuka">
+        <div className="kbp-hero__media">
           <img
+            data-hero-image
             src="/images/pendopo-topeng.webp"
             alt="Kampung Budaya Polowijen"
-            className="absolute inset-0 size-full object-cover"
           />
-          <div className="absolute inset-0 bg-[rgba(36,45,35,0.5)]" />
-          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[rgba(20,26,20,0.78)] to-transparent" />
+        </div>
+        <div className="kbp-hero__shade" />
 
-          <div className="relative flex h-full flex-col justify-between pb-10 pt-28 md:pb-14 md:pt-32">
-            <div className="kbp-container">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="chip bg-[var(--surface)]/90">
-                  <span
-                    className={`size-1.5 rounded-full ${
-                      todayBooked ? "bg-[var(--gold)]" : "bg-[var(--accent-soft)]"
-                    }`}
-                  />
-                  {todayBooked ? "Hari ini terisi 1 grup" : "Slot hari ini terbuka"}
-                </span>
-                <span className="chip bg-[var(--surface)]/90">Malang · Jawa Timur</span>
-                <span className="chip bg-[var(--surface)]/90">10–30 peserta</span>
+        <div className="kbp-hero__inner">
+          <div className="kbp-container">
+            <div data-hero-meta className="kbp-hero__meta">
+              <span className="chip bg-[var(--surface)]/90">
+                <span
+                  className={`size-1.5 rounded-full ${
+                    todayBooked ? "bg-[var(--gold)]" : "bg-[var(--accent-soft)]"
+                  }`}
+                />
+                {todayBooked ? "Hari ini terisi 1 grup" : "Slot hari ini terbuka"}
+              </span>
+              <span className="font-mono-tech text-[0.625rem] tracking-[0.16em] uppercase">
+                Polowijen · Malang · Jawa Timur
+              </span>
+            </div>
+          </div>
+
+          <div className="kbp-container">
+            <h1 className="kbp-hero__title">
+              <span className="kbp-hero__line">
+                <span data-hero-line>Warisi Tradisi</span>
+              </span>
+              <span className="kbp-hero__line kbp-hero__line--right">
+                <span data-hero-line>Lestarikan Budaya</span>
+              </span>
+            </h1>
+          </div>
+
+          <div className="kbp-container">
+            <div className="kbp-hero__foot">
+              <p data-hero-meta className="kbp-hero__desc">
+                Satu rombongan setiap hari. Menyusuri sanggar pahat, Sumur Windu, dan dapur warga
+                Polowijen bersama pemandu yang tumbuh di dalamnya.
+              </p>
+              <div data-hero-meta className="kbp-hero__actions">
+                <Link href={primaryBookHref} className="btn-pill btn-pill--solid">
+                  <span>Pesan Kunjungan</span>
+                  <span>
+                    <ArrowRight size={12} weight="bold" />
+                  </span>
+                </Link>
+                <a href="#paket-budaya" className="btn-pill">
+                  <span>Lihat Paket</span>
+                  <span>
+                    <ArrowRight size={12} weight="bold" />
+                  </span>
+                </a>
               </div>
-            </div>
-
-            <div className="kbp-container">
-              <h1 className="text-hero-fluid text-[var(--surface)]">
-                <span className="block">Arsip Hidup</span>
-                <span className="block text-right italic md:pr-[6%]">Topeng Malangan</span>
-                <span className="block md:pl-[14%]">&amp; Tradisi Kampung</span>
-              </h1>
-            </div>
-
-            <div className="kbp-container">
-              <div className="kbp-grid items-end">
-                <p className="text-lead col-7-11 max-w-[42ch] text-[var(--surface)]/85">
-                  Satu rombongan setiap hari. Menyusuri sanggar pahat, Sumur Windu, dan dapur
-                  warga Polowijen bersama pemandu yang tumbuh di dalamnya.
-                </p>
-                <div className="col-1-4 flex flex-wrap items-center gap-2.5">
-                  <Link href="/book/paket-edukasi" className="btn-pill btn-pill--solid">
-                    <span>Pesan Kunjungan</span>
-                    <span>
-                      <ArrowRight size={12} weight="bold" />
-                    </span>
-                  </Link>
-                  <a href="#paket-budaya" className="btn-pill">
-                    <span>6 Paket</span>
-                    <span>
-                      <ArrowRight size={12} weight="bold" />
-                    </span>
-                  </a>
-                </div>
+              <div data-hero-meta className="kbp-hero__cue">
+                <span>Gulir</span>
+                <span className="kbp-hero__cue-track" aria-hidden="true" />
               </div>
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0">
-            <Bamboo />
+        </div>
+
+        <div className="absolute inset-x-0 bottom-0">
+          <Bamboo />
+        </div>
+      </section>
+
+      {/* Stats strip */}
+      <section className="kbp-stats" aria-label="Ringkasan kunjungan">
+        <div className="kbp-container">
+          <div className="kbp-grid">
+            <div className="col-1-4">
+              <div className="kbp-stat">
+                <span className="kbp-stat__value">{packages.length}</span>
+                <span className="kbp-stat__label">Paket Budaya</span>
+              </div>
+            </div>
+            <div className="col-5-8">
+              <div className="kbp-stat">
+                <span className="kbp-stat__value">10–30</span>
+                <span className="kbp-stat__label">Peserta per Rombongan</span>
+              </div>
+            </div>
+            <div className="col-9-12">
+              <div className="kbp-stat">
+                <span className="kbp-stat__value">{upcomingBookedCount}</span>
+                <span className="kbp-stat__label">Tanggal Terisi</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -314,7 +447,7 @@ export function LandingShowcase({
           <div className="appear-blur-in">
             <SectionHead
               suptitle="Katalog Layanan"
-              title="Enam paket budaya, satu meja panjang yang sama."
+              title="Paket budaya untuk setiap ritme kunjungan."
               body={`Kuota harian dijaga: 10–30 peserta per rombongan. ${upcomingBookedCount} tanggal mendatang sudah terisi grup lain.`}
             />
           </div>
@@ -334,9 +467,9 @@ export function LandingShowcase({
                 </p>
               </div>
 
-              <div className="kbp-grid mt-8">
+              <div data-pkg-group className="kbp-grid mt-8 items-start">
                 {group.items.map((pkg, i) => (
-                  <div key={pkg.id} className="span-4 appear-scale-in">
+                  <div key={pkg.id} className={PACKAGE_SPANS[i % PACKAGE_SPANS.length]}>
                     <PackageCard pkg={pkg} index={i} />
                   </div>
                 ))}
@@ -345,9 +478,9 @@ export function LandingShowcase({
           ))}
 
           {rest.length > 0 && (
-            <div className="kbp-grid mt-8">
+            <div data-pkg-group className="kbp-grid mt-8 items-start">
               {rest.map((pkg, i) => (
-                <div key={pkg.id} className="span-4 appear-scale-in">
+                <div key={pkg.id} className={PACKAGE_SPANS[i % PACKAGE_SPANS.length]}>
                   <PackageCard pkg={pkg} index={groupA.length + groupB.length + i} />
                 </div>
               ))}
@@ -393,7 +526,7 @@ export function LandingShowcase({
                     type="button"
                     onClick={() => step(-1)}
                     aria-label="Gambar sebelumnya"
-                    className="grid size-10 cursor-pointer place-items-center rounded-full border border-[var(--surface)]/45 text-[var(--surface)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                    className="gallery-btn grid size-10 cursor-pointer place-items-center rounded-full border border-[var(--surface)]/45 text-[var(--surface)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
                   >
                     <ArrowLeft size={15} weight="bold" />
                   </button>
@@ -401,7 +534,7 @@ export function LandingShowcase({
                     type="button"
                     onClick={() => step(1)}
                     aria-label="Gambar berikutnya"
-                    className="grid size-10 cursor-pointer place-items-center rounded-full border border-[var(--surface)]/45 text-[var(--surface)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+                    className="gallery-btn grid size-10 cursor-pointer place-items-center rounded-full border border-[var(--surface)]/45 text-[var(--surface)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
                   >
                     <ArrowRight size={15} weight="bold" />
                   </button>
@@ -462,7 +595,7 @@ export function LandingShowcase({
               Sumur Windu, dan arsip cerita warga.
             </p>
             <div className="mt-6 flex justify-center">
-              <Link href="/book/paket-edukasi" className="btn-pill btn-pill--solid">
+              <Link href={primaryBookHref} className="btn-pill btn-pill--solid">
                 <span>Dukung &amp; Kunjungi</span>
                 <span>
                   <ArrowRight size={12} weight="bold" />
@@ -497,7 +630,7 @@ export function LandingShowcase({
             </div>
           </div>
 
-          <div className="kbp-grid mt-10 md:hidden">
+          <div className="kbp-mobile-mosaic mt-10">
             {mosaic.slice(0, 4).map((item) => (
               <div key={item.id} className="media-frame aspect-[4/5]">
                 <img src={item.src} alt={item.title} loading="lazy" />
@@ -588,72 +721,73 @@ export function LandingShowcase({
         </div>
       </section>
 
-      {/* ============================================ 08 · COVER CTA RESERVASI */}
-      <section id="reservasi" data-reveal className="relative w-full">
-        <div className="relative aspect-[1440/1270] max-h-[100dvh] w-full md:aspect-[1440/900]">
-          <img
-            src={packages[2]?.image_webp || heroPkg?.image_webp || FALLBACK_IMAGE}
-            alt="Pelataran Kampung Budaya Polowijen"
-            className="absolute inset-0 size-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(36,45,35,0.94)] via-[rgba(36,45,35,0.62)] to-[rgba(36,45,35,0.18)]" />
+      {/* ====================================== 08 · RENCANA KUNJUNGAN (CREAM) */}
+      <section id="reservasi" data-reveal className="kbp-plan">
+        <div className="kbp-container">
+          <div className="kbp-grid items-center">
+            <div className="col-1-5">
+              <span className="suptitle text-[var(--accent)]">Rencanakan Kunjungan</span>
+              <h2 className="text-section-fluid mt-4">
+                Satu hari untuk kampung, satu cerita untuk rombongan Anda.
+              </h2>
+              <p className="text-lead mt-5 max-w-[42ch] text-[var(--muted)]">
+                Pilih tanggal kosong, tanpa biaya admin. Bayar setelah kode booking terbit.
+              </p>
 
-          <div className="kbp-container relative flex h-full flex-col justify-end pb-12 md:pb-20">
-            <div className="kbp-grid items-end">
-              <div className="col-7-10">
-                <span className="suptitle text-[var(--surface)]/70">Reservasi</span>
-                <h2 className="text-section-fluid mt-3 text-[var(--surface)]">
-                  Jadwalkan kunjungan rombongan Anda.
-                </h2>
-                <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-[var(--surface)]/80">
-                  Pilih tanggal kosong, tanpa biaya admin. Bayar setelah kode booking terbit.
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                  <Link href="/book/paket-edukasi" className="btn-pill btn-pill--solid">
-                    <span>Pesan Sekarang</span>
-                    <span>
-                      <ArrowRight size={12} weight="bold" />
-                    </span>
-                  </Link>
-                  <a
-                    href="https://wa.me/6281234567890?text=Halo%20Pengelola%20Kampung%20Budaya%20Polowijen"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-pill"
-                  >
-                    <span>
-                      <WhatsappLogo size={13} weight="fill" /> Tanya Admin
-                    </span>
-                  </a>
-                </div>
-
-                <form
-                  onSubmit={handleLookup}
-                  className="mt-6 flex max-w-[26rem] gap-2 bg-[var(--surface)] p-2"
+              <div className="mt-8 flex flex-wrap items-center gap-2.5">
+                <Link href={primaryBookHref} className="btn-pill btn-pill--solid">
+                  <span>Pesan Sekarang</span>
+                  <span>
+                    <ArrowRight size={12} weight="bold" />
+                  </span>
+                </Link>
+                <a
+                  href="https://wa.me/6281234567890?text=Halo%20Pengelola%20Kampung%20Budaya%20Polowijen"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pill"
                 >
-                  <input
-                    type="text"
-                    value={quickCode}
-                    onChange={(e) => setQuickCode(e.target.value)}
-                    placeholder="Lacak kode: KBP-YYYYMMDD-XXX"
-                    aria-label="Kode booking"
-                    className="min-w-0 flex-1 bg-transparent px-2 font-mono-tech text-xs uppercase outline-none"
-                  />
-                  <button type="submit" className="chip chip--accent cursor-pointer">
-                    Lacak
-                  </button>
-                </form>
+                  <span>
+                    <WhatsappLogo size={13} weight="fill" /> Tanya Admin
+                  </span>
+                </a>
+              </div>
+
+              <form onSubmit={handleLookup} className="mt-8 flex max-w-[26rem] border-b border-[var(--line)] pb-2">
+                <input
+                  type="text"
+                  value={quickCode}
+                  onChange={(e) => setQuickCode(e.target.value)}
+                  placeholder="Lacak kode: KBP-YYYYMMDD-XXX"
+                  aria-label="Kode booking"
+                  className="min-w-0 flex-1 bg-transparent px-1 font-mono-tech text-xs uppercase outline-none"
+                />
+                <button type="submit" className="suptitle cursor-pointer text-[var(--accent)]">
+                  Lacak
+                </button>
+              </form>
+            </div>
+
+            <div className="col-7-12">
+              <div className="media-frame kbp-plan__media aspect-[4/5]">
+                <img
+                  src={packages[2]?.image_webp || heroPkg?.image_webp || FALLBACK_IMAGE}
+                  alt="Pelataran Kampung Budaya Polowijen"
+                  loading="lazy"
+                />
+                <span className="kbp-plan__stamp">1 grup / hari · 10–30 peserta</span>
               </div>
             </div>
           </div>
         </div>
-        <Bamboo />
       </section>
 
       {/* ======================================================= 09 · FOOTER */}
-      <footer className="bg-[var(--accent)] text-[var(--surface)]">
-        <div className="kbp-container py-[clamp(3.5rem,6vw,6rem)]">
+      <footer className="kbp-footer text-[var(--surface)]">
+        <span className="kbp-footer__mark" aria-hidden="true">
+          Polowijen
+        </span>
+        <div className="kbp-container relative py-[clamp(4.5rem,7vw,7rem)] kbp-footer__inner">
           <div className="kbp-grid">
             <div className="col-1-4">
               <p className="font-display text-[1.6rem] leading-tight">
@@ -692,7 +826,7 @@ export function LandingShowcase({
                 </li>
                 <li>
                   <a href="#paket-budaya" className="hover:underline">
-                    6 Paket
+                    Paket Budaya
                   </a>
                 </li>
                 <li>

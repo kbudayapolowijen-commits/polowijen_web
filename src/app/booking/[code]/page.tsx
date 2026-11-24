@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import QRCode from "qrcode";
 import {
   CalendarBlank,
   CheckCircle,
   Clock,
+  MaskHappy,
+  QrCode,
   Ticket,
   UsersThree,
   WhatsappLogo,
@@ -86,6 +90,16 @@ export default async function BookingDetailPage({
   const waText = encodeURIComponent(
     `Halo Admin Kampung Budaya Polowijen, saya ${booking.coordinator_name} dari ${booking.institution_name}. Ingin mengonfirmasi booking kunjungan:\n- Kode Booking: ${booking.booking_code}\n- Paket: ${booking.package_name}\n- Tanggal: ${booking.visit_date}\n- Peserta: ${booking.pax_count} orang\n- Total: ${formatRupiah(Number(booking.total_price))}`
   );
+
+  const host = (await headers()).get("host") ?? "localhost:3000";
+  const scheme = host.startsWith("localhost") ? "http" : "https";
+  const verificationUrl = `${scheme}://${host}/booking/${encodeURIComponent(String(booking.booking_code))}`;
+  const qrDataUrl = await QRCode.toDataURL(verificationUrl, {
+    width: 360,
+    margin: 1,
+    errorCorrectionLevel: "H",
+    color: { dark: "#242d23", light: "#fbf8f6" },
+  });
 
   return (
     <DashboardShell user={user} variant={user ? "user" : "guest"} active={user ? "HISTORY" : "TRACK"}>
@@ -241,8 +255,35 @@ export default async function BookingDetailPage({
             </div>
           </div>
 
-          {/* Minor Golden Column (38.2%): WebP Payment Proof Uploader & WhatsApp Fast-Track */}
+          {/* Minor Golden Column (38.2%): QR verification, proof upload & WhatsApp */}
           <div className="flex flex-col gap-6">
+            <section className="eticket-qr" aria-label="QR verifikasi e-ticket">
+              <div className="flex items-center justify-between gap-2">
+                <span className="suptitle text-[var(--muted)]">Verifikasi Lapangan</span>
+                <span className="chip chip--jade">E-Ticket</span>
+              </div>
+
+              <div className="eticket-qr__frame">
+                {/* ponytail: host-derived URL; swap for a fixed public domain when one exists. */}
+                <img
+                  src={qrDataUrl}
+                  alt={`QR verifikasi untuk kode booking ${booking.booking_code}`}
+                />
+                <div className="eticket-qr__brand" aria-hidden="true">
+                  <MaskHappy size={18} weight="duotone" />
+                  <span>KBP</span>
+                </div>
+              </div>
+
+              <p className="eticket-qr__callout">
+                <QrCode size={15} weight="bold" className="text-[var(--accent)]" />
+                Scan for Verification — tunjukkan di gerbang
+              </p>
+              <p className="font-mono-tech mt-2 break-all text-center text-[10px] text-[var(--muted)]">
+                {booking.booking_code} · {booking.visit_date}
+              </p>
+            </section>
+
             <PaymentProofUploader
               bookingCode={String(booking.booking_code)}
               existingProof={

@@ -1,17 +1,14 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Bank,
-  CheckCircle,
-  Clock,
   MagnifyingGlass,
+  NotePencil,
   Receipt,
-  Timer,
+  ShieldCheck,
   Wallet,
 } from "@phosphor-icons/react/dist/ssr";
 import { formatRupiah } from "@/lib/booking-rules";
 import {
-  ACTIVE_STATUSES,
   formatDateId,
   getBookings,
   getCounts,
@@ -55,27 +52,24 @@ export default async function AdminVerifikasiPage({
   const confirmed = bookings.filter((b) => b.status === "CONFIRMED");
   const pendingValue = pending.reduce((s, b) => s + Number(b.total_price), 0);
   const confirmedValue = confirmed.reduce((s, b) => s + Number(b.total_price), 0);
+  const activity = [...allBookings]
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .slice(0, 4);
 
   return (
     <AdminFrame user={user} active="VERIFIKASI" counts={counts}>
       <AdminHeading
-        kicker="KBP-OPS // OPR-04"
+        kicker="Verifikasi"
         title="Konfirmasi Pembayaran"
-        desc="Validasi bukti transfer dan kunci kuota. Setiap tanggal kunjungan dibatasi ketat satu grup demi preservasi Sumur Windu."
-        actions={
-          <span className="a-kicker hidden sm:inline-flex">
-            <Bank size={12} /> Sinkron Mutasi Rekening
-          </span>
-        }
+        desc="Periksa bukti transfer, lalu kunci kuota kunjungan."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Menunggu Verifikasi"
           value={pending.length}
           suffix="rombongan"
           note={formatRupiah(pendingValue)}
-          icon={<Receipt size={17} />}
           tone="accent"
         />
         <AdminStat
@@ -83,23 +77,12 @@ export default async function AdminVerifikasiPage({
           value={waitingDp.length}
           suffix="slot"
           note="Belum mengunggah bukti"
-          icon={<Timer size={17} />}
         />
         <AdminStat
           label="Terkonfirmasi"
           value={confirmed.length}
           suffix="grup"
           note={formatRupiah(confirmedValue)}
-          icon={<CheckCircle size={17} />}
-          tone="jade"
-        />
-        <AdminStat
-          label="Kapasitas Slot"
-          value={new Set(ACTIVE_STATUSES.flatMap((s) => bookings.filter((b) => b.status === s).map((b) => b.visit_date))).size}
-          suffix="/ 30 hari"
-          note="Jadwal aktif terpakai"
-          icon={<Clock size={17} />}
-          tone="info"
         />
       </div>
 
@@ -193,7 +176,33 @@ export default async function AdminVerifikasiPage({
         </AdminSection>
       </div>
 
-      <div className="mt-4 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">
+      <div className="mt-6">
+        <AdminSection title="Jejak Audit" note="Perubahan status terbaru">
+          <div className="divide-y divide-[var(--line)]">
+            {activity.map((b) => {
+              const pill = statusPill(b.status);
+              return (
+                <div key={b.id} className="flex gap-3 px-5 py-3.5">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)]">
+                    {b.status === "CONFIRMED" ? <ShieldCheck size={13} /> : b.status === "CANCELLED" ? <NotePencil size={13} /> : <Receipt size={13} />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--on-surface)]">{b.institution_name}</p>
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                      {pill.label} · {b.booking_code}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[0.6875rem] text-[var(--muted)]">
+                      {String(b.created_at).slice(0, 16).replace("T", " ")} WIB
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </AdminSection>
+      </div>
+
+      <div className="mt-6 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">
         <p className="flex items-center gap-2 text-[0.7rem] text-[var(--muted)]">
           <Wallet size={14} className="text-[var(--jade)]" />
           Buku kas digital mengikuti status reservasi. Perubahan status tercatat pada jejak audit.

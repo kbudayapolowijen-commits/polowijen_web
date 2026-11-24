@@ -209,25 +209,7 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="phi-container pt-10 pb-28 lg:pt-12 lg:pb-20">
-      {/* Header */}
-      <div className="mb-8">
-        <span className="suptitle text-[var(--accent)]">
-          {tab === "BOOKINGS"
-            ? "Verifikasi"
-            : tab === "PACKAGES"
-              ? "Layanan"
-              : "Publikasi"}
-        </span>
-        <h1 className="font-display text-section-fluid mt-2 font-extrabold text-[var(--ink)]">
-          {tab === "BOOKINGS"
-            ? "Verifikasi Booking & Jadwal Kunjungan."
-            : tab === "PACKAGES"
-              ? "Kelola Paket Layanan Budaya."
-              : "Kelola Berita, Event & Galeri."}
-        </h1>
-      </div>
-
+    <div>
       {feedback && (
         <div className="mb-6 rounded-[2px] border border-[var(--accent)] bg-[var(--surface)] px-5 py-3.5 text-xs font-semibold text-[var(--ink)]">
           {feedback}
@@ -504,11 +486,10 @@ export function AdminDashboardClient({
           TAB 3: CRUD BERITA BUDAYA, AGENDA EVENT & GALERI KEGIATAN
          ===================================================================== */}
       {tab === "POSTS" && (
-        <div className="phi-grid-major-right">
-          {/* Minor Golden Column (38.2%): Post Editor Form */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <form
             onSubmit={handleSavePost}
-            className="phi-card-pad space-y-4 rounded-[2px] border border-[var(--line)] bg-[var(--surface)]"
+            className="a-card space-y-5 p-5 sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
               <h2 className="font-display text-base font-bold text-[var(--ink)]">
