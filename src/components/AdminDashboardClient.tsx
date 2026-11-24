@@ -11,8 +11,8 @@ import {
   UploadSimple,
   XCircle,
 } from "@phosphor-icons/react";
-import { formatRupiah } from "@/lib/booking-rules";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { formatRupiah } from "@/shared/format";
+import { compressImageToWebp } from "@/shared/image-compress";
 
 export type AdminTab = "BOOKINGS" | "PACKAGES" | "POSTS";
 

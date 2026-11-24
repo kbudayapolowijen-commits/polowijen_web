@@ -85,6 +85,13 @@
       "skillPath": "skills/neon-postgres/SKILL.md",
       "computedHash": "0e1db49f25e9208cb24fa2084a542d52d60a85c09271b915acc3dad6901de6a0"
     },
+    "service-layer-extractor": {
+      "source": "patricio0312rev/skills",
+      "commit": "79ea6af485698b31060b63f0066f712560757b29",
+      "sourceType": "github",
+      "skillPath": "backend/service-layer-extractor/SKILL.md",
+      "computedHash": "0f852e7fb91261fc15fdc278f7f85ceb1e729763ce82c454d9dbec2be33be320"
+    },
     "vercel-react-best-practices": {
       "source": "vercel-labs/agent-skills",
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",

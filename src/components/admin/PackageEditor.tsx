@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, UploadSimple } from "@phosphor-icons/react";
-import type { AdminPackage } from "@/lib/admin-data";
-import { compressImageToWebp } from "@/lib/image-compress";
+import type { AdminPackage } from "@/core/package/types";
+import { compressImageToWebp } from "@/shared/image-compress";
 
 export function PackageEditor({ initial }: { initial: AdminPackage | null }) {
   const router = useRouter();

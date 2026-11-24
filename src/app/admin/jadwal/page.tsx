@@ -7,15 +7,12 @@ import {
   ShieldCheck,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
-import {
-  ACTIVE_STATUSES,
-  formatDateId,
-  getBookings,
-  getCounts,
-  getPackages,
-  requireAdmin,
-  statusPill,
-} from "@/lib/admin-data";
+import { formatDateId } from "@/shared/format";
+import { ACTIVE_STATUSES } from "@/core/booking/types";
+import { statusPill } from "@/shared/status";
+import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { listPackages } from "@/infrastructure/db/repositories/package";
+import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
   AdminHeading,
@@ -40,7 +37,7 @@ export default async function AdminJadwalPage({
   const [user, allBookings, packages, counts, { bulan }] = await Promise.all([
     requireAdmin(),
     getBookings(),
-    getPackages(),
+    listPackages(),
     getCounts(),
     searchParams,
   ]);

@@ -12,8 +12,9 @@ import {
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
-import { sql } from "@/db";
-import { requireAdmin, getCounts } from "@/lib/admin-data";
+import { requireAdmin } from "@/application/auth/require-admin";
+import { getCounts } from "@/infrastructure/db/repositories/booking";
+import { listStaff } from "@/infrastructure/db/repositories/user";
 import {
   AdminFrame,
   AdminHeading,
@@ -35,12 +36,11 @@ function Row({ label, value, note }: { label: string; value: React.ReactNode; no
 }
 
 export default async function AdminPengaturanPage() {
-  const [user, counts, staffRows] = await Promise.all([
+  const [user, counts, staff] = await Promise.all([
     requireAdmin(),
     getCounts(),
-    sql`SELECT name, email, role FROM users ORDER BY role DESC, id ASC`,
+    listStaff(),
   ]);
-  const staff = staffRows as unknown as { name: string; email: string; role: string }[];
 
   return (
     <AdminFrame user={user} active="PENGATURAN" counts={counts}>

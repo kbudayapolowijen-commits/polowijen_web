@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DashboardShell, type DashboardActive } from "@/components/DashboardShell";
-import type { SessionUser } from "@/lib/auth";
+import type { SessionUser } from "@/core/user/types";
 
 export function AdminFrame({
   user,

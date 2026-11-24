@@ -7,15 +7,11 @@ import {
   UsersThree,
   Wallet,
 } from "@phosphor-icons/react/dist/ssr";
-import { formatRupiah } from "@/lib/booking-rules";
-import {
-  ACTIVE_STATUSES,
-  formatDateId,
-  getBookings,
-  getCounts,
-  getPackages,
-  requireAdmin,
-} from "@/lib/admin-data";
+import { formatDateId, formatRupiah } from "@/shared/format";
+import { ACTIVE_STATUSES } from "@/core/booking/types";
+import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { listPackages } from "@/infrastructure/db/repositories/package";
+import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
   AdminHeading,
@@ -33,7 +29,7 @@ export default async function AdminPackageDetailPage({
 }) {
   const [user, packages, bookings, counts, { slug }] = await Promise.all([
     requireAdmin(),
-    getPackages(),
+    listPackages(),
     getBookings(),
     getCounts(),
     params,

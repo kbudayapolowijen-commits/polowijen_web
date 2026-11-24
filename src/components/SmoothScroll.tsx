@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/shared/gsap";
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

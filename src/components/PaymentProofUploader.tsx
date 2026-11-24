@@ -8,7 +8,7 @@ import {
   ImageSquare,
   SpinnerGap,
 } from "@phosphor-icons/react";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { compressImageToWebp } from "@/shared/image-compress";
 
 export function PaymentProofUploader({
   bookingCode,

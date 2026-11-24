@@ -1,13 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-
-export interface SessionUser {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  role: "VISITOR" | "ADMIN";
-}
+import type { SessionUser } from "@/core/user/types";
 
 const COOKIE_NAME = "kbp_session";
 // ponytail: fallback secret derived from DATABASE_URL for zero-config $0 deploy; set AUTH_SECRET in prod if rotating

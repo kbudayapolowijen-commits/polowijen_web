@@ -13,9 +13,9 @@ import {
   WhatsappLogo,
   XCircle,
 } from "@phosphor-icons/react/dist/ssr";
-import { sql } from "@/db";
-import { getSessionUser } from "@/lib/auth";
-import { formatRupiah } from "@/lib/booking-rules";
+import { getSessionUser } from "@/infrastructure/auth/session";
+import { getBookingDetail } from "@/infrastructure/db/repositories/booking";
+import { formatRupiah } from "@/shared/format";
 import { DashboardShell } from "@/components/DashboardShell";
 import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 
@@ -29,35 +29,11 @@ export default async function BookingDetailPage({
   const { code } = await params;
   const cleanCode = decodeURIComponent(code).trim().toUpperCase();
 
-  const [user, rows] = await Promise.all([
+  const [user, booking] = await Promise.all([
     getSessionUser(),
-    sql`
-      SELECT
-        b.id,
-        b.booking_code,
-        b.visit_date::text AS visit_date,
-        b.institution_name,
-        b.coordinator_name,
-        b.coordinator_email,
-        b.whatsapp_number,
-        b.pax_count,
-        b.total_price,
-        b.notes,
-        b.payment_proof_webp,
-        b.status,
-        b.created_at::text AS created_at,
-        p.name AS package_name,
-        p.slug AS package_slug,
-        p.price_type,
-        p.price AS unit_price
-      FROM bookings b
-      JOIN packages p ON p.id = b.package_id
-      WHERE UPPER(b.booking_code) = ${cleanCode}
-      LIMIT 1
-    `,
+    getBookingDetail(cleanCode),
   ]);
 
-  const booking = rows[0];
   if (!booking) {
     notFound();
   }

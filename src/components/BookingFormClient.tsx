@@ -13,10 +13,11 @@ import {
   Plus,
   UsersThree,
 } from "@phosphor-icons/react";
-import { gsap } from "@/lib/gsap";
-import { calculateTotalPrice, formatRupiah } from "@/lib/booking-rules";
-import type { PackageItem } from "@/components/LandingShowcase";
-import type { SessionUser } from "@/lib/auth";
+import { gsap } from "@/shared/gsap";
+import { calculateTotalPrice } from "@/core/booking/rules";
+import { formatRupiah } from "@/shared/format";
+import type { PackageItem } from "@/core/package/types";
+import type { SessionUser } from "@/core/user/types";
 
 export function BookingFormClient({
   packages,

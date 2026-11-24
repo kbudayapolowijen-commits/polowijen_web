@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { formatRupiah } from "@/lib/booking-rules";
-import {
-  ACTIVE_STATUSES,
-  formatDateId,
-  getBookings,
-  getCounts,
-  requireAdmin,
-  statusPill,
-} from "@/lib/admin-data";
+import { formatDateId, formatRupiah } from "@/shared/format";
+import { ACTIVE_STATUSES } from "@/core/booking/types";
+import { statusPill } from "@/shared/status";
+import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
   AdminHeading,

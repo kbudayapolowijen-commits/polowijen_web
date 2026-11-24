@@ -13,8 +13,8 @@ import {
   UsersThree,
   XCircle,
 } from "@phosphor-icons/react";
-import { formatRupiah } from "@/lib/booking-rules";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { formatRupiah } from "@/shared/format";
+import { gsap, ScrollTrigger, useGSAP } from "@/shared/gsap";
 
 interface Booking {
   id: number;

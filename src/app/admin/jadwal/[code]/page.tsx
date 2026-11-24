@@ -12,14 +12,10 @@ import {
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
-import { formatRupiah } from "@/lib/booking-rules";
-import {
-  formatDateId,
-  getBookings,
-  getCounts,
-  requireAdmin,
-  statusPill,
-} from "@/lib/admin-data";
+import { formatDateId, formatRupiah } from "@/shared/format";
+import { statusPill } from "@/shared/status";
+import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
   AdminHeading,

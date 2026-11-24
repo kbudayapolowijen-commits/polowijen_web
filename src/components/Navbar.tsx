@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, List, ShieldCheck, SignOut, Ticket, X } from "@phosphor-icons/react";
-import type { SessionUser } from "@/lib/auth";
+import type { SessionUser } from "@/core/user/types";
 
 const NAV_LINKS = [
   { id: "sejarah", label: "Sejarah & Silsilah", index: "01" },

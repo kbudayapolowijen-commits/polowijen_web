@@ -1,5 +1,6 @@
-import { sql } from "@/db";
-import { requireAdmin, getCounts } from "@/lib/admin-data";
+import { requireAdmin } from "@/application/auth/require-admin";
+import { getCounts } from "@/infrastructure/db/repositories/booking";
+import { listPosts } from "@/infrastructure/db/repositories/post";
 import {
   AdminDashboardClient,
   type AdminPostRow,
@@ -12,12 +13,7 @@ export default async function AdminKontenPage() {
   const [user, counts, rows] = await Promise.all([
     requireAdmin(),
     getCounts(),
-    sql`
-      SELECT id, category, title, slug, content, event_date::text AS event_date, image_webp
-      FROM posts
-      ORDER BY created_at DESC, id DESC
-      LIMIT 50
-    `,
+    listPosts(),
   ]);
 
   return (

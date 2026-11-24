@@ -18,7 +18,7 @@ import {
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
-import type { SessionUser } from "@/lib/auth";
+import type { SessionUser } from "@/core/user/types";
 
 export type DashboardVariant = "admin" | "user" | "guest";
 export type DashboardActive =

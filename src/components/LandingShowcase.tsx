@@ -12,33 +12,10 @@ import {
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react";
-import { formatRupiah } from "@/lib/booking-rules";
-import { gsap, useGSAP } from "@/lib/gsap";
-
-export interface PackageItem {
-  id: number;
-  slug: string;
-  name: string;
-  tagline: string;
-  description: string;
-  facilities: string[];
-  price_type: "PER_PERSON" | "PER_GROUP";
-  price: number;
-  min_pax: number;
-  max_pax: number;
-  image_webp: string;
-}
-
-export interface PostItem {
-  id: number;
-  category: "NEWS" | "EVENT" | "GALLERY";
-  title: string;
-  slug: string;
-  content: string;
-  event_date: string | null;
-  image_webp: string;
-  created_at: string;
-}
+import { formatRupiah } from "@/shared/format";
+import { gsap, useGSAP } from "@/shared/gsap";
+import type { PackageItem } from "@/core/package/types";
+import type { PostItem } from "@/core/post/types";
 
 const FALLBACK_IMAGE = "/images/arsip-topeng.webp";
 
