@@ -4,6 +4,7 @@ import { listActivePackages } from "@/infrastructure/db/repositories/package";
 import { listPublishedPosts } from "@/infrastructure/db/repositories/post";
 import { Navbar } from "@/components/Navbar";
 import { LandingShowcase } from "@/components/LandingShowcase";
+import { EntryCurtain } from "@/components/EntryCurtain";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <EntryCurtain />
       <Navbar user={user} />
       <LandingShowcase
         packages={packages}

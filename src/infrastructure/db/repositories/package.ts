@@ -30,6 +30,16 @@ export async function listActivePackages(): Promise<PackageItem[]> {
   return rows as unknown as PackageItem[];
 }
 
+export async function getPackageBySlug(slug: string): Promise<PackageItem | undefined> {
+  const rows = await sql`
+    SELECT id, slug, name, tagline, description, facilities, price_type, price, min_pax, max_pax, image_webp
+    FROM packages
+    WHERE slug = ${slug} AND is_active = TRUE
+    LIMIT 1
+  `;
+  return rows[0] as unknown as PackageItem | undefined;
+}
+
 export async function getPackageById(id: number) {
   const rows = await sql`
     SELECT id, name, price_type, price, min_pax, max_pax, is_active

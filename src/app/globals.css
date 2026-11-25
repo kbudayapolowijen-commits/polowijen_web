@@ -1199,6 +1199,46 @@ button.chip:hover {
   .a-table tbody tr:hover { background: var(--surface-2); }
 }
 
+/* ------------------------------------------------------- Motion primitives */
+/* Entry curtain: deep olive, lifts once per session (flag set before paint). */
+.kbp-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.kbp-curtain__mark {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+html[data-entry="seen"] .kbp-curtain {
+  display: none;
+}
+
+/* Masked line: the parent clips, the child is the animated line. */
+.kbp-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+/* Oversized media layer for scroll parallax (moves ±3%). */
+.kbp-parallax {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8%;
+  height: 116%;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

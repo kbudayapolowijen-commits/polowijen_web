@@ -109,8 +109,9 @@ function PackageCard({ pkg, index }: { pkg: PackageItem; index: number }) {
   return (
     <Link
       ref={cardRef}
-      href={`/book/${pkg.slug}`}
+      href={`/paket/${pkg.slug}`}
       data-pkg-card
+      data-shared-image
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       className="pkg-card group"
@@ -785,7 +786,7 @@ export function LandingShowcase({
               <ul className="mt-3 space-y-1.5 text-xs">
                 {packages.slice(0, 6).map((pkg) => (
                   <li key={pkg.id}>
-                    <Link href={`/book/${pkg.slug}`} className="hover:underline">
+                    <Link href={`/paket/${pkg.slug}`} className="hover:underline">
                       {pkg.name}
                     </Link>
                   </li>

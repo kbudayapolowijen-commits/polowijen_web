@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,7 +13,7 @@ import {
   Plus,
   UsersThree,
 } from "@phosphor-icons/react";
-import { gsap } from "@/shared/gsap";
+import { gsap, useGSAP } from "@/shared/gsap";
 import { calculateTotalPrice } from "@/core/booking/rules";
 import { formatRupiah } from "@/shared/format";
 import type { PackageItem } from "@/core/package/types";
@@ -31,6 +31,22 @@ export function BookingFormClient({
   user: SessionUser | null;
 }) {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from("[data-booking-panel]", {
+        autoAlpha: 0,
+        y: 24,
+        duration: 0.7,
+        stagger: 0.08,
+        clearProps: "transform,visibility",
+      });
+    },
+    { scope: rootRef }
+  );
+
   const initialPkg =
     packages.find((p) => p.slug === initialSlug) || packages[0];
 
@@ -140,7 +156,7 @@ export function BookingFormClient({
   };
 
   return (
-    <div className="phi-container pt-26 pb-20">
+    <div ref={rootRef} className="phi-container pt-26 pb-20">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/"
@@ -158,13 +174,17 @@ export function BookingFormClient({
 
       <div className="phi-grid-major-left">
         {/* Major Golden Column (61.8%): Package Switcher & Real-Time Availability Calendar */}
-        <div className="flex flex-col gap-8">
+        <div data-booking-panel className="flex flex-col gap-8">
           <div>
             <span className="font-mono-tech mb-2 block text-xs tracking-[0.16em] text-[var(--accent)] uppercase">
               LANGKAH 01 • PILIH PAKET &amp; TANGGAL KUNJUNGAN
             </span>
             <h1 className="font-display text-section-fluid font-extrabold text-[var(--ink)]">
-              Reservasi Kunjungan Rombongan.
+              <span className="kbp-mask">
+                <span data-mask-line className="block">
+                  Reservasi Kunjungan Rombongan.
+                </span>
+              </span>
             </h1>
           </div>
 
@@ -294,7 +314,7 @@ export function BookingFormClient({
         </div>
 
         {/* Minor Golden Column (38.2%): Group Quota Calculator & Coordinator Form */}
-        <div>
+        <div data-booking-panel>
           <form
             onSubmit={handleSubmit}
             className="phi-card-pad sticky top-24 rounded-[2px] border border-[var(--line)] bg-[var(--surface)]"

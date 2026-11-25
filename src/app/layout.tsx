@@ -7,7 +7,10 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import Script from "next/script";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Parallax } from "@/components/Parallax";
+import { SharedImageTransition } from "@/components/SharedImageTransition";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -68,7 +71,12 @@ export default function RootLayout({
         >
           Lewati ke konten utama
         </a>
+        <Script id="kbp-entry-flag" strategy="beforeInteractive">
+          {`try{if(sessionStorage.getItem("kbp-entry")==="1")document.documentElement.dataset.entry="seen"}catch(e){}`}
+        </Script>
         <SmoothScroll>{children}</SmoothScroll>
+        <Parallax />
+        <SharedImageTransition />
       </body>
     </html>
   );
