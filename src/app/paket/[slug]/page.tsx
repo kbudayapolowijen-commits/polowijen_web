@@ -186,6 +186,7 @@ export default async function PackageDetailPage({
               <Link
                 key={item.id}
                 href={`/paket/${item.slug}`}
+                data-shared-image
                 className="group block border border-[var(--line)] bg-[var(--surface)] transition-colors duration-200 hover:border-[var(--accent)]"
               >
                 <div className="aspect-[4/3] overflow-hidden">
