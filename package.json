@@ -8,7 +8,8 @@
     "start": "next start",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/infrastructure/db/seed.ts",
-    "test:rules": "node scripts/verify-booking-rules.mjs"
+    "test:rules": "node scripts/verify-booking-rules.mjs",
+    "qa:transitions": "node scripts/qa-transitions.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -35,6 +36,7 @@
     "@types/react-dom": "^19.1.0",
     "dotenv": "^16.5.0",
     "drizzle-kit": "^0.31.0",
+    "playwright": "^1.65.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.4",

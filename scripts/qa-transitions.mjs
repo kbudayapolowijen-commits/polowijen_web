@@ -1,0 +1,219 @@
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const SHOTS = join(ROOT, ".shots");
+const BASE = process.env.QA_BASE ?? "http://127.0.0.1:3000";
+const VIEWPORT = { width: 1440, height: 900 };
+
+const report = { base: BASE, scenarios: [], consoleErrors: [], pageErrors: [], httpErrors: [] };
+let browser;
+
+async function shot(page, file) {
+  try {
+    await page.screenshot({ path: join(SHOTS, file), animations: "allow" });
+  } catch (error) {
+    report.consoleErrors.push(`screenshot ${file}: ${error.message}`);
+  }
+}
+
+async function frames(page, prefix, times, start) {
+  for (const t of times) {
+    const wait = Math.max(0, start + t - Date.now());
+    if (wait) await page.waitForTimeout(wait);
+    await shot(page, `${prefix}-${String(t).padStart(4, "0")}.png`);
+  }
+}
+
+async function contactSheet(prefix, times, columns = 3) {
+  const files = times.map((t) => `${prefix}-${String(t).padStart(4, "0")}.png`);
+  const cells = files
+    .map(
+      (file) =>
+        `<figure><img src="${file}"><figcaption>${file.replace(".png", "")}</figcaption></figure>`
+    )
+    .join("");
+  const html = `<!doctype html><meta charset="utf-8"><style>
+    body{margin:0;background:#111;color:#eee;font:12px monospace}
+    main{display:grid;grid-template-columns:repeat(${columns},1fr);gap:8px;padding:8px}
+    figure{margin:0}img{display:block;width:100%;height:auto}figcaption{padding:4px}
+  </style><main>${cells}</main>`;
+  await writeFile(join(SHOTS, `${prefix}-sheet.html`), html);
+
+  const page = await browser.newPage({ viewport: { width: columns * 480, height: 900 } });
+  await page.goto(pathToFileURL(join(SHOTS, `${prefix}-sheet.html`)).href);
+  await page.waitForLoadState("load");
+  await page.screenshot({ path: join(SHOTS, `${prefix}-sheet.png`), fullPage: true });
+  await page.close();
+}
+
+async function newPage(options = {}) {
+  const context = await browser.newContext({ viewport: VIEWPORT, ...options });
+  const page = await context.newPage();
+  page.on("console", (msg) => {
+    if (msg.type() === "error") report.consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (error) => report.pageErrors.push(error.message));
+  page.on("response", (res) => {
+    if (res.status() >= 400) report.httpErrors.push(`${res.status()} ${res.url()}`);
+  });
+  return { context, page };
+}
+
+async function waitForCurtainIdle(page, selector = "[data-entry-curtain]") {
+  await page.waitForFunction(
+    (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return true;
+      const style = getComputedStyle(el);
+      return style.display === "none" || style.visibility === "hidden";
+    },
+    selector,
+    { timeout: 8000 }
+  );
+}
+
+async function landingReady(page, seen = true) {
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  if (seen) await page.evaluate(() => sessionStorage.setItem("kbp-entry", "1"));
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("a[data-shared-image] img");
+}
+
+async function scenario(name, fn) {
+  const entry = { name, result: {} };
+  try {
+    entry.result = await fn(entry);
+    entry.status = "PASS";
+  } catch (error) {
+    entry.status = "FAIL";
+    entry.error = error.message;
+  }
+  report.scenarios.push(entry);
+  console.log(`${entry.status} ${name}`);
+}
+
+await mkdir(SHOTS, { recursive: true });
+browser = await chromium.launch({ headless: true });
+
+await scenario("entry-curtain-reveal", async () => {
+  const { context, page } = await newPage();
+  const times = [0, 150, 300, 450, 650, 850, 1100];
+  const start = Date.now();
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await frames(page, "entry", times, start);
+  await waitForCurtainIdle(page);
+  const hidden = await page.locator("[data-entry-curtain]").evaluate(
+    (el) => getComputedStyle(el).display === "none" || getComputedStyle(el).visibility === "hidden"
+  );
+  await context.close();
+  return { curtainHidden: hidden };
+});
+
+for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
+  await scenario(`shared-image-${label}`, async () => {
+    const { context, page } = await newPage();
+    await landingReady(page);
+    const cards = page.locator("a[data-shared-image]");
+    const count = await cards.count();
+    const times = [0, 120, 260, 420, 600, 800, 1050, 1300];
+    await cards.nth(index).scrollIntoViewIfNeeded();
+    const start = Date.now();
+    await cards.nth(index).click({ force: true, noWaitAfter: true });
+    await frames(page, `shared-${label}`, times, start);
+    await page.waitForURL(/\/paket\//, { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const state = await page.evaluate(() => ({
+      path: location.pathname,
+      scrollY: window.scrollY,
+      leftoverClones: document.querySelectorAll("body > img").length,
+    }));
+    await context.close();
+    return { cards: count, ...state };
+  });
+}
+
+await scenario("detail-to-home-curtain", async () => {
+  const { context, page } = await newPage();
+  await page.goto(`${BASE}/paket/paket-edukasi`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('a[href="/"]');
+  const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700];
+  const start = Date.now();
+  await page.locator('a[href="/"]').first().click({ force: true, noWaitAfter: true });
+  await frames(page, "home-curtain", times, start);
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
+  await page.waitForTimeout(1200);
+  const state = await page.evaluate(() => {
+    const el = document.querySelector(".kbp-curtain--route");
+    return {
+      path: location.pathname,
+      visibility: el ? getComputedStyle(el).visibility : "missing",
+    };
+  });
+  await context.close();
+  return state;
+});
+
+await scenario("detail-to-home-hash", async () => {
+  const { context, page } = await newPage();
+  await page.goto(`${BASE}/paket/paket-sambang-kampung`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector('a[href="/#paket-budaya"]');
+  const times = [0, 200, 400, 600, 900, 1200, 1600];
+  const start = Date.now();
+  await page.locator('a[href="/#paket-budaya"]').first().click({ force: true, noWaitAfter: true });
+  await frames(page, "home-hash", times, start);
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
+  await page.waitForTimeout(1200);
+  const state = await page.evaluate(() => ({
+    path: location.pathname,
+    hash: location.hash,
+    scrollY: Math.round(window.scrollY),
+  }));
+  await context.close();
+  return state;
+});
+
+await scenario("reduced-motion", async () => {
+  const { context, page } = await newPage({ reducedMotion: "reduce" });
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(300);
+  const entryDisplay = await page
+    .locator("[data-entry-curtain]")
+    .evaluate((el) => getComputedStyle(el).display);
+  const cards = page.locator("a[data-shared-image]");
+  await cards.nth(3).click({ force: true, noWaitAfter: true });
+  await page.waitForURL(/\/paket\//, { timeout: 10000 });
+  const clones = await page.evaluate(() => document.querySelectorAll("body > img").length);
+  await page.locator('a[href="/"]').first().click({ force: true, noWaitAfter: true });
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
+  const routeVisibility = await page
+    .locator(".kbp-curtain--route")
+    .evaluate((el) => getComputedStyle(el).visibility);
+  await context.close();
+  return { entryDisplay, clones, routeVisibility };
+});
+
+for (const [prefix, times, columns] of [
+  ["entry", [0, 150, 300, 450, 650, 850, 1100], 3],
+  ["shared-left", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
+  ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
+  ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
+  ["home-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
+  ["home-hash", [0, 200, 400, 600, 900, 1200, 1600], 3],
+]) {
+  await contactSheet(prefix, times, columns);
+}
+
+await writeFile(join(SHOTS, "report.json"), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
+
+await browser.close();
+process.exit(
+  report.scenarios.every((s) => s.status === "PASS") &&
+    report.consoleErrors.length === 0 &&
+    report.pageErrors.length === 0
+    ? 0
+    : 1
+);
