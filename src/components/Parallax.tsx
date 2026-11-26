@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/shared/gsap";
 
-const STATIC_PREFIXES = ["/admin", "/my-bookings", "/booking", "/auth"];
+const MOTION_ROUTES = ["/", "/paket/", "/book/"];
 
 /**
  * Page-level motion for public routes only: masked line reveals and media
@@ -14,7 +14,8 @@ export function Parallax() {
 
   useGSAP(
     () => {
-      if (STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return;
+      if (!MOTION_ROUTES.some((route) => route === "/" ? pathname === "/" : pathname.startsWith(route)))
+        return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       gsap.utils.toArray<HTMLElement>("[data-mask-line]").forEach((line, index) => {

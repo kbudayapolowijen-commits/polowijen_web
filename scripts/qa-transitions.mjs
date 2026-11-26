@@ -156,7 +156,7 @@ await scenario("entry-curtain-reveal", async (entry) => {
   return { curtainHidden: hidden };
 });
 
-for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
+for (const [label, index] of [["left", 0], ["middle", 1], ["right", 2]]) {
   await scenario(`shared-image-${label}`, async (entry) => {
     const { context, page } = await newPage();
     await landingReady(page);
@@ -178,6 +178,7 @@ for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
     const atStart = entry.frames.find((f) => f.t === 120)?.clone;
     const maxW = Math.max(...entry.frames.map((f) => f.clone?.w ?? 0));
     if (!atStart || !maxW) throw new Error("clone missing during expand");
+    if (count !== 3) throw new Error(`expected 3 featured cards, got ${count}`);
     if (!(maxW > atStart.w)) throw new Error("clone did not expand");
     if (maxW < VIEWPORT.width - 5) throw new Error("clone did not fill viewport");
     if (state.leftoverClones !== 0) throw new Error("clone left in DOM");
@@ -213,23 +214,34 @@ await scenario("detail-to-home-curtain", async (entry) => {
   return state;
 });
 
-await scenario("detail-to-home-hash", async (entry) => {
+await scenario("detail-to-catalog", async (entry) => {
   const { context, page } = await newPage();
   await page.goto(`${BASE}/paket/paket-sambang-kampung`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('a[href="/#paket-budaya"]');
-  const times = [0, 200, 400, 600, 900, 1200, 1600];
-  const start = Date.now();
-  await page.evaluate(() => document.querySelector('a[href="/#paket-budaya"]').click());
-  await frames(entry, page, "home-hash", times, start, curtainProbe, ".kbp-curtain--route");
-  await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
-  await page.waitForTimeout(1200);
+  await page.waitForSelector('a[href="/paket"]');
+  await page.evaluate(() => document.querySelector('a[href="/paket"]').click());
+  await page.waitForURL((url) => url.pathname === "/paket", { timeout: 10000 });
+  await page.waitForTimeout(300);
   const state = await page.evaluate(() => ({
     path: location.pathname,
-    hash: location.hash,
-    scrollY: Math.round(window.scrollY),
+    cards: document.querySelectorAll("a[data-shared-image]").length,
+    curtain: getComputedStyle(document.querySelector(".kbp-curtain--route")).visibility,
   }));
   await context.close();
+  if (state.path !== "/paket") throw new Error("catalog route not reached");
+  if (state.cards !== 7) throw new Error(`catalog has ${state.cards} cards, expected 7`);
+  if (state.curtain !== "hidden") throw new Error("route curtain shown for catalog link");
   return state;
+});
+
+await scenario("public-routes", async () => {
+  const paths = ["/sejarah", "/paket", "/stories", "/pelestarian", "/galeri", "/reservasi"];
+  const statuses = {};
+  for (const path of paths) {
+    const res = await fetch(`${BASE}${path}`);
+    statuses[path] = res.status;
+    if (res.status !== 200) throw new Error(`${path} returned ${res.status}`);
+  }
+  return statuses;
 });
 
 await scenario("reduced-motion", async () => {
@@ -240,7 +252,7 @@ await scenario("reduced-motion", async () => {
     .locator("[data-entry-curtain]")
     .evaluate((el) => getComputedStyle(el).display);
   const cards = page.locator("a[data-shared-image]");
-  await cards.nth(3).click({ force: true, noWaitAfter: true });
+  await cards.nth(1).click({ force: true, noWaitAfter: true });
   await page.waitForURL(/\/paket\//, { timeout: 10000 });
   const clones = await page.evaluate(() => document.querySelectorAll("body > img").length);
   await page.locator('a[href="/"]').first().click({ force: true, noWaitAfter: true });
@@ -258,7 +270,6 @@ for (const [prefix, times, columns] of [
   ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["home-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
-  ["home-hash", [0, 200, 400, 600, 900, 1200, 1600], 3],
 ]) {
   await contactSheet(prefix, times, columns);
 }

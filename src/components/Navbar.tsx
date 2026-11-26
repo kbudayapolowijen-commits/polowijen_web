@@ -7,12 +7,12 @@ import { ArrowRight, List, ShieldCheck, SignOut, Ticket, X } from "@phosphor-ico
 import type { SessionUser } from "@/core/user/types";
 
 const NAV_LINKS = [
-  { id: "sejarah", label: "Sejarah & Silsilah", index: "01" },
-  { id: "paket-budaya", label: "6 Paket Layanan", index: "02" },
-  { id: "maestro", label: "Kutipan Maestro", index: "03" },
-  { id: "pelestarian", label: "Pelestarian Budaya", index: "04" },
-  { id: "eksplorasi-budaya", label: "Berita, Event & Galeri", index: "05" },
-  { id: "reservasi", label: "Reservasi Rombongan", index: "06" },
+  { href: "/sejarah", label: "Sejarah & Silsilah", index: "01" },
+  { href: "/paket", label: "Paket Layanan", index: "02" },
+  { href: "/stories", label: "Cerita & Maestro", index: "03" },
+  { href: "/pelestarian", label: "Pelestarian Budaya", index: "04" },
+  { href: "/galeri", label: "Galeri Arsip", index: "05" },
+  { href: "/reservasi", label: "Reservasi Rombongan", index: "06" },
 ] as const;
 
 export function Navbar({ user }: { user: SessionUser | null }) {
@@ -36,17 +36,6 @@ export function Navbar({ user }: { user: SessionUser | null }) {
       document.documentElement.style.overflow = "";
     };
   }, [open]);
-
-  const goTo = (id: string) => {
-    setOpen(false);
-    if (pathname !== "/") {
-      router.push(`/#${id}`);
-      return;
-    }
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  };
 
   const handleLogout = async () => {
     await fetch("/api/auth", {
@@ -180,10 +169,10 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             <nav aria-label="Navigasi utama" className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-[var(--grid-gap)]">
               <ul className="flex flex-col md:col-span-6">
                 {NAV_LINKS.map((item) => (
-                  <li key={item.id} className="hairline border-b">
-                    <button
-                      type="button"
-                      onClick={() => goTo(item.id)}
+                  <li key={item.href} className="hairline border-b">
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
                       className="group flex w-full items-baseline gap-4 py-3 text-left"
                     >
                       <span className="font-mono-tech text-[0.625rem] text-[var(--muted)]">
@@ -192,7 +181,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                       <span className="font-display text-[1.6rem] leading-tight transition-colors group-hover:text-[var(--accent)] md:text-[2rem]">
                         {item.label}
                       </span>
-                    </button>
+                    </Link>
                   </li>
                 ))}
               </ul>

@@ -88,7 +88,7 @@ export default async function PackageDetailPage({
                 {pkg.tagline}
               </p>
               <Link
-                href="/#paket-budaya"
+                href="/paket"
                 className="mt-5 inline-flex items-center gap-2 text-xs tracking-[0.08em] uppercase text-[var(--surface)]/80 hover:text-[var(--surface)]"
               >
                 <ArrowLeft size={13} weight="bold" /> Kembali ke katalog
@@ -174,7 +174,7 @@ export default async function PackageDetailPage({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-card-fluid">Paket lain di Polowijen</h2>
             <Link
-              href="/#paket-budaya"
+              href="/paket"
               className="inline-flex items-center gap-2 text-xs text-[var(--accent)] hover:underline"
             >
               Lihat semua paket <ArrowRight size={13} weight="bold" />

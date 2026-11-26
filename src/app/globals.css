@@ -1199,6 +1199,83 @@ button.chip:hover {
   .a-table tbody tr:hover { background: var(--surface-2); }
 }
 
+/* Landing index rows: number, title, one-line essence, thumbnail, arrow. */
+.kbp-index-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem;
+  grid-template-areas:
+    "no title media"
+    "no essence media";
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: clamp(1.25rem, 2.5vw, 2rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kbp-index-row__no {
+  grid-area: no;
+  align-self: start;
+  color: var(--accent);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+}
+
+.kbp-index-row__title {
+  grid-area: title;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.kbp-index-row__essence {
+  grid-area: essence;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.kbp-index-row__media {
+  grid-area: media;
+  aspect-ratio: 4 / 3;
+}
+
+.kbp-index-row__arrow {
+  display: none;
+  grid-area: arrow;
+  transition: transform 180ms ease;
+}
+
+.kbp-index-row__media img {
+  transition: transform 220ms ease;
+}
+
+.kbp-index-row:hover .kbp-index-row__media img,
+.kbp-index-row:focus-visible .kbp-index-row__media img {
+  transform: scale(1.06);
+}
+
+.kbp-index-row:hover .kbp-index-row__arrow,
+.kbp-index-row:focus-visible .kbp-index-row__arrow {
+  transform: translateX(6px);
+}
+
+.kbp-index-row:active {
+  opacity: 0.82;
+}
+
+@media (min-width: 1024px) {
+  .kbp-index-row {
+    grid-template-columns: 4rem minmax(0, 4fr) minmax(0, 5fr) 9rem 2rem;
+    grid-template-areas: "no title essence media arrow";
+    gap: var(--grid-gap);
+  }
+
+  .kbp-index-row__arrow {
+    display: block;
+  }
+}
+
 /* ------------------------------------------------------- Motion primitives */
 /* Two-panel olive curtain: landing entry (once per session) and detail -> home. */
 .kbp-curtain {
