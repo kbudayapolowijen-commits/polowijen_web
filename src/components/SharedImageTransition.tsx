@@ -122,6 +122,11 @@ export function SharedImageTransition() {
     // Stage 3: settle into the new hero.
     const morph = () => {
       if (cancelled) return;
+
+      // Lenis is recreated per route; make sure the new page is at the top
+      // before the hero rect is measured, otherwise the clone lands off-screen.
+      window.scrollTo(0, 0);
+
       const target = document.querySelector<HTMLElement>("[data-shared-image-target]");
       if (!target) {
         remove();
