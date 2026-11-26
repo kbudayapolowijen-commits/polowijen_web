@@ -56,11 +56,12 @@ function parts(root: HTMLElement) {
 }
 
 /** Panels part, wordmark climbs out, rule retracts. Ends hidden. */
-export function curtainReveal(root: HTMLElement) {
+export function curtainReveal(root: HTMLElement, delay = 0) {
   const { letters, rule, sub, top, bottom } = parts(root);
 
   return gsap
     .timeline({
+      delay,
       onComplete: () => gsap.set(root, { visibility: "hidden" }),
     })
     .to(letters, { yPercent: -110, duration: 0.4, ease: "power3.in", stagger: 0.015 }, 0)

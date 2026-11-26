@@ -135,19 +135,24 @@ browser = await chromium.launch({ headless: true });
 
 await scenario("entry-curtain-reveal", async (entry) => {
   const { context, page } = await newPage();
-  const times = [0, 150, 300, 450, 650, 850, 1100];
-  const start = Date.now();
+  const times = [0, 200, 450, 650, 850, 1100, 1400, 1700];
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  // useGSAP writes this on hydration, so the clock starts with the animation.
+  await page.waitForFunction(() => sessionStorage.getItem("kbp-entry") === "1", null, {
+    timeout: 8000,
+  });
+  const start = Date.now();
   await frames(entry, page, "entry", times, start, curtainProbe, "[data-entry-curtain]");
   await waitForCurtainIdle(page);
   const hidden = await page.locator("[data-entry-curtain]").evaluate(
     (el) => getComputedStyle(el).display === "none" || getComputedStyle(el).visibility === "hidden"
   );
   await context.close();
-  const first = entry.frames[0];
+  const held = entry.frames.find((f) => f.t === 450);
   const last = entry.frames.at(-1);
   if (!hidden) throw new Error("entry curtain still visible");
-  if (!(first.topY <= 0 && last.topY < -100)) throw new Error("entry panels did not lift");
+  if (held && held.topY > 1) throw new Error("entry curtain lifted before the hold ended");
+  if (!(last.topY < -100)) throw new Error("entry panels did not lift");
   return { curtainHidden: hidden };
 });
 
@@ -248,7 +253,7 @@ await scenario("reduced-motion", async () => {
 });
 
 for (const [prefix, times, columns] of [
-  ["entry", [0, 150, 300, 450, 650, 850, 1100], 3],
+  ["entry", [0, 200, 450, 650, 850, 1100, 1400, 1700], 3],
   ["shared-left", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],

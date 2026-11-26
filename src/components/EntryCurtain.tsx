@@ -27,7 +27,8 @@ export function EntryCurtain() {
         return;
       }
 
-      curtainReveal(curtain);
+      // Hold the wordmark briefly before lifting; total ~1.5s.
+      curtainReveal(curtain, 0.5);
     },
     { scope: rootRef }
   );
