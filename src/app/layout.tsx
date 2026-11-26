@@ -11,6 +11,7 @@ import Script from "next/script";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Parallax } from "@/components/Parallax";
 import { SharedImageTransition } from "@/components/SharedImageTransition";
+import { HomeCurtainTransition } from "@/components/HomeCurtainTransition";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -77,6 +78,7 @@ export default function RootLayout({
         <SmoothScroll>{children}</SmoothScroll>
         <Parallax />
         <SharedImageTransition />
+        <HomeCurtainTransition />
       </body>
     </html>
   );

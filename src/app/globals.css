@@ -1200,25 +1200,78 @@ button.chip:hover {
 }
 
 /* ------------------------------------------------------- Motion primitives */
-/* Entry curtain: deep olive, lifts once per session (flag set before paint). */
+/* Two-panel olive curtain: landing entry (once per session) and detail -> home. */
 .kbp-curtain {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--ink);
   color: var(--surface);
+  pointer-events: none;
 }
 
-.kbp-curtain__mark {
+.kbp-curtain__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.2%;
+  background: var(--ink);
+  will-change: transform;
+}
+
+.kbp-curtain__panel[data-curtain-panel="top"] { top: 0; }
+.kbp-curtain__panel[data-curtain-panel="bottom"] { bottom: 0; }
+
+.kbp-curtain__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.kbp-curtain__word {
+  display: flex;
   font-family: var(--font-display), Georgia, serif;
   font-size: clamp(2rem, 8vw, 4.5rem);
   font-weight: 300;
   letter-spacing: -0.03em;
+  line-height: 1;
 }
 
-html[data-entry="seen"] .kbp-curtain {
+.kbp-curtain__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.kbp-curtain__letter {
+  display: inline-block;
+  will-change: transform;
+}
+
+.kbp-curtain__rule {
+  display: block;
+  width: clamp(3rem, 10vw, 6rem);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: left center;
+}
+
+.kbp-curtain__sub {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.kbp-curtain--route { visibility: hidden; }
+
+html[data-entry="seen"] [data-entry-curtain] {
   display: none;
 }
 
