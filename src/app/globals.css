@@ -807,6 +807,28 @@
   text-align: right;
 }
 
+.kbp-hero__word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  vertical-align: bottom;
+}
+
+.kbp-hero__word + .kbp-hero__word {
+  margin-left: 0.22em;
+}
+
+.kbp-hero__word > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kbp-hero__word > span {
+    visibility: hidden;
+  }
+}
+
 .kbp-hero__foot {
   display: grid;
   gap: 2rem;

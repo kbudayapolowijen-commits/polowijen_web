@@ -52,12 +52,20 @@ const curtainProbe = (selector) => {
   const top = root?.querySelector('[data-curtain-panel="top"]');
   const bottom = root?.querySelector('[data-curtain-panel="bottom"]');
   const letter = root?.querySelector("[data-curtain-letter]");
+  const words = Array.from(document.querySelectorAll("[data-hero-word]"));
+  const offsets = words.map((word) =>
+    Math.round(
+      word.getBoundingClientRect().top - (word.parentElement?.getBoundingClientRect().top ?? 0)
+    )
+  );
   return {
     visibility: root ? getComputedStyle(root).visibility : "missing",
     display: root ? getComputedStyle(root).display : "missing",
     topY: top ? Math.round(top.getBoundingClientRect().top) : null,
     bottomY: bottom ? Math.round(bottom.getBoundingClientRect().bottom) : null,
     letterY: letter ? Math.round(letter.getBoundingClientRect().top) : null,
+    textOffset: offsets.length ? Math.max(...offsets) : null,
+    textVisible: words.length ? getComputedStyle(words[0]).visibility === "visible" : null,
     path: location.pathname,
   };
 };
@@ -135,7 +143,7 @@ browser = await chromium.launch({ headless: true });
 
 await scenario("entry-curtain-reveal", async (entry) => {
   const { context, page } = await newPage();
-  const times = [0, 200, 450, 650, 850, 1100, 1400, 1700];
+  const times = [0, 200, 450, 650, 850, 1100, 1400, 1700, 2100, 2600];
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
   // useGSAP writes this on hydration, so the clock starts with the animation.
   await page.waitForFunction(() => sessionStorage.getItem("kbp-entry") === "1", null, {
@@ -153,7 +161,54 @@ await scenario("entry-curtain-reveal", async (entry) => {
   if (!hidden) throw new Error("entry curtain still visible");
   if (held && held.topY > 1) throw new Error("entry curtain lifted before the hold ended");
   if (!(last.topY < -100)) throw new Error("entry panels did not lift");
-  return { curtainHidden: hidden };
+  if (!(held.textOffset > 4)) throw new Error("hero text revealed before the curtain cleared");
+  if (!(last.textOffset <= 4)) throw new Error("hero text did not finish its entrance");
+  return { curtainHidden: hidden, textOffset: last.textOffset };
+});
+
+await scenario("refresh-text-entrance", async (entry) => {
+  const { context, page } = await newPage();
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => sessionStorage.setItem("kbp-entry", "1"));
+  const start = Date.now();
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  const times = [0, 200, 600, 1000, 1400, 1800];
+  await frames(entry, page, "refresh-text", times, start, curtainProbe, "[data-entry-curtain]");
+  await context.close();
+  const first = entry.frames[0];
+  const last = entry.frames.at(-1);
+  if (first.display !== "none") throw new Error("entry curtain shown after refresh");
+  if (first.textVisible && !(first.textOffset > 4)) {
+    throw new Error("hero text visible before refresh entrance");
+  }
+  if (!(last.textVisible && last.textOffset <= 4)) {
+    throw new Error("hero text did not finish after refresh");
+  }
+  return { entryDisplay: first.display, textOffset: last.textOffset };
+});
+
+await scenario("section-to-home-text", async (entry) => {
+  const { context, page } = await newPage();
+  await landingReady(page);
+  await page.evaluate(() => document.querySelector('a[href="/sejarah"]').click());
+  await page.waitForURL((url) => url.pathname === "/sejarah", { timeout: 10000 });
+  await waitForCurtainIdle(page, ".kbp-curtain--route");
+
+  const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700, 2100, 2600, 3200];
+  const start = Date.now();
+  await page.evaluate(() => document.querySelector('a[href="/"]').click());
+  await frames(entry, page, "section-home-text", times, start, curtainProbe, ".kbp-curtain--route");
+  await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
+  await page.waitForTimeout(1200);
+  await context.close();
+  const covered = entry.frames.find((f) => f.t === 700);
+  const last = entry.frames.at(-1);
+  if (covered?.visibility !== "visible") throw new Error("route curtain not visible at 700ms");
+  if (!(covered.textOffset === null || covered.textOffset > 4)) {
+    throw new Error("hero text entered before the route curtain cleared");
+  }
+  if (!(last.textOffset <= 4)) throw new Error("hero text did not finish after section-to-home");
+  return { path: last.path, textOffset: last.textOffset };
 });
 
 for (const [label, index] of [["left", 0], ["middle", 1], ["right", 2]]) {
@@ -191,7 +246,7 @@ await scenario("detail-to-home-curtain", async (entry) => {
   const { context, page } = await newPage();
   await page.goto(`${BASE}/paket/paket-edukasi`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('a[href="/"]');
-  const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700];
+  const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700, 2100, 2600, 3200];
   const start = Date.now();
   await page.evaluate(() => document.querySelector('a[href="/"]').click());
   await frames(entry, page, "home-curtain", times, start, curtainProbe, ".kbp-curtain--route");
@@ -206,10 +261,15 @@ await scenario("detail-to-home-curtain", async (entry) => {
   });
   await context.close();
   const covered = entry.frames.find((f) => f.t === 700);
+  const last = entry.frames.at(-1);
   if (covered?.visibility !== "visible") throw new Error("curtain not visible at 700ms");
   if (!(covered.topY <= 1 && covered.bottomY >= VIEWPORT.height - 1)) {
     throw new Error("curtain panels did not cover the viewport");
   }
+  if (!(covered.textOffset === null || covered.textOffset > 4)) {
+    throw new Error("hero text entered before the curtain cleared");
+  }
+  if (!(last.textOffset <= 4)) throw new Error("hero text did not finish after detail-to-home");
   if (state.visibility !== "hidden") throw new Error("curtain left visible after reveal");
   return state;
 });
@@ -300,16 +360,22 @@ await scenario("reduced-motion", async () => {
   const routeVisibility = await page
     .locator(".kbp-curtain--route")
     .evaluate((el) => getComputedStyle(el).visibility);
+  const textOffset = await page.locator("[data-hero-word]").first().evaluate((el) =>
+    Math.round(el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top)
+  );
   await context.close();
-  return { entryDisplay, clones, routeVisibility };
+  if (textOffset > 4) throw new Error("hero text hidden under reduced motion");
+  return { entryDisplay, clones, routeVisibility, textOffset };
 });
 
 for (const [prefix, times, columns] of [
-  ["entry", [0, 200, 450, 650, 850, 1100, 1400, 1700], 3],
+  ["entry", [0, 200, 450, 650, 850, 1100, 1400, 1700, 2100, 2600], 3],
+  ["refresh-text", [0, 200, 600, 1000, 1400, 1800], 3],
   ["shared-left", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
-  ["home-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
+  ["home-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700, 2100, 2600, 3200], 3],
+  ["section-home-text", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700, 2100, 2600, 3200], 3],
   ["catalog-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
 ]) {
   await contactSheet(prefix, times, columns);

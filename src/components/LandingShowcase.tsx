@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
 import { gsap, useGSAP } from "@/shared/gsap";
@@ -9,6 +9,7 @@ import { LANDING_INDEX } from "@/content/site";
 import { PackageCard } from "@/components/PackageCard";
 
 const FEATURED_SLUGS = ["paket-edukasi", "paket-sambung-kampung", "paket-sambang-kampung"];
+const HERO_LINES = ["Warisi Tradisi", "Lestarikan Budaya"] as const;
 
 /** Landing is an index: one line per section, full content lives on its own route. */
 export function LandingShowcase({
@@ -25,15 +26,55 @@ export function LandingShowcase({
   );
   const cards = featured.length === 3 ? featured : packages.slice(0, 3);
 
+  // Entrance runs on every landing mount, after any active curtain clears.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const q = gsap.utils.selector(root);
+    const words = q("[data-hero-word]") as HTMLElement[];
+    const meta = q("[data-hero-meta]") as HTMLElement[];
+    const image = q("[data-hero-image]") as HTMLElement[];
+
+    gsap.set(words, { visibility: "visible", yPercent: 110 });
+    gsap.set(meta, { opacity: 0, y: 18 });
+    gsap.set(image, { scale: 1.12 });
+
+    let timeline: gsap.core.Timeline | null = null;
+    let poll: gsap.core.Tween | null = null;
+
+    const curtainBusy = () =>
+      Array.from(document.querySelectorAll<HTMLElement>(".kbp-curtain")).some((el) => {
+        const style = getComputedStyle(el);
+        return style.display !== "none" && style.visibility !== "hidden";
+      });
+
+    const play = () => {
+      timeline = gsap
+        .timeline({ defaults: { ease: "malangan" } })
+        .to(words, { yPercent: 0, duration: 0.9, stagger: 0.08 }, 0)
+        .to(image, { scale: 1, duration: 1.6, ease: "power2.out" }, 0)
+        .to(meta, { opacity: 1, y: 0, duration: 0.75, stagger: 0.08 }, 0.35);
+    };
+
+    const check = () => {
+      if (curtainBusy()) {
+        poll = gsap.delayedCall(0.08, check);
+        return;
+      }
+      play();
+    };
+
+    check();
+    return () => {
+      poll?.kill();
+      timeline?.kill();
+    };
+  }, []);
+
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      gsap
-        .timeline({ defaults: { ease: "malangan" } })
-        .from("[data-hero-line]", { yPercent: 110, duration: 1.15, stagger: 0.12 }, 0)
-        .from("[data-hero-image]", { scale: 1.12, duration: 1.6, ease: "power2.out" }, 0)
-        .from("[data-hero-meta]", { opacity: 0, y: 18, duration: 0.75, stagger: 0.08 }, 0.45);
 
       gsap.to("[data-hero-image]", {
         yPercent: -8,
@@ -76,12 +117,20 @@ export function LandingShowcase({
 
           <div className="kbp-container">
             <h1 className="kbp-hero__title">
-              <span className="kbp-hero__line">
-                <span data-hero-line>Warisi Tradisi</span>
-              </span>
-              <span className="kbp-hero__line kbp-hero__line--right">
-                <span data-hero-line>Lestarikan Budaya</span>
-              </span>
+              {HERO_LINES.map((line, lineIndex) => (
+                <span
+                  key={line}
+                  className={`kbp-hero__line${lineIndex === 1 ? " kbp-hero__line--right" : ""}`}
+                >
+                  <span data-hero-line>
+                    {line.split(" ").map((word) => (
+                      <span className="kbp-hero__word" key={word}>
+                        <span data-hero-word>{word}</span>
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              ))}
             </h1>
           </div>
 
@@ -111,6 +160,38 @@ export function LandingShowcase({
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="kbp-container phi-section">
+        <div className="kbp-grid items-end">
+          <div className="col-1-6">
+            <h2 className="text-section-fluid">Satu kampung, tiga warisan.</h2>
+          </div>
+          <div className="col-7-12">
+            <p className="text-lead max-w-[52ch] text-[var(--muted)]">
+              Air dari Sumur Windu, kayu yang dipahat jadi topeng, dan cerita yang dipegang warga.
+              Ketiganya masih dipakai setiap hari, bukan hanya disimpan.
+            </p>
+          </div>
+        </div>
+        <div className="kbp-grid mt-10">
+          <figure className="col-1-6">
+            <div className="media-frame aspect-[4/5]">
+              <img src="/images/arsip-topeng.webp" alt="Topeng Malangan di Kampung Budaya Polowijen" loading="lazy" />
+            </div>
+            <figcaption className="mt-3 font-mono-tech text-[0.625rem] tracking-[0.1em] uppercase text-[var(--muted)]">
+              Tatah dan topeng
+            </figcaption>
+          </figure>
+          <figure className="col-7-12">
+            <div className="media-frame aspect-[4/5]">
+              <img src="/images/arsip-tari.webp" alt="Tari tradisional di Kampung Budaya Polowijen" loading="lazy" />
+            </div>
+            <figcaption className="mt-3 font-mono-tech text-[0.625rem] tracking-[0.1em] uppercase text-[var(--muted)]">
+              Gerak dan ritual
+            </figcaption>
+          </figure>
         </div>
       </section>
 
