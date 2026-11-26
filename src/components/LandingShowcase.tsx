@@ -2,16 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
+import { ArrowRight, Play, WhatsappLogo } from "@phosphor-icons/react";
 import { gsap, useGSAP } from "@/shared/gsap";
 import type { PackageItem } from "@/core/package/types";
-import { LANDING_INDEX } from "@/content/site";
-import { PackageCard } from "@/components/PackageCard";
+import { LANDING_INDEX, PAGE_COPY } from "@/content/site";
 
 const FEATURED_SLUGS = ["paket-edukasi", "paket-sambung-kampung", "paket-sambang-kampung"];
 const HERO_LINES = ["Warisi Tradisi", "Lestarikan Budaya"] as const;
+const VIDEO_URL = "/images/paket-sambang-kampung.webp";
 
-/** Landing is an index: one line per section, full content lives on its own route. */
+/** Landing follows tengilemalamala.com: hero + narrative intro + video CTA. */
 export function LandingShowcase({
   packages,
   todayBooked,
@@ -21,10 +21,6 @@ export function LandingShowcase({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const primaryBookHref = `/book/${encodeURIComponent(packages[0]?.slug ?? "paket-sambang-kampung")}`;
-  const featured = FEATURED_SLUGS.map((slug) => packages.find((pkg) => pkg.slug === slug)).filter(
-    (pkg): pkg is PackageItem => Boolean(pkg)
-  );
-  const cards = featured.length === 3 ? featured : packages.slice(0, 3);
 
   // Entrance runs on every landing mount, after any active curtain clears.
   useEffect(() => {
@@ -132,6 +128,10 @@ export function LandingShowcase({
                 </span>
               ))}
             </h1>
+            <p className="kbp-hero__desc">
+              Air dari Sumur Windu, kayu yang dipahat jadi topeng, dan cerita yang dipegang warga.
+              Ketiganya masih dipakai setiap hari, bukan hanya disimpan.
+            </p>
           </div>
 
           <div className="kbp-container">
@@ -163,22 +163,17 @@ export function LandingShowcase({
         </div>
       </section>
 
-      <section className="kbp-container phi-section">
-        <div className="kbp-grid items-end">
-          <div className="col-1-6">
-            <h2 className="text-section-fluid">Satu kampung, tiga warisan.</h2>
-          </div>
-          <div className="col-7-12">
-            <p className="text-lead max-w-[52ch] text-[var(--muted)]">
-              Air dari Sumur Windu, kayu yang dipahat jadi topeng, dan cerita yang dipegang warga.
-              Ketiganya masih dipakai setiap hari, bukan hanya disimpan.
-            </p>
-          </div>
+      <section className="kbp-narrative">
+        <div className="kbp-container">
+          <p className="kbp-narrative__lead text-lead max-w-[52ch] text-[var(--muted)]">
+            Air dari Sumur Windu, kayu yang dipahat jadi topeng, dan cerita yang dipegang warga.
+            Ketiganya masih dipakai setiap hari, bukan hanya disimpan.
+          </p>
         </div>
-        <div className="kbp-grid mt-10">
+        <div className="kbp-grid kbp-narrative__images">
           <figure className="col-1-6">
             <div className="media-frame aspect-[4/5]">
-              <img src="/images/arsip-topeng.webp" alt="Topeng Malangan di Kampung Budaya Polowijen" loading="lazy" />
+              <img src="/images/arsip-topeng.webp" alt="Tatah kayu dan topeng Malangan di Polowijen" loading="lazy" />
             </div>
             <figcaption className="mt-3 font-mono-tech text-[0.625rem] tracking-[0.1em] uppercase text-[var(--muted)]">
               Tatah dan topeng
@@ -186,7 +181,7 @@ export function LandingShowcase({
           </figure>
           <figure className="col-7-12">
             <div className="media-frame aspect-[4/5]">
-              <img src="/images/arsip-tari.webp" alt="Tari tradisional di Kampung Budaya Polowijen" loading="lazy" />
+              <img src="/images/arsip-tari.webp" alt="Tari tradisional di Polowijen" loading="lazy" />
             </div>
             <figcaption className="mt-3 font-mono-tech text-[0.625rem] tracking-[0.1em] uppercase text-[var(--muted)]">
               Gerak dan ritual
@@ -195,66 +190,27 @@ export function LandingShowcase({
         </div>
       </section>
 
-      <section className="kbp-container phi-section">
-        <div className="kbp-grid">
-          <div className="col-1-3">
-            <span className="suptitle text-[var(--accent)]">Isi halaman ini</span>
-          </div>
-          <div className="col-4-12">
-            <h2 className="text-section-fluid">Enam pintu masuk ke Polowijen.</h2>
-            <p className="text-lead mt-5 max-w-[56ch] text-[var(--muted)]">
-              Setiap topik punya halamannya sendiri. Pilih satu untuk membaca sampai tuntas, lalu
-              kembali ke sini untuk pintu berikutnya.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-12 border-t border-[var(--line)]">
-          {LANDING_INDEX.map((item) => (
-            <Link key={item.href} href={item.href} className="kbp-index-row group">
-              <span className="kbp-index-row__no font-mono-tech">{item.index}</span>
-              <span className="kbp-index-row__title">{item.label}</span>
-              <span className="kbp-index-row__essence">{item.essence}</span>
-              <span className="kbp-index-row__media media-frame">
-                <img src={item.image} alt="" loading="lazy" />
-              </span>
-              <span className="kbp-index-row__arrow" aria-hidden="true">
-                <ArrowRight size={16} weight="bold" />
+      <section className="kbp-video-cta">
+        <div className="kbp-container">
+          <div className="kbp-video-cta__inner">
+            <span className="suptitle text-[var(--accent)]">Lihat Kampung Ini</span>
+            <h2 className="text-section-fluid mt-4">Tonton cerita Polowijen dalam satu menit.</h2>
+            <div className="kbp-video-cta__play">
+              <button className="kbp-video-cta__btn" aria-label="Putar video">
+                <Play size={48} weight="fill" />
+              </button>
+            </div>
+            <Link href={VIDEO_URL} className="btn-pill mt-6">
+              <span>Putar Trailer</span>
+              <span>
+                <ArrowRight size={12} weight="bold" />
               </span>
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="phi-section border-t border-[var(--line)]">
-        <div className="kbp-container">
-          <div className="kbp-grid items-end">
-            <div className="col-1-5">
-              <span className="suptitle text-[var(--accent)]">Paket pilihan</span>
-              <h2 className="text-section-fluid mt-4">Mulai dari tiga pengalaman ini.</h2>
-            </div>
-            <div className="col-8-12">
-              <p className="text-lead text-[var(--muted)]">
-                Tujuh paket lain menunggu di katalog. Semua berjalan untuk satu rombongan per hari.
-              </p>
-              <Link href="/paket" className="btn-pill mt-5">
-                <span>Lihat semua paket</span>
-                <span>
-                  <ArrowRight size={12} weight="bold" />
-                </span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="kbp-grid mt-10">
-            {cards.map((pkg, index) => (
-              <div key={pkg.id} className="span-4">
-                <PackageCard pkg={pkg} index={index} />
-              </div>
-            ))}
           </div>
         </div>
       </section>
+
+
 
       <section className="kbp-plan">
         <div className="kbp-container">

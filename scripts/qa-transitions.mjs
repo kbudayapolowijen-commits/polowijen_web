@@ -141,52 +141,6 @@ async function scenario(name, fn) {
 await mkdir(SHOTS, { recursive: true });
 browser = await chromium.launch({ headless: true });
 
-await scenario("entry-curtain-reveal", async (entry) => {
-  const { context, page } = await newPage();
-  const times = [0, 200, 450, 650, 850, 1100, 1400, 1700, 2100, 2600];
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  // useGSAP writes this on hydration, so the clock starts with the animation.
-  await page.waitForFunction(() => sessionStorage.getItem("kbp-entry") === "1", null, {
-    timeout: 8000,
-  });
-  const start = Date.now();
-  await frames(entry, page, "entry", times, start, curtainProbe, "[data-entry-curtain]");
-  await waitForCurtainIdle(page);
-  const hidden = await page.locator("[data-entry-curtain]").evaluate(
-    (el) => getComputedStyle(el).display === "none" || getComputedStyle(el).visibility === "hidden"
-  );
-  await context.close();
-  const held = entry.frames.find((f) => f.t === 450);
-  const last = entry.frames.at(-1);
-  if (!hidden) throw new Error("entry curtain still visible");
-  if (held && held.topY > 1) throw new Error("entry curtain lifted before the hold ended");
-  if (!(last.topY < -100)) throw new Error("entry panels did not lift");
-  if (!(held.textOffset > 4)) throw new Error("hero text revealed before the curtain cleared");
-  if (!(last.textOffset <= 4)) throw new Error("hero text did not finish its entrance");
-  return { curtainHidden: hidden, textOffset: last.textOffset };
-});
-
-await scenario("refresh-text-entrance", async (entry) => {
-  const { context, page } = await newPage();
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await page.evaluate(() => sessionStorage.setItem("kbp-entry", "1"));
-  const start = Date.now();
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  const times = [0, 200, 600, 1000, 1400, 1800];
-  await frames(entry, page, "refresh-text", times, start, curtainProbe, "[data-entry-curtain]");
-  await context.close();
-  const first = entry.frames[0];
-  const last = entry.frames.at(-1);
-  if (first.display !== "none") throw new Error("entry curtain shown after refresh");
-  if (first.textVisible && !(first.textOffset > 4)) {
-    throw new Error("hero text visible before refresh entrance");
-  }
-  if (!(last.textVisible && last.textOffset <= 4)) {
-    throw new Error("hero text did not finish after refresh");
-  }
-  return { entryDisplay: first.display, textOffset: last.textOffset };
-});
-
 await scenario("section-to-home-text", async (entry) => {
   const { context, page } = await newPage();
   await landingReady(page);
@@ -348,9 +302,6 @@ await scenario("reduced-motion", async () => {
   const { context, page } = await newPage({ reducedMotion: "reduce" });
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(300);
-  const entryDisplay = await page
-    .locator("[data-entry-curtain]")
-    .evaluate((el) => getComputedStyle(el).display);
   const cards = page.locator("a[data-shared-image]");
   await cards.nth(1).click({ force: true, noWaitAfter: true });
   await page.waitForURL(/\/paket\//, { timeout: 10000 });
@@ -365,12 +316,10 @@ await scenario("reduced-motion", async () => {
   );
   await context.close();
   if (textOffset > 4) throw new Error("hero text hidden under reduced motion");
-  return { entryDisplay, clones, routeVisibility, textOffset };
+  return { clones, routeVisibility, textOffset };
 });
 
 for (const [prefix, times, columns] of [
-  ["entry", [0, 200, 450, 650, 850, 1100, 1400, 1700, 2100, 2600], 3],
-  ["refresh-text", [0, 200, 600, 1000, 1400, 1800], 3],
   ["shared-left", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],

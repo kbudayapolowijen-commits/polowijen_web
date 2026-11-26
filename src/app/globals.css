@@ -882,6 +882,64 @@
   to { transform: translateY(260%); }
 }
 
+/* Narrative intro: two side-by-side editorial portraits with lead paragraph. */
+.kbp-narrative {
+  padding-block: clamp(4.5rem, 8vw, 9rem);
+  background: var(--ground);
+}
+
+.kbp-narrative__lead {
+  margin-bottom: clamp(2.5rem, 4vw, 4rem);
+}
+
+.kbp-narrative__images {
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+
+/* Video CTA: full-width cream section with Play icon and video link. */
+.kbp-video-cta {
+  background: var(--surface);
+  padding-block: clamp(6rem, 10vw, 12rem);
+  text-align: center;
+}
+
+.kbp-video-cta__inner {
+  max-width: 52ch;
+  margin-inline: auto;
+}
+
+.kbp-video-cta__play {
+  margin: clamp(2.5rem, 5vw, 4rem) auto 3rem;
+  display: inline-flex;
+}
+
+.kbp-video-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(4.5rem, 10vw, 8rem);
+  height: clamp(4.5rem, 10vw, 8rem);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease-out), border-color 0.35s var(--ease-out),
+    transform 0.18s var(--ease-out);
+}
+
+.kbp-video-cta__btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.kbp-video-cta__btn svg {
+  width: clamp(2rem, 5vw, 3.5rem);
+  height: clamp(2rem, 5vw, 3.5rem);
+  fill: currentColor;
+}
+
 /* Stats as a single editorial strip, not a set of cards. */
 .kbp-stats {
   border-block: 1px solid var(--line);
@@ -1358,6 +1416,37 @@ button.chip:hover {
   background: currentColor;
   opacity: 0.45;
   transform-origin: left center;
+}
+
+/* Narrative intro section */
+.kbp-narrative {
+  padding: clamp(4rem, 12vw, 8rem) clamp(2rem, 6vw, 6rem);
+}
+
+.kbp-narrative__lead {
+  max-width: 72ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+  line-height: 1.75;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.kbp-narrative__images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.kbp-narrative__figure {
+  margin: 0;
+}
+
+.kbp-narrative__figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
 .kbp-curtain__sub {
