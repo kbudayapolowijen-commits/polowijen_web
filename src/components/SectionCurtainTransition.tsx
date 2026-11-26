@@ -5,7 +5,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "@/shared/gsap";
 import { Curtain, curtainClose, curtainReveal } from "@/components/Curtain";
 
-const STATIC_PREFIXES = ["/admin", "/my-bookings", "/booking", "/auth"];
+const SECTION_ROUTES = [
+  "/",
+  "/sejarah",
+  "/paket",
+  "/stories",
+  "/pelestarian",
+  "/galeri",
+  "/reservasi",
+] as const;
 const PUSH_AT = 0.5;
 const HOLD = 0.1;
 const MAX_LIFETIME = 4;
@@ -16,11 +24,14 @@ type Run = {
   arrived: boolean;
 };
 
+const isSection = (path: string) =>
+  (SECTION_ROUTES as readonly string[]).includes(path) || path.startsWith("/paket/");
+
 /**
- * Detail -> home curtain. Intercepts any link from `/paket/*` to `/`, closes
- * the olive curtain while the route changes, then reveals it.
+ * Curtain for navigation between public sections, including package detail
+ * back to a section. `[data-shared-image]` links keep their own image morph.
  */
-export function HomeCurtainTransition() {
+export function SectionCurtainTransition() {
   const router = useRouter();
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -39,27 +50,27 @@ export function HomeCurtainTransition() {
 
   // Route landed: reveal once the close timeline has covered the screen.
   useEffect(() => {
-    if (pathname !== "/" || !run.current) return;
+    if (!isSection(pathname) || !run.current) return;
     run.current.arrived = true;
     revealIfReady();
   }, [pathname, revealIfReady]);
 
   useEffect(() => {
-    if (STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return;
+    if (!isSection(window.location.pathname)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (run.current) return;
-      if (!window.location.pathname.startsWith("/paket/")) return;
 
       const anchor = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>("a[href]");
-      if (!anchor) return;
+      if (!anchor || anchor.hasAttribute("data-shared-image")) return;
 
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (url.pathname !== "/") return;
+      if (!isSection(url.pathname)) return;
+      if (url.pathname === window.location.pathname) return;
 
       const root = rootRef.current;
       if (!root) return;

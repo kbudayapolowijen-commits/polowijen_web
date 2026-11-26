@@ -1277,7 +1277,7 @@ button.chip:hover {
 }
 
 /* ------------------------------------------------------- Motion primitives */
-/* Two-panel olive curtain: landing entry (once per session) and detail -> home. */
+/* Two-panel olive curtain: landing entry and navigation between public sections. */
 .kbp-curtain {
   position: fixed;
   inset: 0;

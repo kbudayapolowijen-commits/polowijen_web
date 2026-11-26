@@ -214,23 +214,63 @@ await scenario("detail-to-home-curtain", async (entry) => {
   return state;
 });
 
-await scenario("detail-to-catalog", async (entry) => {
+await scenario("detail-to-catalog-curtain", async (entry) => {
   const { context, page } = await newPage();
   await page.goto(`${BASE}/paket/paket-sambang-kampung`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('a[href="/paket"]');
+  const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700];
+  const start = Date.now();
   await page.evaluate(() => document.querySelector('a[href="/paket"]').click());
+  await frames(entry, page, "catalog-curtain", times, start, curtainProbe, ".kbp-curtain--route");
   await page.waitForURL((url) => url.pathname === "/paket", { timeout: 10000 });
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1200);
   const state = await page.evaluate(() => ({
     path: location.pathname,
     cards: document.querySelectorAll("a[data-shared-image]").length,
     curtain: getComputedStyle(document.querySelector(".kbp-curtain--route")).visibility,
   }));
   await context.close();
+  const covered = entry.frames.find((f) => f.t === 700);
+  if (covered?.visibility !== "visible") throw new Error("catalog curtain not visible at 700ms");
+  if (!(covered.topY <= 1 && covered.bottomY >= VIEWPORT.height - 1)) {
+    throw new Error("catalog curtain did not cover the viewport");
+  }
   if (state.path !== "/paket") throw new Error("catalog route not reached");
   if (state.cards !== 7) throw new Error(`catalog has ${state.cards} cards, expected 7`);
-  if (state.curtain !== "hidden") throw new Error("route curtain shown for catalog link");
+  if (state.curtain !== "hidden") throw new Error("curtain left visible after reveal");
   return state;
+});
+
+await scenario("section-curtains", async () => {
+  const { context, page } = await newPage();
+  await landingReady(page);
+  const paths = ["/sejarah", "/paket", "/stories", "/pelestarian", "/galeri", "/reservasi"];
+  const covered = {};
+
+  for (const path of paths) {
+    await page.waitForSelector(`a[href="${path}"]`);
+    await page.evaluate((href) => document.querySelector(`a[href="${href}"]`).click(), path);
+    await page.waitForFunction(
+      () => {
+        const root = document.querySelector(".kbp-curtain--route");
+        if (!root || getComputedStyle(root).visibility !== "visible") return false;
+        const top = root.querySelector('[data-curtain-panel="top"]');
+        const bottom = root.querySelector('[data-curtain-panel="bottom"]');
+        return (
+          top.getBoundingClientRect().top <= 1 &&
+          bottom.getBoundingClientRect().bottom >= window.innerHeight - 1
+        );
+      },
+      null,
+      { timeout: 4000 }
+    );
+    covered[path] = true;
+    await page.waitForURL((url) => url.pathname === path, { timeout: 10000 });
+    await waitForCurtainIdle(page, ".kbp-curtain--route");
+  }
+
+  await context.close();
+  return covered;
 });
 
 await scenario("public-routes", async () => {
@@ -270,6 +310,7 @@ for (const [prefix, times, columns] of [
   ["shared-middle", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["shared-right", [0, 120, 260, 420, 600, 800, 1050, 1300], 2],
   ["home-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
+  ["catalog-curtain", [0, 150, 300, 500, 700, 900, 1100, 1400, 1700], 3],
 ]) {
   await contactSheet(prefix, times, columns);
 }
