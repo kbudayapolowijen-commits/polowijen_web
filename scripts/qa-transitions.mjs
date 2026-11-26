@@ -19,13 +19,48 @@ async function shot(page, file) {
   }
 }
 
-async function frames(page, prefix, times, start) {
+async function frames(entry, page, prefix, times, start, probe, probeArg) {
+  entry.frames = [];
   for (const t of times) {
     const wait = Math.max(0, start + t - Date.now());
     if (wait) await page.waitForTimeout(wait);
+    if (probe) {
+      try {
+        entry.frames.push({ t, ...(await page.evaluate(probe, probeArg)) });
+      } catch (error) {
+        entry.frames.push({ t, probeError: error.message });
+      }
+    }
     await shot(page, `${prefix}-${String(t).padStart(4, "0")}.png`);
   }
 }
+
+const cloneProbe = () => {
+  const clone = document.querySelector("body > img");
+  const rect = clone?.getBoundingClientRect();
+  return {
+    clone: rect
+      ? { w: Math.round(rect.width), h: Math.round(rect.height), top: Math.round(rect.top) }
+      : null,
+    scrollY: Math.round(window.scrollY),
+    path: location.pathname,
+  };
+};
+
+const curtainProbe = (selector) => {
+  const root = document.querySelector(selector);
+  const top = root?.querySelector('[data-curtain-panel="top"]');
+  const bottom = root?.querySelector('[data-curtain-panel="bottom"]');
+  const letter = root?.querySelector("[data-curtain-letter]");
+  return {
+    visibility: root ? getComputedStyle(root).visibility : "missing",
+    display: root ? getComputedStyle(root).display : "missing",
+    topY: top ? Math.round(top.getBoundingClientRect().top) : null,
+    bottomY: bottom ? Math.round(bottom.getBoundingClientRect().bottom) : null,
+    letterY: letter ? Math.round(letter.getBoundingClientRect().top) : null,
+    path: location.pathname,
+  };
+};
 
 async function contactSheet(prefix, times, columns = 3) {
   const files = times.map((t) => `${prefix}-${String(t).padStart(4, "0")}.png`);
@@ -98,22 +133,26 @@ async function scenario(name, fn) {
 await mkdir(SHOTS, { recursive: true });
 browser = await chromium.launch({ headless: true });
 
-await scenario("entry-curtain-reveal", async () => {
+await scenario("entry-curtain-reveal", async (entry) => {
   const { context, page } = await newPage();
   const times = [0, 150, 300, 450, 650, 850, 1100];
   const start = Date.now();
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await frames(page, "entry", times, start);
+  await frames(entry, page, "entry", times, start, curtainProbe, "[data-entry-curtain]");
   await waitForCurtainIdle(page);
   const hidden = await page.locator("[data-entry-curtain]").evaluate(
     (el) => getComputedStyle(el).display === "none" || getComputedStyle(el).visibility === "hidden"
   );
   await context.close();
+  const first = entry.frames[0];
+  const last = entry.frames.at(-1);
+  if (!hidden) throw new Error("entry curtain still visible");
+  if (!(first.topY <= 0 && last.topY < -100)) throw new Error("entry panels did not lift");
   return { curtainHidden: hidden };
 });
 
 for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
-  await scenario(`shared-image-${label}`, async () => {
+  await scenario(`shared-image-${label}`, async (entry) => {
     const { context, page } = await newPage();
     await landingReady(page);
     const cards = page.locator("a[data-shared-image]");
@@ -121,8 +160,8 @@ for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
     const times = [0, 120, 260, 420, 600, 800, 1050, 1300];
     await cards.nth(index).scrollIntoViewIfNeeded();
     const start = Date.now();
-    await cards.nth(index).click({ force: true, noWaitAfter: true });
-    await frames(page, `shared-${label}`, times, start);
+    await page.evaluate((i) => document.querySelectorAll("a[data-shared-image]")[i].click(), index);
+    await frames(entry, page, `shared-${label}`, times, start, cloneProbe);
     await page.waitForURL(/\/paket\//, { timeout: 10000 });
     await page.waitForTimeout(1500);
     const state = await page.evaluate(() => ({
@@ -131,18 +170,25 @@ for (const [label, index] of [["left", 0], ["middle", 3], ["right", 6]]) {
       leftoverClones: document.querySelectorAll("body > img").length,
     }));
     await context.close();
+    const atStart = entry.frames.find((f) => f.t === 120)?.clone;
+    const maxW = Math.max(...entry.frames.map((f) => f.clone?.w ?? 0));
+    if (!atStart || !maxW) throw new Error("clone missing during expand");
+    if (!(maxW > atStart.w)) throw new Error("clone did not expand");
+    if (maxW < VIEWPORT.width - 5) throw new Error("clone did not fill viewport");
+    if (state.leftoverClones !== 0) throw new Error("clone left in DOM");
+    if (state.scrollY !== 0) throw new Error(`detail scrolled to ${state.scrollY}`);
     return { cards: count, ...state };
   });
 }
 
-await scenario("detail-to-home-curtain", async () => {
+await scenario("detail-to-home-curtain", async (entry) => {
   const { context, page } = await newPage();
   await page.goto(`${BASE}/paket/paket-edukasi`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('a[href="/"]');
   const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700];
   const start = Date.now();
-  await page.locator('a[href="/"]').first().click({ force: true, noWaitAfter: true });
-  await frames(page, "home-curtain", times, start);
+  await page.evaluate(() => document.querySelector('a[href="/"]').click());
+  await frames(entry, page, "home-curtain", times, start, curtainProbe, ".kbp-curtain--route");
   await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
   await page.waitForTimeout(1200);
   const state = await page.evaluate(() => {
@@ -153,17 +199,23 @@ await scenario("detail-to-home-curtain", async () => {
     };
   });
   await context.close();
+  const covered = entry.frames.find((f) => f.t === 700);
+  if (covered?.visibility !== "visible") throw new Error("curtain not visible at 700ms");
+  if (!(covered.topY <= 1 && covered.bottomY >= VIEWPORT.height - 1)) {
+    throw new Error("curtain panels did not cover the viewport");
+  }
+  if (state.visibility !== "hidden") throw new Error("curtain left visible after reveal");
   return state;
 });
 
-await scenario("detail-to-home-hash", async () => {
+await scenario("detail-to-home-hash", async (entry) => {
   const { context, page } = await newPage();
   await page.goto(`${BASE}/paket/paket-sambang-kampung`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('a[href="/#paket-budaya"]');
   const times = [0, 200, 400, 600, 900, 1200, 1600];
   const start = Date.now();
-  await page.locator('a[href="/#paket-budaya"]').first().click({ force: true, noWaitAfter: true });
-  await frames(page, "home-hash", times, start);
+  await page.evaluate(() => document.querySelector('a[href="/#paket-budaya"]').click());
+  await frames(entry, page, "home-hash", times, start, curtainProbe, ".kbp-curtain--route");
   await page.waitForURL((url) => url.pathname === "/", { timeout: 10000 });
   await page.waitForTimeout(1200);
   const state = await page.evaluate(() => ({
@@ -207,12 +259,20 @@ for (const [prefix, times, columns] of [
 }
 
 await writeFile(join(SHOTS, "report.json"), JSON.stringify(report, null, 2));
-console.log(JSON.stringify(report, null, 2));
+console.log(
+  JSON.stringify(
+    report.scenarios.map((s) => ({ name: s.name, status: s.status, result: s.result, error: s.error })),
+    null,
+    2
+  )
+);
+console.log(`consoleErrors=${report.consoleErrors.length} httpErrors=${report.httpErrors.length} pageErrors=${report.pageErrors.length}`);
 
 await browser.close();
 process.exit(
   report.scenarios.every((s) => s.status === "PASS") &&
     report.consoleErrors.length === 0 &&
+    report.httpErrors.length === 0 &&
     report.pageErrors.length === 0
     ? 0
     : 1
