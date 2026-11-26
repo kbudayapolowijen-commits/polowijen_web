@@ -5,13 +5,23 @@ import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "@/shared/gsap";
 
 const STATIC_PREFIXES = ["/admin", "/my-bookings", "/booking", "/auth"];
-const MORPH_DURATION = 0.64;
+const EXPAND_DURATION = 0.48;
+const HOLD_DURATION = 0.1;
+const SHRINK_DURATION = 0.62;
+const FADE_DURATION = 0.2;
+const MAX_LIFETIME = 4;
 
-type Pending = { clone: HTMLElement };
+type Pending = {
+  clone: HTMLElement;
+  expand: gsap.core.Tween;
+  lifetime: gsap.core.Tween;
+};
 
 /**
- * Shared-element transition: the clicked package image is cloned into a fixed
- * overlay, then morphed into the detail hero's `[data-shared-image-target]`.
+ * Shared-element transition in three stages:
+ *   1. the clicked package image expands to fill the viewport,
+ *   2. it holds while the new route paints,
+ *   3. it shrinks into the detail hero's `[data-shared-image-target]`.
  *
  * ponytail: width/height are animated on the single fixed clone so the image
  * keeps its `object-fit: cover` crop at every frame. Upgrade to transform-only
@@ -66,7 +76,24 @@ export function SharedImageTransition() {
       });
       document.body.appendChild(clone);
 
-      pending.current = { clone };
+      // Stage 1: push the image forward until it covers the viewport.
+      const expand = gsap.to(clone, {
+        left: 0,
+        top: 0,
+        width: document.documentElement.clientWidth,
+        height: window.innerHeight,
+        borderRadius: 0,
+        duration: EXPAND_DURATION,
+        ease: "malangan",
+      });
+
+      // Safety net: never leave a clone behind if navigation stalls.
+      const lifetime = gsap.delayedCall(MAX_LIFETIME, () => {
+        if (pending.current?.clone === clone) pending.current = null;
+        clone.remove();
+      });
+
+      pending.current = { clone, expand, lifetime };
       router.push(url.pathname + url.search);
     };
 
@@ -78,47 +105,58 @@ export function SharedImageTransition() {
     if (!pending.current || pathname === lastPath.current) return;
     lastPath.current = pathname;
 
-    const { clone } = pending.current;
+    const { clone, expand, lifetime } = pending.current;
     pending.current = null;
 
     let cancelled = false;
+    let raf = 0;
+    let hold: gsap.core.Tween | null = null;
+    let shrink: gsap.core.Tween | null = null;
+
     const remove = () => {
       cancelled = true;
+      lifetime.kill();
       clone.remove();
     };
-    const fallback = gsap.delayedCall(1.6, remove);
 
+    // Stage 3: settle into the new hero.
     const morph = () => {
       if (cancelled) return;
       const target = document.querySelector<HTMLElement>("[data-shared-image-target]");
       if (!target) {
-        fallback.kill();
         remove();
         return;
       }
 
       const to = target.getBoundingClientRect();
-      gsap.to(clone, {
+      shrink = gsap.to(clone, {
         left: to.left,
         top: to.top,
         width: to.width,
         height: to.height,
         borderRadius: getComputedStyle(target).borderRadius,
-        duration: MORPH_DURATION,
+        duration: SHRINK_DURATION,
         ease: "malangan",
         onComplete: () => {
-          fallback.kill();
-          gsap.to(clone, { autoAlpha: 0, duration: 0.24, onComplete: remove });
+          lifetime.kill();
+          gsap.to(clone, { autoAlpha: 0, duration: FADE_DURATION, onComplete: remove });
         },
       });
     };
 
-    // Wait for the new route's markup to paint before measuring the target.
-    const raf = requestAnimationFrame(() => requestAnimationFrame(morph));
+    // Stage 2: finish expanding first, hold, then measure the new target.
+    const remaining = Math.max(0, expand.duration() - expand.time());
+    hold = gsap.delayedCall(remaining + HOLD_DURATION, () => {
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(morph);
+      });
+    });
 
     return () => {
       cancelAnimationFrame(raf);
-      fallback.kill();
+      hold?.kill();
+      shrink?.kill();
+      if (!cancelled) remove();
     };
   }, [pathname]);
 
