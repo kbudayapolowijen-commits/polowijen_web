@@ -63,6 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${inter.variable} ${cormorant.variable} ${jetbrainsMono.variable} ${syne.variable} ${jakarta.variable}`}
     >
       <body className="antialiased selection:bg-[var(--accent)] selection:text-[#fbf8f6]">

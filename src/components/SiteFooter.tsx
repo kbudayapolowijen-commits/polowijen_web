@@ -1,36 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { MaskHappy, UsersThree, WhatsappLogo } from "@phosphor-icons/react";
-import { LANDING_INDEX } from "@/content/site";
+import { ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
+import { FOOTER_NAV } from "@/content/site";
 
-/** Footer shared by the landing index and its dedicated public pages. */
+/** Flat-top 5-column olive footer shared across public routes. */
 export function SiteFooter() {
   return (
     <footer className="kbp-footer text-[var(--surface)]">
-      <span className="kbp-footer__mark" aria-hidden="true">
-        Polowijen
-      </span>
-      <div className="kbp-container relative py-[clamp(4.5rem,7vw,7rem)] kbp-footer__inner">
-        <div className="kbp-grid">
-          <div className="col-1-4">
-            <p className="font-display text-[1.6rem] leading-tight">
-              Kampung Budaya
-              <br />
-              Polowijen
-            </p>
-            <p className="mt-4 max-w-[26ch] text-xs leading-relaxed text-[var(--surface)]/75">
-              Jl. Cakalang, Polowijen, Kec. Blimbing, Kota Malang, Jawa Timur.
-            </p>
-            <p className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--surface)]/75">
-              <MaskHappy size={15} weight="duotone" /> Sejak 2017 · 1 grup per hari
-            </p>
-          </div>
-
-          <div className="col-5-7">
-            <p className="suptitle text-[var(--surface)]/60">Jelajahi</p>
-            <ul className="mt-3 space-y-1.5 text-xs">
-              {LANDING_INDEX.map((item) => (
+      <div className="kbp-container pt-[clamp(4rem,7vw,6.5rem)] pb-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-[var(--grid-gap)]">
+          <div>
+            <p className="suptitle text-[var(--surface)]/70">Jelajahi</p>
+            <ul className="mt-4 space-y-2 text-xs">
+              <li>
+                <Link href="/" className="hover:underline">
+                  Beranda
+                </Link>
+              </li>
+              {FOOTER_NAV.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="hover:underline">
                     {item.label}
@@ -40,12 +28,17 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="col-8-9">
-            <p className="suptitle text-[var(--surface)]/60">Akun</p>
-            <ul className="mt-3 space-y-1.5 text-xs">
+          <div>
+            <p className="suptitle text-[var(--surface)]/70">Informasi</p>
+            <ul className="mt-4 space-y-2 text-xs">
+              <li>
+                <Link href="/reservasi" className="hover:underline">
+                  Cara Reservasi
+                </Link>
+              </li>
               <li>
                 <Link href="/auth" className="hover:underline">
-                  Masuk / Daftar
+                  Masuk / Daftar Akun
                 </Link>
               </li>
               <li>
@@ -66,24 +59,63 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="col-10-12">
-            <p className="suptitle text-[var(--surface)]/60">Kontak</p>
+          <div>
+            <p className="suptitle text-[var(--surface)]/70">Sanggar Polowijen</p>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--surface)]/90">
+              Jl. Cakalang, Polowijen,
+              <br />
+              Kec. Blimbing, Kota Malang,
+              <br />
+              Jawa Timur 65126
+            </p>
             <a
               href="https://wa.me/6281234567890"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-2 text-xs hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-xs hover:underline"
             >
-              <WhatsappLogo size={16} weight="fill" /> +62 812 3456 7890
+              <WhatsappLogo size={15} weight="fill" /> +62 812 3456 7890
             </a>
-            <p className="mt-3 inline-flex items-center gap-2 text-xs text-[var(--surface)]/75">
-              <UsersThree size={15} /> 10–30 peserta per rombongan
+          </div>
+
+          <div>
+            <p className="suptitle text-[var(--surface)]/70">Kunjungan</p>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--surface)]/90">
+              Eksklusif 1 grup per hari
+              <br />
+              Kapasitas 10–30 peserta
             </p>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--surface)]/80">
+              Selasa – Minggu
+              <br />
+              08.00 – 17.00 WIB
+            </p>
+          </div>
+
+          <div>
+            <p className="suptitle text-[var(--surface)]/70">Terhubung</p>
+            <p className="mt-4 max-w-[30ch] text-xs leading-relaxed text-[var(--surface)]/90">
+              Jadwalkan kunjungan studi, riset budaya, atau lokakarya bersama warga Polowijen.
+            </p>
+            <Link href="/book/paket-sambang-kampung" className="btn-pill mt-5">
+              <span>Reservasi Kunjungan</span>
+              <span>
+                <ArrowRight size={12} weight="bold" />
+              </span>
+            </Link>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-[var(--surface)]/25 pt-5 text-[0.625rem] tracking-[0.1em] uppercase text-[var(--surface)]/60 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Kampung Budaya Polowijen</span>
+        <div className="mt-16 flex flex-col gap-3 border-t border-[var(--surface)]/25 pt-6 text-[0.6875rem] text-[var(--surface)]/75 md:flex-row md:items-center md:justify-between">
+          <span>© {new Date().getFullYear()} Kampung Budaya Polowijen. Seluruh hak dilindungi.</span>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/reservasi" className="hover:text-[var(--surface)] hover:underline">
+              Panduan Kunjungan
+            </Link>
+            <Link href="/kredit" className="hover:text-[var(--surface)] hover:underline">
+              Kredit Foto
+            </Link>
+          </div>
           <span>Arsip Hidup Topeng Malangan</span>
         </div>
       </div>

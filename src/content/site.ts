@@ -1,48 +1,11 @@
 /** Editorial copy shared by the landing index and its dedicated pages. */
 
-export const LANDING_INDEX = [
-  {
-    index: "01",
-    label: "Sejarah & Silsilah",
-    essence: "Dari Sumur Windu ke tatah kayu Mbah Reni, jejak yang masih dipakai hari ini.",
-    href: "/sejarah",
-    image: "/images/arsip-topeng.webp",
-  },
-  {
-    index: "02",
-    label: "Paket Layanan",
-    essence: "Tujuh cara masuk ke kampung: kriya, kuliner, ritual, dan permainan warga.",
-    href: "/paket",
-    image: "/images/paket-edukasi.webp",
-  },
-  {
-    index: "03",
-    label: "Cerita & Maestro",
-    essence: "Kutipan, catatan, dan agenda dari orang-orang yang menjaga Polowijen.",
-    href: "/stories",
-    image: "/images/arsip-galeri.webp",
-  },
-  {
-    index: "04",
-    label: "Pelestarian Budaya",
-    essence: "Sanggar, workshop, dan meja panjang tempat ilmu diturunkan.",
-    href: "/pelestarian",
-    image: "/images/arsip-tari.webp",
-  },
-  {
-    index: "05",
-    label: "Galeri Arsip",
-    essence: "Topeng, panggung, dan pelataran dalam serangkaian foto warga.",
-    href: "/galeri",
-    image: "/images/arsip-wayang.webp",
-  },
-  {
-    index: "06",
-    label: "Reservasi Rombongan",
-    essence: "Satu grup per hari, 10–30 peserta, tanpa biaya admin.",
-    href: "/reservasi",
-    image: "/images/hero.webp",
-  },
+export const FOOTER_NAV = [
+  { label: "Sejarah & Silsilah", href: "/sejarah" },
+  { label: "Paket Layanan", href: "/paket" },
+  { label: "Cerita & Maestro", href: "/stories" },
+  { label: "Pelestarian Budaya", href: "/pelestarian" },
+  { label: "Galeri Arsip", href: "/galeri" },
 ] as const;
 
 export const PAGE_COPY = {
@@ -126,3 +89,120 @@ export const BOOKING_STEP = {
   label: "Mulai reservasi",
   href: "/book/paket-sambang-kampung",
 };
+
+export const LANDING_COPY = {
+  hero: {
+    lines: ["Warisi Tradisi", "Lestarikan Budaya"] as const,
+    description:
+      "Ruang hidup Topeng Malangan, mata air Sumur Windu, dan sanggar warga di jantung Polowijen, Malang.",
+    ctaLabel: "Jelajahi Paket",
+    ctaHref: "/paket",
+    image: "/images/pendopo-topeng.webp",
+    imageAlt: "Pendopo dan koleksi Topeng Malangan di Kampung Budaya Polowijen",
+  },
+  narrative: {
+    eyebrow: "Akar yang Hidup",
+    lead: "Di tepian sejarah Tumapel di Kota Malang, Kampung Budaya Polowijen merawat lima wujud tradisi yang masih bernapas setiap hari—dari tatahan kayu sengon menjadi topeng, petirtaan Sumur Windu, hingga pawon warga yang hangat.",
+    sideNote:
+      "Kami menjaga keseimbangan antara pelestarian adat dan perjumpaan warga. Setiap kunjungan dibuka terbatas satu rombongan per hari agar pengalaman belajar bersama maestro dan masyarakat tetap utuh.",
+    rightPhoto: {
+      src: "/images/arsip-topeng.webp",
+      alt: "Koleksi Topeng Malangan khas Kampung Budaya Polowijen",
+    },
+    leftPhoto: {
+      src: "/images/arsip-tari.webp",
+      alt: "Pertunjukan Tari Topeng Malangan di pelataran Polowijen",
+    },
+  },
+  statement: {
+    eyebrow: "Pengalaman Budaya",
+    body: "Setiap paket kunjungan dirancang untuk membuka pintu sanggar, dapur, dan panggung rakyat dari dekat. Dari memahat topeng kayu sengon, mencanting batik motif Polowijen, memasak bersama di pawon, hingga menyimak petuah sesepuh di pendopo—semuanya dijalankan oleh warga yang mewarisi langsung tradisinya.",
+  },
+  packages: {
+    eyebrow: "Paket Kunjungan",
+    intro:
+      "Lima pilihan program kunjungan edukasi, riset budaya, kriya, hingga ritual selamatan yang disiapkan eksklusif untuk satu rombongan setiap hari.",
+  },
+  quote: {
+    text: "“Langgam Polowijen tidak pernah berhenti sebagai pajangan museum; ia bernapas lewat pahatan kayu sengon, gerak tari topeng, dan suara warga yang terus mengajarkannya.”",
+    author: "Ki Tjondro Suwono (Mbah Reni)",
+    source: "Warisan Sanggar Topeng Polowijen",
+  },
+  showcaseFallback: [
+    {
+      src: "/images/KBP 1.jpg",
+      alt: "Pementasan tari Topeng Malangan bersama penari di Polowijen",
+    },
+    {
+      src: "/images/KBP 2.webp",
+      alt: "Dinding anyaman bambu berhiaskan puluhan karakter Topeng Malangan",
+    },
+    {
+      src: "/images/arsip-galeri.webp",
+      alt: "Pertunjukan tari tradisional Topeng Malangan di pelataran",
+    },
+    {
+      src: "/images/KBP 3.jpg",
+      alt: "Peserta lokakarya melukis topeng kayu Malangan",
+    },
+    {
+      src: "/images/arsip-wayang.webp",
+      alt: "Wayang topeng dan ragam kriya warisan Polowijen",
+    },
+    {
+      src: "/images/paket-edukasi.webp",
+      alt: "Kunjungan studi rombongan pelajar dan mahasiswa di sanggar",
+    },
+  ],
+  story: {
+    eyebrow: "Kisah Kampung",
+    lead: "Berakar pada silsilah panjang sejak masa Ki Tjondro Suwono dan dihidupkan kembali sejak 2017, Polowijen berdiri di atas gotong royong warga—mengubah gang kampung menjadi ruang belajar terbuka bagi seni, sejarah, dan adat Jawa Timur.",
+    leftPhoto: {
+      src: "/images/sambung-kampung.webp",
+      alt: "Pelataran dan gerbang simbolis Topeng Malangan",
+    },
+    rightPhoto: {
+      src: "/images/KBP 5.jpg",
+      alt: "Sesi dialog dan sarasehan budaya bersama pengunjung di gazebo bambu",
+    },
+    caption:
+      "Hari ini, seluruh aktivitas belajar, kuliner pawon, dan pelestarian topeng dikelola secara kolektif oleh warga dan penggerak Kampung Budaya Polowijen.",
+  },
+  conservation: {
+    eyebrow: "Pelestarian",
+    title: "Merawat Keseimbangan Tradisi",
+    ctaLabel: "Pelajari Upaya Kami",
+    ctaHref: "/pelestarian",
+    images: [
+      { src: "/images/arsip-topeng.webp", alt: "Ukiran Topeng Malangan" },
+      { src: "/images/hasta-karya.webp", alt: "Peralatan melukis topeng" },
+      { src: "/images/sobo-pawon.webp", alt: "Kudapan tradisional pawon" },
+      { src: "/images/medoyoh.webp", alt: "Seniman topeng senior Polowijen" },
+      { src: "/images/arsip-tari.webp", alt: "Gerak tari tradisi" },
+      { src: "/images/KBP 4.jpg", alt: "Proses mencanting batik Polowijen" },
+    ],
+  },
+  community: {
+    eyebrow: "Komunitas",
+    lead: "Tujuan kami melampaui pelestarian benda—ia tentang manusia di dalamnya. Bersama perajin, ibu-ibu pawon, penari muda, dan peneliti kampus, setiap kunjungan ikut menggerakkan ekonomi warga Polowijen.",
+    images: [
+      { src: "/images/KBP 1.jpg", alt: "Penari Topeng Malangan Polowijen" },
+      { src: "/images/KBP 3.jpg", alt: "Peserta mewarnai topeng tradisi" },
+      { src: "/images/KBP 4.jpg", alt: "Ibu-ibu warga membatik motif kampung" },
+      { src: "/images/KBP 5.jpg", alt: "Sarasehan budaya di pendopo bambu" },
+      { src: "/images/kbp 6.jpg", alt: "Workshop kriya batik Malang bersama warga" },
+      { src: "/images/sobo-pawon.webp", alt: "Sajian jajanan tradisional dari dapur warga" },
+      { src: "/images/medoyoh.webp", alt: "Maestro pahat topeng bersama tamu" },
+      { src: "/images/paket-sambang-kampung.webp", alt: "Suasana penyambutan rombongan kampung" },
+    ],
+  },
+  plan: {
+    eyebrow: "Rencanakan Kunjungan",
+    headline:
+      "Tim pendamping kami menyiapkan rangkaian kunjungan yang sesuai kebutuhan riset, sekolah, maupun komunitas Anda dari awal hingga pulang.",
+    body: "Pilih paket yang paling tepat, tentukan tanggal kosong di kalender eksklusif 1 grup per hari, dan terbitkan kode booking tanpa biaya admin.",
+    ctaLabel: "Pesan Kunjungan",
+    image: "/images/selamatan-metri.webp",
+    imageAlt: "Suasana selamatan tradisi warga Kampung Budaya Polowijen",
+  },
+} as const;

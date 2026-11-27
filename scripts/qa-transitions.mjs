@@ -187,7 +187,7 @@ for (const [label, index] of [["left", 0], ["middle", 1], ["right", 2]]) {
     const atStart = entry.frames.find((f) => f.t === 120)?.clone;
     const maxW = Math.max(...entry.frames.map((f) => f.clone?.w ?? 0));
     if (!atStart || !maxW) throw new Error("clone missing during expand");
-    if (count !== 3) throw new Error(`expected 3 featured cards, got ${count}`);
+    if (count !== 7) throw new Error(`expected 7 package cards on landing, got ${count}`);
     if (!(maxW > atStart.w)) throw new Error("clone did not expand");
     if (maxW < VIEWPORT.width - 5) throw new Error("clone did not fill viewport");
     if (state.leftoverClones !== 0) throw new Error("clone left in DOM");

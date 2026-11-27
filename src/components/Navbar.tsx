@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, List, ShieldCheck, SignOut, Ticket, X } from "@phosphor-icons/react";
+import { gsap, useGSAP } from "@/shared/gsap";
 import type { SessionUser } from "@/core/user/types";
 
 const NAV_LINKS = [
@@ -21,14 +22,85 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [code, setCode] = useState("");
+  const headerRef = useRef<HTMLElement>(null);
+  const lastScrollY = useRef(0);
+  const scrollDeltaAcc = useRef(0);
+  const hasMounted = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    setHidden(false);
+    scrollDeltaAcc.current = 0;
+    lastScrollY.current = window.scrollY;
+  }, [pathname]);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 24);
+
+      const frameDelta = currentY - lastScrollY.current;
+      lastScrollY.current = currentY;
+
+      if (currentY <= 80) {
+        scrollDeltaAcc.current = 0;
+        setHidden(false);
+        return;
+      }
+
+      if (frameDelta === 0) return;
+
+      // Reset accumulator whenever scroll direction flips so gentle Lenis/trackpad motion stays responsive
+      if (
+        (frameDelta > 0 && scrollDeltaAcc.current < 0) ||
+        (frameDelta < 0 && scrollDeltaAcc.current > 0)
+      ) {
+        scrollDeltaAcc.current = 0;
+      }
+
+      scrollDeltaAcc.current += frameDelta;
+
+      if (scrollDeltaAcc.current > 16) {
+        scrollDeltaAcc.current = 0;
+        setHidden(true);
+      } else if (scrollDeltaAcc.current < -10) {
+        scrollDeltaAcc.current = 0;
+        setHidden(false);
+      }
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const isHidden = hidden && !open;
+
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header) return;
+
+      const targetY = isHidden ? -105 : 0;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!hasMounted.current || reducedMotion) {
+        hasMounted.current = true;
+        gsap.set(header, { yPercent: targetY });
+        return;
+      }
+
+      gsap.to(header, {
+        yPercent: targetY,
+        duration: isHidden ? 0.44 : 0.52,
+        ease: isHidden ? "power3.inOut" : "malangan",
+        overwrite: "auto",
+      });
+    },
+    { dependencies: [isHidden] }
+  );
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
@@ -60,7 +132,11 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${
+        ref={headerRef}
+        aria-hidden={isHidden || undefined}
+        className={`fixed inset-x-0 top-0 z-40 will-change-transform transition-[background-color,border-color,color] duration-300 ease-out ${
+          isHidden ? "pointer-events-none" : ""
+        } ${
           solid
             ? "border-b bg-[var(--ground)]/95 text-[var(--ink)] backdrop-blur-md"
             : "border-b border-transparent bg-transparent text-[var(--surface)]"
@@ -147,10 +223,11 @@ export function Navbar({ user }: { user: SessionUser | null }) {
         />
 
         <div
-          className={`absolute inset-y-0 left-0 flex w-full max-w-[46rem] flex-col bg-[var(--ground)] transition-transform duration-700 md:w-[62%] ${
-            open ? "translate-x-0" : "-translate-x-full"
-          }`}
-          style={{ transitionTimingFunction: "cubic-bezier(0.19, 1, 0.22, 1)" }}
+          className="absolute inset-y-0 left-0 flex w-full max-w-[46rem] flex-col bg-[var(--ground)] transition-transform duration-700 md:w-[62%]"
+          style={{
+            transform: open ? "translate3d(0, 0, 0)" : "translate3d(-100%, 0, 0)",
+            transitionTimingFunction: "cubic-bezier(0.19, 1, 0.22, 1)",
+          }}
         >
           <div className="flex items-center justify-between px-[var(--gutter)] py-6">
             <span className="suptitle text-[var(--muted)]">Navigasi</span>

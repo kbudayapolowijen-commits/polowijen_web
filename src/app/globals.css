@@ -267,6 +267,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 2px;
+  white-space: nowrap;
   transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out),
     border-color 0.35s var(--ease-out);
 }
@@ -737,6 +738,7 @@
   overflow: hidden;
   background: var(--forest);
   color: var(--surface);
+  z-index: 1;
 }
 
 .kbp-hero__media {
@@ -748,7 +750,7 @@
 .kbp-hero__media img {
   display: block;
   width: 100%;
-  height: 116%;
+  height: 118%;
   object-fit: cover;
   object-position: center 42%;
   will-change: transform;
@@ -759,9 +761,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(20, 26, 20, 0.52) 0%,
-    rgba(20, 26, 20, 0.12) 36%,
-    rgba(20, 26, 20, 0.82) 100%
+    rgba(20, 26, 20, 0.45) 0%,
+    rgba(20, 26, 20, 0.16) 42%,
+    rgba(20, 26, 20, 0.72) 100%
   );
 }
 
@@ -771,29 +773,22 @@
   display: flex;
   min-height: 100svh;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding-top: 9rem;
-  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  justify-content: center;
+  padding-top: clamp(5rem, 9vh, 7.5rem);
+  padding-bottom: clamp(4rem, 9vh, 7rem);
 }
 
-.kbp-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: clamp(2rem, 5vw, 4rem);
+.kbp-hero__title-wrap {
+  will-change: transform;
 }
 
 .kbp-hero__title {
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.5rem, 11vw, 9.5rem);
+  font-size: clamp(2.4rem, 7.6vw, 7.25rem);
   font-weight: 300;
-  line-height: 0.84;
-  letter-spacing: -0.05em;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
-  text-wrap: balance;
 }
 
 .kbp-hero__line {
@@ -803,8 +798,7 @@
 }
 
 .kbp-hero__line--right {
-  padding-left: 12vw;
-  text-align: right;
+  padding-left: clamp(1rem, 16vw, 18rem);
 }
 
 .kbp-hero__word {
@@ -830,201 +824,161 @@
 }
 
 .kbp-hero__foot {
-  display: grid;
-  gap: 2rem;
-  margin-top: clamp(2rem, 5vw, 4rem);
-  align-items: end;
+  margin-top: clamp(1.75rem, 3.6vw, 3.25rem);
+  max-width: 34ch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .kbp-hero__foot {
+    margin-left: clamp(2rem, 42vw, 38rem);
+  }
 }
 
 .kbp-hero__desc {
-  max-width: 44ch;
-  font-size: clamp(0.9375rem, 1vw, 1.125rem);
+  font-size: clamp(0.875rem, 0.95vw, 1rem);
   line-height: 1.5;
-  color: rgba(251, 248, 246, 0.82);
+  color: rgba(251, 248, 246, 0.92);
 }
 
-.kbp-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.kbp-hero__cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(251, 248, 246, 0.7);
-}
-
-.kbp-hero__cue-track {
-  position: relative;
-  width: 1px;
-  height: 3rem;
-  background: rgba(251, 248, 246, 0.3);
-  overflow: hidden;
-}
-
-.kbp-hero__cue-track::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: -60%;
-  height: 60%;
-  background: var(--surface);
-  animation: kbp-cue 1.8s var(--ease-out) infinite;
-}
-
-@keyframes kbp-cue {
-  to { transform: translateY(260%); }
-}
-
-/* Narrative intro: two side-by-side editorial portraits with lead paragraph. */
+/* Narrative intro: full-width bamboo divider + staggered asymmetric editorial photos. */
 .kbp-narrative {
-  padding-block: clamp(4.5rem, 8vw, 9rem);
+  position: relative;
+  z-index: 2;
   background: var(--ground);
+}
+
+.kbp-narrative__body {
+  padding-block: clamp(4.5rem, 8vw, 8.5rem);
 }
 
 .kbp-narrative__lead {
-  margin-bottom: clamp(2.5rem, 4vw, 4rem);
-}
-
-.kbp-narrative__images {
-  margin-top: clamp(3rem, 6vw, 6rem);
-}
-
-/* Video CTA: full-width cream section with Play icon and video link. */
-.kbp-video-cta {
-  background: var(--surface);
-  padding-block: clamp(6rem, 10vw, 12rem);
-  text-align: center;
-}
-
-.kbp-video-cta__inner {
-  max-width: 52ch;
-  margin-inline: auto;
-}
-
-.kbp-video-cta__play {
-  margin: clamp(2.5rem, 5vw, 4rem) auto 3rem;
-  display: inline-flex;
-}
-
-.kbp-video-cta__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(4.5rem, 10vw, 8rem);
-  height: clamp(4.5rem, 10vw, 8rem);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--accent);
-  cursor: pointer;
-  transition: background-color 0.35s var(--ease-out), border-color 0.35s var(--ease-out),
-    transform 0.18s var(--ease-out);
-}
-
-.kbp-video-cta__btn:hover {
-  background: var(--surface-alt);
-  border-color: var(--accent);
-  transform: scale(1.06);
-}
-
-.kbp-video-cta__btn svg {
-  width: clamp(2rem, 5vw, 3.5rem);
-  height: clamp(2rem, 5vw, 3.5rem);
-  fill: currentColor;
-}
-
-/* Stats as a single editorial strip, not a set of cards. */
-.kbp-stats {
-  border-block: 1px solid var(--line);
-  background: var(--ground);
-  padding-block: clamp(1.75rem, 3vw, 2.75rem);
-}
-
-.kbp-stat {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  border-left: 1px solid var(--line);
-  padding-left: 1.25rem;
-}
-
-.kbp-stat__value {
-  font-family: var(--font-mono), monospace;
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.kbp-stat__label {
-  max-width: 13ch;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* Plan-a-trip section: cream canvas and one oversized image. */
-.kbp-plan {
-  background: var(--surface);
-  padding-block: clamp(5rem, 10vw, 10rem);
-}
-
-.kbp-plan__media img {
-  transition: scale 1s var(--ease-expo);
-}
-
-.kbp-plan__media:hover img {
-  scale: 1.04;
-}
-
-.kbp-plan__stamp {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  padding: 0.6rem 0.8rem;
-  background: var(--surface);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.45rem, 2.3vw, 2.25rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
   color: var(--ink);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
-/* Footer enters as a soft olive arch over the cream canvas. */
-.kbp-footer {
+/* Editorial package card (Image 6-8) + floating mouse-follower arrow cursor */
+.kbp-pkg-card {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.kbp-pkg-card__media {
   position: relative;
   overflow: hidden;
-  border-top-left-radius: 50% 5vw;
-  border-top-right-radius: 50% 5vw;
-  background: var(--accent);
+  aspect-ratio: 4 / 5;
+  background: var(--surface-alt);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kbp-pkg-card__media {
+    cursor: none;
+  }
+}
+
+.kbp-pkg-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+  transition: transform 0.9s var(--ease-expo);
+}
+
+.kbp-pkg-card:hover .kbp-pkg-card__media img,
+.kbp-pkg-card:focus-visible .kbp-pkg-card__media img {
+  transform: scale(1.045);
+}
+
+.kbp-pkg-card__chip {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.kbp-pkg-card:hover .kbp-pkg-card__chip,
+.kbp-pkg-card:focus-visible .kbp-pkg-card__chip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .kbp-pkg-card__chip {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kbp-cursor-badge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kbp-showcase-zone {
+    cursor: none;
+  }
+}
+
+/* Full-bleed Plan CTA section (Image 17-18) */
+.kbp-plan-full {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(32rem, 78svh, 52rem);
+  display: flex;
+  align-items: center;
+  background: var(--forest);
   color: var(--surface);
 }
 
-.kbp-footer__mark {
+.kbp-plan-full__media {
   position: absolute;
-  top: clamp(1rem, 3vw, 2.5rem);
-  inset-inline: 0;
+  inset: 0;
   overflow: hidden;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(3.5rem, 12vw, 12rem);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  text-align: center;
-  text-transform: uppercase;
-  color: rgba(251, 248, 246, 0.1);
-  pointer-events: none;
-  user-select: none;
+}
+
+.kbp-plan-full__media img {
+  position: relative;
+  top: -9%;
+  display: block;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.kbp-plan-full__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(20, 26, 20, 0.25) 0%,
+    rgba(20, 26, 20, 0.55) 48%,
+    rgba(20, 26, 20, 0.82) 100%
+  );
+}
+
+/* Flat-top olive footer matching Image 19-20 */
+.kbp-footer {
+  position: relative;
+  background: var(--accent);
+  color: var(--surface);
 }
 
 /* Micro-interactions: instant press feedback, quick hover, visible focus. */
@@ -1058,12 +1012,6 @@ button.chip:hover {
 
 .gallery-btn:hover {
   transform: translateY(-2px);
-}
-
-@media (min-width: 1024px) {
-  .kbp-hero__foot {
-    grid-template-columns: 5fr 4fr 3fr;
-  }
 }
 
 /* ------------------------------------------------------------------ Utilities */
@@ -1416,37 +1364,6 @@ button.chip:hover {
   background: currentColor;
   opacity: 0.45;
   transform-origin: left center;
-}
-
-/* Narrative intro section */
-.kbp-narrative {
-  padding: clamp(4rem, 12vw, 8rem) clamp(2rem, 6vw, 6rem);
-}
-
-.kbp-narrative__lead {
-  max-width: 72ch;
-  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-  line-height: 1.75;
-  margin-bottom: clamp(2rem, 4vw, 3rem);
-}
-
-.kbp-narrative__images {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-}
-
-.kbp-narrative__figure {
-  margin: 0;
-}
-
-.kbp-narrative__figure img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/3;
-  object-fit: cover;
-  border-radius: 8px;
 }
 
 .kbp-curtain__sub {
