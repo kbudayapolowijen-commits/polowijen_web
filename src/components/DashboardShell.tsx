@@ -20,6 +20,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import type { SessionUser } from "@/core/user/types";
+import { KbpLogoMark } from "@/components/KbpLogoMark";
 
 export type DashboardVariant = "admin" | "user" | "guest";
 export type DashboardActive =
@@ -217,9 +218,7 @@ function AdminSidebar({
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
       <div className="flex h-16 items-center gap-3 border-b border-[var(--line)] px-6">
-        <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
-          <Ticket size={17} weight="fill" />
-        </span>
+        <KbpLogoMark className="h-8 w-8 shrink-0" />
         <span className="a-display text-sm uppercase tracking-wide text-[var(--ink)]">KBP Ops</span>
       </div>
 
@@ -289,9 +288,7 @@ function AdminTopbar({ user, onLogout }: { user: SessionUser | null; onLogout: (
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 lg:px-8">
       <div className="flex items-center gap-2 lg:hidden">
-        <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
-          <Ticket size={15} weight="fill" />
-        </span>
+        <KbpLogoMark className="h-7 w-7 shrink-0" />
         <span className="a-display text-xs uppercase text-[var(--ink)]">KBP Ops</span>
       </div>
       <span className="a-label hidden lg:inline">Panel Operasional KBP</span>
@@ -374,9 +371,7 @@ export function DashboardShell({
         {/* Sidebar desktop portal pengunjung */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
           <div className="flex h-16 items-center gap-3 border-b border-[var(--line)] px-6">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
-              <Ticket size={17} weight="fill" />
-            </span>
+            <KbpLogoMark className="h-8 w-8 shrink-0" />
             <span className="a-display text-sm uppercase tracking-wide text-[var(--ink)]">
               Portal KBP
             </span>
@@ -456,9 +451,7 @@ export function DashboardShell({
         <div className="lg:pl-64">
           <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 lg:px-8">
             <div className="flex items-center gap-2 lg:hidden">
-              <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
-                <Ticket size={15} weight="fill" />
-              </span>
+              <KbpLogoMark className="h-7 w-7 shrink-0" />
               <span className="a-display text-xs uppercase text-[var(--ink)]">Portal KBP</span>
             </div>
             <span className="a-label hidden lg:inline">Portal Koordinator &amp; Tamu Polowijen</span>

@@ -7,7 +7,6 @@ import {
   CheckCircle,
   Clock,
   MapPin,
-  MaskHappy,
   QrCode,
   Ticket,
   UserCheck,
@@ -21,6 +20,7 @@ import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { DashboardShell } from "@/components/DashboardShell";
+import { KbpLogoMark } from "@/components/KbpLogoMark";
 import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { VisitorBookingActions } from "@/components/visitor/VisitorBookingActions";
@@ -312,7 +312,7 @@ export default async function BookingDetailPage({
                     alt={`QR verifikasi untuk kode booking ${booking.booking_code}`}
                   />
                   <div className="eticket-qr__brand" aria-hidden="true">
-                    <MaskHappy size={18} weight="duotone" />
+                    <KbpLogoMark className="h-5 w-5" />
                     <span>KBP</span>
                   </div>
                 </div>

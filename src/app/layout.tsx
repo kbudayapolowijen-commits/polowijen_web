@@ -52,7 +52,16 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Kampung Budaya Polowijen | Arsip Hidup Topeng Malangan & Reservasi Kunjungan",
   description:
-    "Platform profil budaya dan reservasi kunjungan edukasi grup (10-30 orang, eksklusif 1 grup/hari) di Kampung Budaya Polowijen, Malang. Jelajahi Topeng Malangan, Situs Sumur Windu, dan 6 paket layanan budaya.",
+    "Platform profil budaya dan reservasi kunjungan edukasi grup (10-30 orang, eksklusif 1 grup/hari) di Kampung Budaya Polowijen, Malang. Jelajahi Topeng Malangan, Situs Sumur Windu, dan 5 paket layanan budaya.",
+  icons: {
+    icon: [
+      { url: "/kbp-brand-mark.svg?v=2", type: "image/svg+xml" },
+      { url: "/kbp-icon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/kbp-icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/kbp-icon-32.png?v=2",
+    apple: "/kbp-apple-icon.png?v=2",
+  },
 };
 
 export default function RootLayout({
