@@ -9,6 +9,7 @@ export interface PostInput {
   content: string;
   eventDate: string | null;
   imageWebp: string;
+  isPublished?: boolean;
 }
 
 export async function listPublishedPosts(): Promise<PostItem[]> {
@@ -24,15 +25,16 @@ export async function listPublishedPosts(): Promise<PostItem[]> {
 
 export async function listPosts(): Promise<AdminPost[]> {
   const rows = await sql`
-    SELECT id, category, title, slug, content, event_date::text AS event_date, image_webp
+    SELECT id, category, title, slug, content, event_date::text AS event_date, image_webp, is_published
     FROM posts
     ORDER BY created_at DESC, id DESC
-    LIMIT 50
+    LIMIT 100
   `;
   return rows as unknown as AdminPost[];
 }
 
 export async function savePost(input: PostInput) {
+  const published = input.isPublished ?? true;
   if (input.id) {
     const rows = await sql`
       UPDATE posts
@@ -41,7 +43,8 @@ export async function savePost(input: PostInput) {
         title = ${input.title},
         content = ${input.content},
         event_date = ${input.eventDate},
-        image_webp = ${input.imageWebp}
+        image_webp = ${input.imageWebp},
+        is_published = ${published}
       WHERE id = ${input.id}
       RETURNING *
     `;
@@ -49,9 +52,16 @@ export async function savePost(input: PostInput) {
   }
 
   const rows = await sql`
-    INSERT INTO posts (category, title, slug, content, event_date, image_webp)
-    VALUES (${input.category}, ${input.title}, ${input.slug}, ${input.content}, ${input.eventDate}, ${input.imageWebp})
+    INSERT INTO posts (category, title, slug, content, event_date, image_webp, is_published)
+    VALUES (${input.category}, ${input.title}, ${input.slug}, ${input.content}, ${input.eventDate}, ${input.imageWebp}, ${published})
     RETURNING *
+  `;
+  return rows[0];
+}
+
+export async function setPostPublished(id: number, isPublished: boolean) {
+  const rows = await sql`
+    UPDATE posts SET is_published = ${isPublished} WHERE id = ${id} RETURNING id, is_published
   `;
   return rows[0];
 }

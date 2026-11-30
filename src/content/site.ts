@@ -71,7 +71,7 @@ export const PAGE_COPY = {
     blocks: [
       {
         heading: "01 · Pilih paket",
-        body: "Tujuh paket tersedia, mulai dari edukasi dan kriya hingga ritual serta permainan tradisional.",
+        body: "Lima paket tersedia: Sambang Kampung, Sobo Pawon, Medayoh, Selametan / Metri, serta Hasta Karya.",
       },
       {
         heading: "02 · Isi formulir",

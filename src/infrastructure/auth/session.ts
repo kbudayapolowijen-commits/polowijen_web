@@ -25,6 +25,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       name: String(payload.name),
       email: String(payload.email),
       phone: payload.phone ? String(payload.phone) : null,
+      default_institution: payload.default_institution ? String(payload.default_institution) : null,
       role: payload.role === "ADMIN" ? "ADMIN" : "VISITOR",
     };
   } catch {

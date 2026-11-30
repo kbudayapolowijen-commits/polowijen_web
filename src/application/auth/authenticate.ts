@@ -29,6 +29,7 @@ export async function login(body: Body): Promise<Result<{ user: SessionUser }>> 
     name: String(row.name),
     email: String(row.email),
     phone: row.phone ? String(row.phone) : null,
+    default_institution: row.default_institution ? String(row.default_institution) : null,
     role: row.role === "ADMIN" ? "ADMIN" : "VISITOR",
   };
 
@@ -67,6 +68,7 @@ export async function signup(body: Body): Promise<Result<{ user: SessionUser }>>
     name: String(created.name),
     email: String(created.email),
     phone: created.phone ? String(created.phone) : null,
+    default_institution: created.default_institution ? String(created.default_institution) : null,
     role: "VISITOR",
   };
 

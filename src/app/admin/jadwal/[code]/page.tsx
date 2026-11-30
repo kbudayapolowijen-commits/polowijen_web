@@ -2,9 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Check,
-  Clock,
-  FirstAid,
-  HardHat,
   Info,
   Lock,
   Phone,
@@ -15,6 +12,8 @@ import {
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { getPackageBySlug } from "@/infrastructure/db/repositories/package";
+import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
@@ -22,64 +21,36 @@ import {
   AdminSection,
   AdminStat,
 } from "@/components/admin/AdminFrame";
-import { VerificationActions } from "@/components/admin/VerificationActions";
+import { BookingOpsPanel } from "@/components/admin/BookingOpsPanel";
 import { PrintButton } from "@/components/admin/PrintButton";
 
 export const dynamic = "force-dynamic";
-
-const RUNDOWN = [
-  {
-    time: "08.30 – 09.15",
-    duration: "45 menit",
-    place: "Pelataran Sanggar Utama",
-    title: "Penyambutan & Filosofi Topeng Malangan",
-    desc: "Suguhan wedang rempah, babad Panji, dan pengenalan watak topeng oleh pemandu sanggar.",
-  },
-  {
-    time: "09.15 – 11.30",
-    duration: "135 menit",
-    place: "Sasana Kriya Ukir Kayu",
-    title: "Praktik Pahat & Tatah Kayu Sengon",
-    desc: "Pendampingan teknik pahat dasar dan penyilat contour oleh empu serta asisten lapangan.",
-  },
-  {
-    time: "11.30 – 12.15",
-    duration: "45 menit",
-    place: "Petirtaan Sumur Windu",
-    title: "Kidung Tirta & Jamasan Karya",
-    desc: "Prosesi hening membasuh hasil karya dengan air suci bertabur bunga tujuh rupa.",
-  },
-  {
-    time: "12.15 – 12.30",
-    duration: "15 menit",
-    place: "Pendopo Jinem",
-    title: "Sertifikat, Dokumentasi & Ramah Tamah",
-    desc: "Penyerahan piagam, cinderamata karya peserta, foto kelompok, dan hidangan penutup.",
-  },
-];
 
 export default async function AdminJadwalDetailPage({
   params,
 }: {
   params: Promise<{ code: string }>;
 }) {
-  const [user, bookings, counts, { code }] = await Promise.all([
+  const [user, bookings, counts, settings, { code }] = await Promise.all([
     requireAdmin(),
     getBookings(),
     getCounts(),
+    getSiteSettings(),
     params,
   ]);
   const booking = bookings.find((b) => b.booking_code === decodeURIComponent(code).toUpperCase());
   if (!booking) notFound();
+
+  const pkg = await getPackageBySlug(booking.package_slug);
   const pill = statusPill(booking.status);
   const waText = encodeURIComponent(
-    `Halo, briefing kunjungan ${booking.booking_code} — ${booking.institution_name} pada ${formatDateId(booking.visit_date)}.`
+    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), briefing kunjungan ${booking.booking_code} — ${booking.package_name} pada ${formatDateId(booking.visit_date)} di ${settings.address}.`
   );
 
   return (
     <AdminFrame user={user} active="JADWAL" counts={counts}>
       <AdminHeading
-        kicker="Jadwal"
+        kicker="Jadwal Operasional"
         title={booking.institution_name}
         desc={`${formatDateId(booking.visit_date)} · ${booking.package_name}`}
         back={{ href: "/admin/jadwal", label: "Kembali ke kalender jadwal" }}
@@ -87,7 +58,7 @@ export default async function AdminJadwalDetailPage({
           <>
             <span className={`a-pill ${pill.cls}`}>{pill.label}</span>
             <a
-              href={`https://wa.me/62${booking.whatsapp_number.replace(/^0/, "")}?text=${waText}`}
+              href={`https://wa.me/62${booking.whatsapp_number.replace(/[^0-9]/g, "").replace(/^0/, "")}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
               className="a-btn a-btn-ghost"
@@ -103,7 +74,7 @@ export default async function AdminJadwalDetailPage({
         <AdminStat
           label="Kode Reservasi"
           value={booking.booking_code}
-          note={booking.status === "CONFIRMED" ? "Slot sakral terkunci" : "Slot ditahan"}
+          note={booking.guide_name ? `Pemandu: ${booking.guide_name}` : "Belum ada pemandu ditugaskan"}
           icon={<Lock size={17} />}
           tone="accent"
         />
@@ -111,14 +82,14 @@ export default async function AdminJadwalDetailPage({
           label="Peserta"
           value={booking.pax_count}
           suffix="pax"
-          note={`Batas kuota ${booking.min_pax}–${booking.max_pax}`}
+          note={`Kuota paket ${booking.min_pax}–${booking.max_pax} org`}
           icon={<UsersThree size={17} />}
           tone="jade"
         />
         <AdminStat
-          label="Nilai Reservasi"
+          label="Nilai &amp; Pembayaran"
           value={formatRupiah(Number(booking.total_price)).replace(",00", "")}
-          note={booking.price_type === "PER_PERSON" ? "Tarif per peserta" : "Tarif rombongan"}
+          note={`DP tercatat: ${formatRupiah(Number(booking.dp_amount || 0))}`}
           icon={<ShieldCheck size={17} />}
           tone="info"
         />
@@ -127,44 +98,46 @@ export default async function AdminJadwalDetailPage({
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <AdminSection
-            title="Rundown Sesi Kunjungan"
-            note="Tata alur ritual, kriya, dan tirta"
-            action={<span className="a-label">RITUAL RUNNING</span>}
+            title="Cakupan Paket &amp; Fasilitas Nyata"
+            note={`${booking.package_name} — ${pkg?.tagline || ""}`}
           >
-            <div className="divide-y divide-[var(--line)]">
-              {RUNDOWN.map((item) => (
-                <div key={item.time} className="flex gap-4 px-4 py-4 sm:px-5">
-                  <div className="w-24 shrink-0">
-                    <p className="font-mono text-[0.7rem] font-semibold text-[var(--accent-soft)]">
-                      {item.time}
-                    </p>
-                    <p className="mt-1 text-[0.6rem] text-[var(--muted)]">{item.duration}</p>
+            <div className="p-4 sm:p-5">
+              {pkg?.description && (
+                <p className="mb-4 text-xs leading-relaxed text-[var(--muted)]">
+                  {pkg.description}
+                </p>
+              )}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {booking.facilities.map((item) => (
+                  <div key={item} className="a-card-soft flex items-start gap-2.5 p-3">
+                    <Check size={13} className="mt-0.5 shrink-0 text-[var(--jade)]" />
+                    <span className="text-[0.7rem] text-[var(--on-surface)]">{item}</span>
                   </div>
-                  <div className="min-w-0 border-l border-[var(--line)] pl-4">
-                    <p className="a-label">{item.place}</p>
-                    <p className="mt-1.5 text-xs font-semibold text-[var(--ink)]">{item.title}</p>
-                    <p className="mt-1 text-[0.7rem] leading-relaxed text-[var(--muted)]">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </AdminSection>
 
-          <AdminSection title="Logistik & Inventaris Kriya" note="Disiapkan untuk peserta aktif">
-            <div className="grid gap-2 p-4 sm:grid-cols-2 sm:p-5">
-              {booking.facilities.map((item) => (
-                <div key={item} className="a-card-soft flex items-start gap-2.5 p-3">
-                  <Check size={13} className="mt-0.5 shrink-0 text-[var(--jade)]" />
-                  <span className="text-[0.7rem] text-[var(--on-surface)]">{item}</span>
-                </div>
-              ))}
-            </div>
+          <AdminSection
+            title="Kontrol Hari-H, Pemandu &amp; Reschedule"
+            note="Perbarui tanggal kunjungan, pemandu lapangan, nominal pelunasan, & status"
+          >
+            <BookingOpsPanel
+              bookingId={booking.id}
+              initialVisitDate={booking.visit_date}
+              initialStatus={booking.status}
+              initialGuideName={booking.guide_name}
+              initialAdminNotes={booking.admin_notes}
+              initialDpAmount={Number(booking.dp_amount || 0)}
+              totalPrice={Number(booking.total_price)}
+              dpPercent={settings.dp_percent}
+            />
           </AdminSection>
 
           {booking.notes && (
-            <AdminSection title="Catatan Khusus Peserta">
+            <AdminSection title="Permintaan / Catatan Tamu">
               <div className="flex gap-3 p-4 sm:p-5">
-                <Info size={15} className="mt-0.5 shrink-0 text-[var(--tertiary)]" />
+                <Info size={15} className="mt-0.5 shrink-0 text-[var(--accent)]" />
                 <p className="text-[0.75rem] leading-relaxed text-[var(--on-surface)]">
                   {booking.notes}
                 </p>
@@ -201,52 +174,28 @@ export default async function AdminJadwalDetailPage({
             </div>
           </AdminSection>
 
-          <AdminSection title="Personel &amp; Pemandu" note="Tim operasional sanggar">
-            <div className="divide-y divide-[var(--line)]">
-              {[
-                ["Koordinator Lapangan", user.name, "Manajemen waktu & fasilitasi rombongan"],
-                ["Empu / Pemandu Kriya", "Perajin sanggar Polowijen", "Praktik pahat & sungging topeng"],
-                ["Pemangku Adat", "Tetua Sumur Windu", "Kidung tirta & jamasan karya"],
-              ].map(([role, name, desc]) => (
-                <div key={role} className="flex gap-3 px-4 py-3 sm:px-5">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)]">
-                    <HardHat size={13} />
-                  </span>
-                  <div>
-                    <p className="text-[0.7rem] text-[var(--muted)]">{role}</p>
-                    <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]">{name}</p>
-                    <p className="mt-0.5 text-[0.65rem] text-[var(--muted)]">{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </AdminSection>
-
-          <AdminSection title="Keselamatan &amp; Ekologi">
-            <div className="space-y-3 p-4 sm:p-5">
-              <p className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-[var(--muted)]">
-                <FirstAid size={14} className="mt-0.5 shrink-0 text-[var(--accent-soft)]" />
-                Kotak P3K tersedia di sasana kriya. Alat pahat tajam hanya digunakan dengan
-                pendampingan empu.
-              </p>
-              <p className="flex items-start gap-2 border-t border-[var(--line)] pt-3 text-[0.7rem] leading-relaxed text-[var(--muted)]">
-                <ShieldCheck size={14} className="mt-0.5 shrink-0 text-[var(--secondary)]" />
-                Jeda bebas pengunjung dijaga pada hari ritual untuk menjaga ketenangan Sumur Windu.
-              </p>
-            </div>
-          </AdminSection>
-
-          <AdminSection title="Status Verifikasi">
-            <div className="space-y-3 p-4 sm:p-5">
-              <p className="text-[0.7rem] text-[var(--muted)]">
-                Perubahan status di sini juga memperbarui e-ticket pengunjung.
-              </p>
-              <VerificationActions bookingId={booking.id} status={booking.status} compact />
+          <AdminSection title="Tautan Cepat">
+            <div className="space-y-2.5 p-4 sm:p-5">
+              <Link
+                href={`/admin/verifikasi/${booking.booking_code}`}
+                className="a-btn a-btn-ghost w-full justify-between"
+              >
+                <span>Inspeksi Bukti Pembayaran</span>
+                <span>&rarr;</span>
+              </Link>
               <Link
                 href={`/booking/${booking.booking_code}`}
-                className="a-label mt-2 inline-block !text-[var(--accent)]"
+                className="a-btn a-btn-ghost w-full justify-between"
               >
-                Lihat e-ticket &rarr;
+                <span>Buka E-Ticket Pengunjung</span>
+                <span>&rarr;</span>
+              </Link>
+              <Link
+                href={`/admin/paket/${booking.package_slug}`}
+                className="a-btn a-btn-ghost w-full justify-between"
+              >
+                <span>Edit Detail Paket Terkait</span>
+                <span>&rarr;</span>
               </Link>
             </div>
           </AdminSection>

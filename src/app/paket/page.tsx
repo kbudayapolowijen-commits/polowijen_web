@@ -15,9 +15,9 @@ export default async function PaketPage() {
       <PageIntro
         index="02"
         eyebrow="Paket Layanan"
-        title="Tujuh cara masuk ke Polowijen"
+        title="Lima cara masuk ke Polowijen"
         lead="Setiap paket disiapkan untuk satu rombongan per hari. Pilih yang paling dekat dengan keinginan grup Anda, lalu lanjut ke tanggal dan kuota."
-        image="/images/paket-edukasi.webp"
+        image="/images/sambung-kampung.webp"
         imageAlt="Rombongan mengikuti kegiatan di Kampung Budaya Polowijen"
       />
       <section className="kbp-container phi-section">

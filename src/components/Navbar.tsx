@@ -180,31 +180,35 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             </span>
           </Link>
 
-          {/* Right: enquiry / account */}
+          {/* Right: enquiry / account (hidden when logged in as ADMIN) */}
           <div className="flex items-center justify-end gap-4">
-            {user && (
-              <Link
-                href="/my-bookings"
-                className="hidden items-center gap-1.5 text-[0.6875rem] font-medium tracking-[0.12em] uppercase hover:text-[var(--accent)] md:inline-flex"
-              >
-                <Ticket size={14} />
-                <span className="max-w-[9rem] truncate">
-                  {user.name.split(" ").slice(0, 2).join(" ")}
-                </span>
-              </Link>
+            {user?.role !== "ADMIN" && (
+              <>
+                {user && (
+                  <Link
+                    href="/my-bookings"
+                    className="hidden items-center gap-1.5 text-[0.6875rem] font-medium tracking-[0.12em] uppercase hover:text-[var(--accent)] md:inline-flex"
+                  >
+                    <Ticket size={14} />
+                    <span className="max-w-[9rem] truncate">
+                      {user.name.split(" ").slice(0, 2).join(" ")}
+                    </span>
+                  </Link>
+                )}
+                <Link href="/book/paket-sambang-kampung" className="btn-pill btn-pill--solid hidden sm:inline-flex">
+                  <span>Reservasi</span>
+                  <span>
+                    <ArrowRight size={12} weight="bold" />
+                  </span>
+                </Link>
+                <Link
+                  href={user ? "/my-bookings" : "/auth"}
+                  className="text-[0.6875rem] font-medium tracking-[0.12em] uppercase sm:hidden"
+                >
+                  {user ? "Akun" : "Masuk"}
+                </Link>
+              </>
             )}
-            <Link href="/book/paket-sambang-kampung" className="btn-pill btn-pill--solid hidden sm:inline-flex">
-              <span>Reservasi</span>
-              <span>
-                <ArrowRight size={12} weight="bold" />
-              </span>
-            </Link>
-            <Link
-              href={user ? "/my-bookings" : "/auth"}
-              className="text-[0.6875rem] font-medium tracking-[0.12em] uppercase sm:hidden"
-            >
-              {user ? "Akun" : "Masuk"}
-            </Link>
           </div>
         </div>
       </header>

@@ -125,7 +125,8 @@ export function PackageGridSection({
                     loading="lazy"
                   />
                   <span className="chip kbp-pkg-card__chip bg-[var(--surface)]/95 text-[var(--ink)]">
-                    {paxText} · {formatRupiah(pkg.price)}
+                    {paxText} · {pkg.slug === "paket-hasta-karya" ? "Mulai " : ""}
+                    {formatRupiah(pkg.price)}
                     {perPerson ? "/org" : "/grup"}
                   </span>
                 </div>

@@ -25,7 +25,15 @@ export async function listActivePackages(): Promise<PackageItem[]> {
     SELECT id, slug, name, tagline, description, facilities, price_type, price, min_pax, max_pax, image_webp
     FROM packages
     WHERE is_active = TRUE
-    ORDER BY id ASC
+    ORDER BY
+      CASE slug
+        WHEN 'paket-sambang-kampung' THEN 1
+        WHEN 'paket-sobo-pawon' THEN 2
+        WHEN 'paket-medoyoh' THEN 3
+        WHEN 'paket-selamatan-metri' THEN 4
+        WHEN 'paket-hasta-karya' THEN 5
+        ELSE id + 100
+      END ASC
   `;
   return rows as unknown as PackageItem[];
 }
@@ -86,6 +94,13 @@ export async function setPackageActive(id: number, isActive: boolean) {
     UPDATE packages SET is_active = ${isActive} WHERE id = ${id} RETURNING id, is_active
   `;
   return rows[0];
+}
+
+export async function countPackageBookings(id: number): Promise<number> {
+  const rows = await sql`
+    SELECT COUNT(*)::int AS total FROM bookings WHERE package_id = ${id}
+  `;
+  return Number((rows[0] as { total: number })?.total ?? 0);
 }
 
 export async function deletePackage(id: number) {

@@ -21,4 +21,5 @@ export interface AdminPost {
   content: string;
   event_date: string | null;
   image_webp: string;
+  is_published: boolean;
 }

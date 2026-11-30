@@ -1,5 +1,6 @@
 import { calculateTotalPrice, generateBookingCode, validatePaxCount } from "@/core/booking/rules";
 import type { SessionUser } from "@/core/user/types";
+import { getBlockedDate } from "@/infrastructure/db/repositories/blocked-dates";
 import { getPackageById } from "@/infrastructure/db/repositories/package";
 import { insertBooking } from "@/infrastructure/db/repositories/booking";
 import type { Result } from "@/shared/result";
@@ -47,7 +48,16 @@ export async function createBooking(
     return {
       ok: false,
       status: 400,
-      error: err instanceof Error ? err.message : "Jumlah peserta harus 10-30 orang.",
+      error: err instanceof Error ? err.message : "Jumlah peserta di luar kuota paket.",
+    };
+  }
+
+  const blocked = await getBlockedDate(visitDate);
+  if (blocked) {
+    return {
+      ok: false,
+      status: 409,
+      error: `Tanggal ${visitDate} sedang ditutup (${blocked.reason}). Silakan pilih tanggal kunjungan lain.`,
     };
   }
 
@@ -72,6 +82,8 @@ export async function createBooking(
       paxCount,
       totalPrice,
       notes,
+      source: "WEB",
+      status: "PENDING_PAYMENT",
     });
     return { ok: true, data: { booking } };
   } catch (dbErr: unknown) {
@@ -81,7 +93,7 @@ export async function createBooking(
         ok: false,
         status: 409,
         error:
-          "Tanggal tersebut sudah dibooking grup lain. Kampung Budaya Polowijen hanya menerima 1 grup (10-30 orang) per hari demi kualitas kunjungan.",
+          "Tanggal tersebut sudah dibooking grup lain. Kampung Budaya Polowijen hanya menerima 1 grup per hari demi kualitas kunjungan.",
       };
     }
     throw dbErr;

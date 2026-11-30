@@ -1,17 +1,16 @@
 import Link from "next/link";
 import {
   CalendarBlank,
-  CaretLeft,
-  CaretRight,
   CheckCircle,
-  ShieldCheck,
+  DownloadSimple,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 import { formatDateId } from "@/shared/format";
 import { ACTIVE_STATUSES } from "@/core/booking/types";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
-import { listPackages } from "@/infrastructure/db/repositories/package";
+import { listBlockedDates } from "@/infrastructure/db/repositories/blocked-dates";
+import { listActivePackages } from "@/infrastructure/db/repositories/package";
 import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
@@ -20,6 +19,8 @@ import {
   AdminStat,
   EmptyState,
 } from "@/components/admin/AdminFrame";
+import { JadwalInteractiveClient } from "@/components/admin/JadwalInteractiveClient";
+import { ManualBookingModal } from "@/components/admin/ManualBookingModal";
 
 export const dynamic = "force-dynamic";
 
@@ -27,23 +28,26 @@ const MONTHS = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
-const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 export default async function AdminJadwalPage({
   searchParams,
 }: {
   searchParams: Promise<{ bulan?: string }>;
 }) {
-  const [user, allBookings, packages, counts, { bulan }] = await Promise.all([
+  const [user, allBookings, packages, blockedDates, counts, { bulan }] = await Promise.all([
     requireAdmin(),
     getBookings(),
-    listPackages(),
+    listActivePackages(),
+    listBlockedDates(),
     getCounts(),
     searchParams,
   ]);
 
   const active = allBookings.filter((b) => ACTIVE_STATUSES.includes(b.status));
-  const anchorDate = bulan || active[0]?.visit_date || new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const anchorDate = bulan && /^\d{4}-\d{2}$/.test(bulan)
+    ? `${bulan}-01`
+    : active[0]?.visit_date || today;
   const [year, month] = anchorDate.slice(0, 7).split("-").map(Number);
   const yy = Number.isFinite(year) ? year : new Date().getUTCFullYear();
   const mm = Number.isFinite(month) ? month : new Date().getUTCMonth() + 1;
@@ -51,151 +55,111 @@ export default async function AdminJadwalPage({
 
   const firstWeekday = (new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
-  const cells: (number | null)[] = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  const byDate = new Map(active.map((b) => [b.visit_date.slice(0, 10), b]));
+
   const monthBookings = allBookings.filter((b) => b.visit_date.startsWith(monthKey));
-  const today = new Date().toISOString().slice(0, 10);
+  const activeInMonth = active.filter((b) => b.visit_date.startsWith(monthKey));
+  const blockedInMonth = blockedDates.filter((d) => d.blocked_date.startsWith(monthKey));
+
+  const occupiedDateSet = new Set([
+    ...activeInMonth.map((b) => b.visit_date.slice(0, 10)),
+    ...blockedInMonth.map((d) => d.blocked_date.slice(0, 10)),
+  ]);
+  const occupiedCount = occupiedDateSet.size;
+  const availableCount = Math.max(0, daysInMonth - occupiedCount);
+
   const prevMonth = new Date(Date.UTC(yy, mm - 2, 1)).toISOString().slice(0, 7);
   const nextMonth = new Date(Date.UTC(yy, mm, 1)).toISOString().slice(0, 7);
+  const monthLabel = `${MONTHS[mm - 1]} ${yy}`;
 
   const packageShare = packages
     .map((p) => ({
       name: p.name,
       count: active.filter((b) => b.package_slug === p.slug).length,
     }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5);
+    .sort((a, b) => b.count - a.count);
   const maxShare = Math.max(1, ...packageShare.map((p) => p.count));
 
   return (
     <AdminFrame user={user} active="JADWAL" counts={counts}>
       <AdminHeading
-        kicker="Jadwal"
-        title="Jadwal & Kuota Rombongan"
-        desc="Satu grup per hari, 10–30 peserta."
+        kicker="Jadwal &amp; Kuota"
+        title="Kalender Operasional &amp; Blokir Tanggal"
+        desc="Klik tanggal untuk melihat detail kunjungan, menutup slot libur/acara adat, atau mencatat booking baru."
         actions={
-          <Link href="/book/paket-sambang-kampung" className="a-btn">
-            Reservasi Baru
-          </Link>
+          <>
+            <a
+              href={`/api/admin/export?bulan=${encodeURIComponent(monthKey)}`}
+              className="a-btn a-btn-ghost"
+            >
+              <DownloadSimple size={14} weight="bold" /> Ekspor Bulan Ini
+            </a>
+            <ManualBookingModal packages={packages} />
+          </>
         }
       />
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Hari Terisi"
-          value={new Set(active.map((b) => b.visit_date)).size}
-          suffix="/ 30 hari"
-          note="Jadwal aktif terkunci"
+          label={`Hari Terisi (${MONTHS[mm - 1]})`}
+          value={occupiedCount}
+          suffix={`/ ${daysInMonth} hari`}
+          note={`${activeInMonth.length} booking · ${blockedInMonth.length} tanggal diblokir`}
           icon={<CalendarBlank size={17} />}
           tone="jade"
         />
         <AdminStat
-          label="Hari Tersedia"
-          value={30 - new Set(active.map((b) => b.visit_date)).size}
-          suffix="slot"
-          note="Dapat menerima reservasi"
+          label="Slot Tersedia Bulan Ini"
+          value={availableCount}
+          suffix="hari"
+          note="Masih terbuka di kalender publik"
           icon={<CheckCircle size={17} />}
         />
         <AdminStat
-          label="Rombongan Bulan Ini"
-          value={monthBookings.filter((b) => ACTIVE_STATUSES.includes(b.status)).length}
-          suffix="grup"
-          note={`${MONTHS[mm - 1]} ${yy}`}
+          label="Total Peserta Bulan Ini"
+          value={activeInMonth.reduce((s, b) => s + b.pax_count, 0)}
+          suffix="pax"
+          note={`Dari ${activeInMonth.length} rombongan aktif`}
           icon={<UsersThree size={17} />}
           tone="accent"
         />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-12">
-        <AdminSection
-          title="Kalender Bulanan"
-          note={`Okupansi sanggar — ${MONTHS[mm - 1]} ${yy}`}
-          className="xl:col-span-5"
-          action={
-            <div className="flex items-center gap-1">
-              <Link
-                href={`/admin/jadwal?bulan=${prevMonth}`}
-                aria-label="Bulan sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--ink)]"
-              >
-                <CaretLeft size={13} />
-              </Link>
-              <span className="a-label px-2 !text-[var(--on-surface)]">
-                {MONTHS[mm - 1].slice(0, 3).toUpperCase()} {yy}
-              </span>
-              <Link
-                href={`/admin/jadwal?bulan=${nextMonth}`}
-                aria-label="Bulan berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--ink)]"
-              >
-                <CaretRight size={13} />
-              </Link>
-            </div>
-          }
-        >
-          <div className="grid grid-cols-7 gap-1 p-4 text-center sm:p-5">
-            {DAYS.map((d) => (
-              <span key={d} className="a-label mb-2 !text-[9px]">
-                {d}
-              </span>
-            ))}
-            {cells.map((day, i) => {
-              const date = day
-                ? `${monthKey}-${String(day).padStart(2, "0")}`
-                : "";
-              const booking = day ? byDate.get(date) : undefined;
-              const tone = booking
-                ? booking.status === "CONFIRMED"
-                  ? "bg-[var(--accent)] !text-white"
-                  : "bg-[#f4e8df] !text-[#8a4a2c]"
-                : "text-[var(--muted)]";
-              return (
-                <span
-                  key={i}
-                  title={booking ? `${booking.institution_name} — ${booking.pax_count} pax` : undefined}
-                  className={`flex aspect-square items-center justify-center rounded text-[0.7rem] font-mono ${tone} ${
-                    date === today ? "outline outline-1 outline-offset-1 outline-[var(--accent)]" : ""
-                  }`}
-                >
-                  {day ?? ""}
-                </span>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] px-4 py-3 sm:px-5">
-            {[
-              ["bg-[var(--accent)]", "Terkunci"],
-              ["bg-[#f4e8df]", "Perlu verifikasi"],
-              ["bg-[var(--surface-3)]", "Slot luang"],
-            ].map(([cls, label]) => (
-              <span key={label} className="flex items-center gap-1.5 text-[0.65rem] text-[var(--muted)]">
-                <span className={`h-2.5 w-2.5 rounded-sm ${cls}`} /> {label}
-              </span>
-            ))}
-          </div>
-        </AdminSection>
+        <div className="xl:col-span-5">
+          <JadwalInteractiveClient
+            monthKey={monthKey}
+            monthLabel={monthLabel}
+            prevMonth={prevMonth}
+            nextMonth={nextMonth}
+            firstWeekday={firstWeekday}
+            daysInMonth={daysInMonth}
+            today={today}
+            activeBookings={active}
+            blockedDates={blockedDates}
+            packages={packages}
+          />
+        </div>
 
         <AdminSection
-          title="Daftar Jadwal Rombongan"
-          note="Urut tanggal kronologis"
+          title={`Daftar Jadwal — ${monthLabel}`}
+          note="Klik Kelola untuk edit jadwal, pemandu, dan catatan lapangan"
           className="xl:col-span-7"
         >
           {monthBookings.length === 0 ? (
-            <EmptyState>Belum ada jadwal pada bulan ini. Slot seluruh tanggal masih luang.</EmptyState>
+            <EmptyState>
+              Belum ada reservasi pada {monthLabel}. Klik angka tanggal kosong di sebelah kiri untuk
+              menambahkan booking atau memblokir tanggal.
+            </EmptyState>
           ) : (
             <div className="overflow-x-auto">
-              <table className="a-table min-w-[680px]">
+              <table className="a-table min-w-[500px] xl:min-w-0 [&_td]:!px-2.5 [&_td:first-child]:!pl-4 [&_td:last-child]:!pr-4 [&_th]:!px-2.5 [&_th:first-child]:!pl-4 [&_th:last-child]:!pr-4">
                 <thead>
                   <tr>
                     <th>Tanggal</th>
-                    <th>Institusi / Rombongan</th>
-                    <th>Pax</th>
-                    <th>Paket</th>
+                    <th>Institusi / Pemandu</th>
+                    <th>Paket &amp; Peserta</th>
                     <th>Status</th>
-                    <th>Aksi</th>
+                    <th className="text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -203,33 +167,38 @@ export default async function AdminJadwalPage({
                     const pill = statusPill(b.status);
                     return (
                       <tr key={b.id}>
-                        <td>
+                        <td className="whitespace-nowrap">
                           <p className="font-mono text-[0.7rem] font-semibold text-[var(--ink)]">
                             {b.visit_date}
                           </p>
                           <p className="mt-0.5 a-label">{formatDateId(b.visit_date).split(",")[0]}</p>
                         </td>
-                        <td>
-                          <p className="text-xs font-semibold text-[var(--on-surface)]">
+                        <td className="max-w-[140px]">
+                          <p className="truncate text-xs font-semibold text-[var(--on-surface)]">
                             {b.institution_name}
                           </p>
-                          <p className="mt-0.5 font-mono text-[0.6rem] text-[var(--muted)]">
+                          <p className="mt-0.5 truncate font-mono text-[0.6rem] text-[var(--muted)]">
                             {b.booking_code}
+                            {b.guide_name ? ` · ${b.guide_name}` : ""}
                           </p>
                         </td>
-                        <td className="font-mono text-xs text-[var(--on-surface)]">{b.pax_count}</td>
-                        <td className="max-w-44 truncate text-[0.7rem] text-[var(--muted)]">
-                          {b.package_name}
+                        <td className="max-w-[130px]">
+                          <p className="truncate text-[0.7rem] font-medium text-[var(--on-surface)]">
+                            {b.package_name}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[0.65rem] text-[var(--muted)]">
+                            {b.pax_count} pax
+                          </p>
                         </td>
-                        <td>
+                        <td className="whitespace-nowrap">
                           <span className={`a-pill ${pill.cls}`}>{pill.label}</span>
                         </td>
-                        <td>
+                        <td className="whitespace-nowrap text-right">
                           <Link
                             href={`/admin/jadwal/${b.booking_code}`}
                             className="text-[0.7rem] font-semibold text-[var(--accent)] hover:underline"
                           >
-                            Detail &rarr;
+                            Kelola &rarr;
                           </Link>
                         </td>
                       </tr>
@@ -243,35 +212,24 @@ export default async function AdminJadwalPage({
       </div>
 
       <div className="mt-6">
-        <AdminSection title="Proporsi Reservasi" note={`${active.length} grup aktif`}>
+        <AdminSection title="Proporsi Reservasi per Paket" note={`${active.length} grup aktif keseluruhan`}>
           <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {packageShare.map((p) => (
               <div key={p.name}>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="truncate text-[var(--on-surface)]">{p.name}</span>
-                  <span className="font-mono font-semibold text-[var(--muted)]">{p.count} grup</span>
+                  <span className="truncate font-medium text-[var(--on-surface)]">{p.name}</span>
+                  <span className="font-mono font-semibold text-[var(--ink)]">{p.count} grup</span>
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-3)]">
                   <div
                     className="h-full rounded-full bg-[var(--accent)]"
-                    style={{ width: `${(p.count / maxShare) * 100}%` }}
+                    style={{ width: `${Math.round((p.count / maxShare) * 100)}%` }}
                   />
                 </div>
               </div>
             ))}
           </div>
         </AdminSection>
-      </div>
-
-      <div className="mt-6 a-card flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)] px-5 py-4">
-        <div className="flex items-start gap-2">
-          <ShieldCheck size={15} className="mt-0.5 text-[var(--secondary)]" />
-          <p className="max-w-2xl text-[0.7rem] leading-relaxed text-[var(--muted)]">
-            Aturan adat 1 grup / hari berlaku tanpa pengecualian otomatis. Sistem menolak reservasi
-            baru pada tanggal yang sudah memiliki booking aktif.
-          </p>
-        </div>
-        <span className="a-label">SK Kelurahan Polowijen No. 43/2018</span>
       </div>
     </AdminFrame>
   );

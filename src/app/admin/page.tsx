@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { ACTIVE_STATUSES } from "@/core/booking/types";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { listBlockedDates } from "@/infrastructure/db/repositories/blocked-dates";
+import { listActivePackages } from "@/infrastructure/db/repositories/package";
 import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
@@ -11,6 +14,7 @@ import {
   AdminStat,
   EmptyState,
 } from "@/components/admin/AdminFrame";
+import { ManualBookingModal } from "@/components/admin/ManualBookingModal";
 
 export const dynamic = "force-dynamic";
 
@@ -21,66 +25,75 @@ const MONTHS = [
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 export default async function AdminRingkasanPage() {
-  const [user, bookings, counts] = await Promise.all([
+  const [user, bookings, counts, blockedDates, packages] = await Promise.all([
     requireAdmin(),
     getBookings(),
     getCounts(),
+    listBlockedDates(),
+    listActivePackages(),
   ]);
 
   const active = bookings.filter((b) => ACTIVE_STATUSES.includes(b.status));
   const pending = bookings.filter((b) => b.status === "WAITING_VERIFICATION");
-  const revenue = active
-    .filter((b) => b.status === "CONFIRMED")
-    .reduce((sum, b) => sum + Number(b.total_price), 0);
-  const upcoming = active.slice(0, 3);
+  const settled = bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
+  const revenue = settled.reduce((sum, b) => sum + Number(b.total_price), 0);
+  const dpCollected = active.reduce((sum, b) => sum + Number(b.dp_amount || 0), 0);
 
-  const anchor = upcoming[0]?.visit_date || new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = active
+    .filter((b) => b.visit_date >= today)
+    .slice(0, 4);
+
+  const anchor = upcoming[0]?.visit_date || today;
   const [year, month] = anchor.slice(0, 7).split("-").map(Number);
+  const monthKey = `${year}-${String(month).padStart(2, "0")}`;
   const firstWeekday = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const cells: (number | null)[] = [
     ...Array.from({ length: firstWeekday }, () => null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
+
   const byDate = new Map(active.map((b) => [b.visit_date.slice(0, 10), b]));
-  const today = new Date().toISOString().slice(0, 10);
+  const blockedSet = new Set(blockedDates.map((d) => d.blocked_date.slice(0, 10)));
 
   return (
     <AdminFrame user={user} active="RINGKASAN" counts={counts}>
       <AdminHeading
         kicker="Ringkasan"
         title={`Rahayu, ${user.name.split(" ")[0]}.`}
-        desc="Status reservasi, kuota kunjungan, dan pembayaran dalam satu layar."
+        desc="Pantau kas sanggar, antrean bukti bayar, jadwal kunjungan, dan kelola reservasi harian."
         actions={
           <>
+            <a href="/api/admin/export" className="a-btn a-btn-ghost">
+              <DownloadSimple size={14} weight="bold" /> Ekspor CSV
+            </a>
             <Link href="/admin/jadwal" className="a-btn a-btn-ghost">
               Lihat Jadwal
             </Link>
-            <Link href="/book/paket-sambang-kampung" className="a-btn">
-              Reservasi Baru
-            </Link>
+            <ManualBookingModal packages={packages} />
           </>
         }
       />
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Kas Sanggar Masuk"
+          label="Kas Sanggar (Lunas &amp; Selesai)"
           value={formatRupiah(revenue).replace(",00", "")}
-          note="Dari reservasi terverifikasi"
+          note={`DP tercatat dari antrean: ${formatRupiah(dpCollected)}`}
           tone="accent"
         />
         <AdminStat
           label="Rombongan Aktif"
           value={active.length}
           suffix="grup"
-          note="Jadwal yang sedang berjalan"
+          note={`${upcoming.length} kunjungan mendatang`}
         />
         <AdminStat
           label="Perlu Verifikasi"
           value={pending.length}
           suffix="slip"
-          note={pending.length ? "Menunggu tindakan" : "Antrean bersih"}
+          note={pending.length ? "Menunggu tindakan admin" : "Antrean bersih"}
           tone="info"
         />
       </div>
@@ -92,7 +105,7 @@ export default async function AdminRingkasanPage() {
           className="lg:col-span-5"
           action={
             <Link href="/admin/jadwal" className="text-xs font-semibold text-[var(--accent)] hover:underline">
-              Detail &rarr;
+              Kelola Jadwal &rarr;
             </Link>
           }
         >
@@ -104,21 +117,34 @@ export default async function AdminRingkasanPage() {
             ))}
             {cells.map((day, i) => {
               const date = day
-                ? `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+                ? `${monthKey}-${String(day).padStart(2, "0")}`
                 : "";
               const booking = day ? byDate.get(date) : undefined;
-              const tone = booking
-                ? booking.status === "CONFIRMED"
-                  ? "bg-[var(--accent)] !text-white"
-                  : "bg-[#f4e8df] !text-[#8a4a2c]"
-                : "text-[var(--muted)]";
+              const isBlocked = day ? blockedSet.has(date) : false;
+
+              if (booking) {
+                const ok = booking.status === "CONFIRMED" || booking.status === "COMPLETED";
+                return (
+                  <Link
+                    key={i}
+                    href={`/admin/jadwal/${booking.booking_code}`}
+                    title={`${booking.institution_name} — ${booking.status}`}
+                    className={`flex aspect-square items-center justify-center rounded text-xs font-mono ${
+                      ok ? "bg-[var(--accent)] !text-white" : "bg-[#f4e8df] !text-[#8a4a2c]"
+                    } ${date === today ? "outline outline-1 outline-offset-1 outline-[var(--ink)]" : ""}`}
+                  >
+                    {day}
+                  </Link>
+                );
+              }
+
               return (
                 <span
                   key={i}
-                  title={booking ? `${booking.institution_name} — ${booking.status}` : undefined}
-                  className={`flex aspect-square items-center justify-center rounded text-xs font-mono ${tone} ${
-                    date === today ? "outline outline-1 outline-offset-1 outline-[var(--accent)]" : ""
-                  }`}
+                  title={isBlocked ? "Ditutup oleh admin" : undefined}
+                  className={`flex aspect-square items-center justify-center rounded text-xs font-mono ${
+                    isBlocked ? "bg-[var(--ink)] text-white/85" : "text-[var(--muted)]"
+                  } ${date === today ? "outline outline-1 outline-offset-1 outline-[var(--accent)]" : ""}`}
                 >
                   {day ?? ""}
                 </span>
@@ -131,6 +157,9 @@ export default async function AdminRingkasanPage() {
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
               <span className="h-2.5 w-2.5 rounded-sm bg-[#f4e8df]" /> Perlu verifikasi
+            </span>
+            <span className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+              <span className="h-2.5 w-2.5 rounded-sm bg-[var(--ink)]" /> Diblokir
             </span>
           </div>
         </AdminSection>
@@ -149,7 +178,7 @@ export default async function AdminRingkasanPage() {
             <EmptyState>Tidak ada slip menunggu verifikasi.</EmptyState>
           ) : (
             <div className="divide-y divide-[var(--line)]">
-              {pending.slice(0, 3).map((b) => {
+              {pending.slice(0, 4).map((b) => {
                 const pill = statusPill(b.status);
                 return (
                   <Link
@@ -173,12 +202,9 @@ export default async function AdminRingkasanPage() {
           )}
         </AdminSection>
 
-        <AdminSection
-          title="Kunjungan Terdekat"
-          className="lg:col-span-3"
-        >
+        <AdminSection title="Kunjungan Terdekat" className="lg:col-span-3">
           {upcoming.length === 0 ? (
-            <EmptyState>Belum ada kunjungan terjadwal.</EmptyState>
+            <EmptyState>Belum ada kunjungan mendatang.</EmptyState>
           ) : (
             <div className="divide-y divide-[var(--line)]">
               {upcoming.map((b) => (

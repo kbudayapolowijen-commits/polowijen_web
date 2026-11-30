@@ -187,7 +187,7 @@ for (const [label, index] of [["left", 0], ["middle", 1], ["right", 2]]) {
     const atStart = entry.frames.find((f) => f.t === 120)?.clone;
     const maxW = Math.max(...entry.frames.map((f) => f.clone?.w ?? 0));
     if (!atStart || !maxW) throw new Error("clone missing during expand");
-    if (count !== 7) throw new Error(`expected 7 package cards on landing, got ${count}`);
+    if (count !== 5) throw new Error(`expected 5 package cards on landing, got ${count}`);
     if (!(maxW > atStart.w)) throw new Error("clone did not expand");
     if (maxW < VIEWPORT.width - 5) throw new Error("clone did not fill viewport");
     if (state.leftoverClones !== 0) throw new Error("clone left in DOM");
@@ -198,7 +198,7 @@ for (const [label, index] of [["left", 0], ["middle", 1], ["right", 2]]) {
 
 await scenario("detail-to-home-curtain", async (entry) => {
   const { context, page } = await newPage();
-  await page.goto(`${BASE}/paket/paket-edukasi`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${BASE}/paket/paket-sambang-kampung`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('a[href="/"]');
   const times = [0, 150, 300, 500, 700, 900, 1100, 1400, 1700, 2100, 2600, 3200];
   const start = Date.now();
@@ -250,7 +250,7 @@ await scenario("detail-to-catalog-curtain", async (entry) => {
     throw new Error("catalog curtain did not cover the viewport");
   }
   if (state.path !== "/paket") throw new Error("catalog route not reached");
-  if (state.cards !== 7) throw new Error(`catalog has ${state.cards} cards, expected 7`);
+  if (state.cards !== 5) throw new Error(`catalog has ${state.cards} cards, expected 5`);
   if (state.curtain !== "hidden") throw new Error("curtain left visible after reveal");
   return state;
 });

@@ -62,19 +62,19 @@ export function SiteFooter() {
           <div>
             <p className="suptitle text-[var(--surface)]/70">Sanggar Polowijen</p>
             <p className="mt-4 text-xs leading-relaxed text-[var(--surface)]/90">
-              Jl. Cakalang, Polowijen,
+              Jl. Cakalang RT 3 RW 2,
               <br />
-              Kec. Blimbing, Kota Malang,
+              Polowijen, Kec. Blimbing,
               <br />
-              Jawa Timur 65126
+              Kota Malang, Jawa Timur 65126
             </p>
             <a
-              href="https://wa.me/6281234567890"
+              href="https://wa.me/628155181303"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-5 inline-flex items-center gap-2 text-xs hover:underline"
             >
-              <WhatsappLogo size={15} weight="fill" /> +62 812 3456 7890
+              <WhatsappLogo size={15} weight="fill" /> Ki Demang · 0815-5181-303
             </a>
           </div>
 

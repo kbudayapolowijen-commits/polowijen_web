@@ -13,6 +13,7 @@ import {
   getPackageBySlug,
   listActivePackages,
 } from "@/infrastructure/db/repositories/package";
+import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { Navbar } from "@/components/Navbar";
 import { formatRupiah } from "@/shared/format";
 
@@ -40,10 +41,11 @@ export default async function PackageDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [pkg, packages, user] = await Promise.all([
+  const [pkg, packages, user, settings] = await Promise.all([
     getPackageBySlug(slug),
     listActivePackages(),
     getSessionUser(),
+    getSiteSettings(),
   ]);
   if (!pkg) notFound();
 
@@ -128,11 +130,14 @@ export default async function PackageDetailPage({
             <div className="phi-card-pad sticky top-24 border border-[var(--line)] bg-[var(--surface)]">
               <p className="suptitle text-[var(--muted)]">Kontribusi</p>
               <p className="font-display mt-2 text-[2.4rem] leading-none text-[var(--ink)]">
+                {pkg.slug === "paket-hasta-karya" ? "Mulai " : ""}
                 {formatRupiah(pkg.price)}
               </p>
               <p className="mt-1 text-xs text-[var(--muted)]">
-                {perPerson ? "per peserta" : "per rombongan"} · {pkg.min_pax}–
-                {pkg.max_pax} peserta
+                {perPerson ? "per peserta" : "per rombongan"} ·{" "}
+                {pkg.min_pax === pkg.max_pax
+                  ? `maks. ${pkg.max_pax} peserta`
+                  : `${pkg.min_pax}–${pkg.max_pax} peserta`}
               </p>
 
               <ul className="mt-5 space-y-2 text-xs text-[var(--ink)]/80">
@@ -157,12 +162,12 @@ export default async function PackageDetailPage({
               </Link>
 
               <a
-                href="https://wa.me/6281234567890"
+                href={`https://wa.me/${settings.whatsapp_number}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex items-center gap-2 text-xs text-[var(--muted)] hover:text-[var(--accent)]"
               >
-                <WhatsappLogo size={14} weight="fill" /> Tanya via WhatsApp
+                <WhatsappLogo size={14} weight="fill" /> Hubungi {settings.whatsapp_label}
               </a>
             </div>
           </aside>

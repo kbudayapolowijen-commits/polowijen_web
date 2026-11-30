@@ -697,6 +697,58 @@
   text-transform: uppercase;
   color: var(--ink);
 }
+
+/* Architectural hairline inputs for /auth atelier */
+.auth-field-wrap {
+  position: relative;
+  border-bottom: 1px solid rgba(55, 63, 29, 0.24);
+  transition: border-color 0.35s var(--ease-out);
+}
+
+.auth-field-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s var(--ease-expo);
+  pointer-events: none;
+}
+
+.auth-field-wrap:focus-within::after {
+  transform: scaleX(1);
+}
+
+.auth-input {
+  width: 100%;
+  background: transparent;
+  padding: 0.72rem 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  caret-color: var(--accent);
+  border: 0;
+  outline: none;
+}
+
+.auth-input::placeholder {
+  color: rgba(55, 63, 29, 0.52);
+}
+
+.auth-input:focus-visible {
+  outline: none;
+}
+
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--ground) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
 }
 
 /* -------------------------------------------------------------- Scroll reveal */

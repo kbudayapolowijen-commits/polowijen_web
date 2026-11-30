@@ -67,6 +67,8 @@ export function PaymentProofUploader({
     }
   };
 
+  const canUpload = status === "PENDING_PAYMENT" || status === "WAITING_VERIFICATION";
+
   return (
     <div className="rounded-[2px] border border-[var(--line)] bg-[var(--surface)] p-6">
       <div className="mb-4 flex items-center justify-between">
@@ -116,7 +118,7 @@ export function PaymentProofUploader({
         </div>
       )}
 
-      {status !== "CONFIRMED" && (
+      {canUpload ? (
         <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-xs font-semibold text-white transition-transform active:scale-98">
           {uploading ? (
             <>
@@ -141,6 +143,12 @@ export function PaymentProofUploader({
             className="hidden"
           />
         </label>
+      ) : (
+        <div className="rounded-[2px] border border-[var(--line)] bg-[var(--ground)] px-4 py-3 text-center text-xs text-[var(--muted)]">
+          {status === "CANCELLED"
+            ? "Reservasi dibatalkan — unggah bukti pembayaran ditutup."
+            : "Pembayaran telah diverifikasi & jadwal selesai dikunci."}
+        </div>
       )}
     </div>
   );

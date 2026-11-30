@@ -1,14 +1,26 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/infrastructure/auth/session";
+import type { SessionUser } from "@/core/user/types";
 import {
+  addBlockedDateAction,
+  createManualBooking,
+  createStaffAction,
+  removeBlockedDateAction,
   removePackage,
   removePost,
+  resetUserPasswordAction,
+  saveSiteSettingsAction,
   togglePackage,
+  togglePost,
+  updateBookingOps,
   updateBookingStatus,
+  updateUserRoleAction,
   upsertPackage,
   upsertPost,
 } from "@/application/admin/manage-content";
 import type { Result } from "@/shared/result";
+
+type Handler = (body: Record<string, any>, actor: SessionUser) => Promise<Result<unknown>>;
 
 export async function POST(request: Request) {
   try {
@@ -18,13 +30,22 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const handlers: Record<string, (body: Record<string, any>) => Promise<Result<unknown>>> = {
-      update_booking_status: updateBookingStatus,
-      upsert_package: upsertPackage,
-      toggle_package: togglePackage,
-      delete_package: removePackage,
-      upsert_post: upsertPost,
-      delete_post: removePost,
+    const handlers: Record<string, Handler> = {
+      update_booking_status: (b) => updateBookingStatus(b),
+      update_booking_ops: (b) => updateBookingOps(b),
+      create_manual_booking: (b) => createManualBooking(b),
+      add_blocked_date: addBlockedDateAction,
+      remove_blocked_date: (b) => removeBlockedDateAction(b),
+      upsert_package: (b) => upsertPackage(b),
+      toggle_package: (b) => togglePackage(b),
+      delete_package: (b) => removePackage(b),
+      upsert_post: (b) => upsertPost(b),
+      toggle_post: (b) => togglePost(b),
+      delete_post: (b) => removePost(b),
+      save_settings: (b) => saveSiteSettingsAction(b),
+      create_staff: (b) => createStaffAction(b),
+      update_user_role: updateUserRoleAction,
+      reset_user_password: (b) => resetUserPasswordAction(b),
     };
 
     const handler = handlers[String(body.action)];
@@ -32,7 +53,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Aksi admin tidak valid." }, { status: 400 });
     }
 
-    const result = await handler(body);
+    const result = await handler(body, user);
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }

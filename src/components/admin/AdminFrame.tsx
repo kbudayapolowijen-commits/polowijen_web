@@ -39,14 +39,16 @@ export function AdminHeading({
     <div className="mb-9 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
       <div className="min-w-0">
         {back && (
-          <Link
-            href={back.href}
-            className="a-label mb-3 inline-block !text-[var(--accent)] hover:underline"
-          >
-            &larr; {back.label}
-          </Link>
+          <div className="mb-3">
+            <Link
+              href={back.href}
+              className="a-label inline-block !text-[var(--accent)] hover:underline"
+            >
+              &larr; {back.label}
+            </Link>
+          </div>
         )}
-        <span className="a-kicker">{kicker}</span>
+        <span className="a-kicker block">{kicker}</span>
         <h1 className="a-display mt-2 text-2xl text-[var(--ink)] sm:text-3xl lg:text-[2rem]">
           {title}
         </h1>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Prohibit, WarningCircle } from "@phosphor-icons/react";
+import { Check, CheckCircle, Prohibit, WarningCircle } from "@phosphor-icons/react";
 
 export function VerificationActions({
   bookingId,
@@ -37,9 +37,11 @@ export function VerificationActions({
         setFeedback(
           nextStatus === "CONFIRMED"
             ? "Pembayaran disahkan. Jadwal terkunci dan tiket diterbitkan."
-            : nextStatus === "CANCELLED"
-              ? "Transaksi ditolak. Tanggal kunjungan dibuka kembali."
-              : "Status diperbarui."
+            : nextStatus === "COMPLETED"
+              ? "Kunjungan ditandai selesai."
+              : nextStatus === "CANCELLED"
+                ? "Transaksi ditolak. Tanggal kunjungan dibuka kembali."
+                : "Status diperbarui ke Perlu Verifikasi."
         );
         router.refresh();
       }
@@ -53,7 +55,13 @@ export function VerificationActions({
   return (
     <div className={compact ? "" : "space-y-3"}>
       {!compact && feedback && (
-        <div className="a-card border-[var(--accent)] px-4 py-3 text-[0.7rem] text-[var(--accent-soft)]">
+        <div
+          className={`a-card px-4 py-3 text-[0.7rem] ${
+            feedback.startsWith("Error:")
+              ? "border-[#9f2d20]/40 bg-[#fdf2f0] text-[#7f1d1d]"
+              : "border-[var(--accent)] text-[var(--ink)]"
+          }`}
+        >
           {feedback}
         </div>
       )}
@@ -68,23 +76,33 @@ export function VerificationActions({
         </button>
         <button
           type="button"
+          disabled={busy || status === "COMPLETED" || status === "CANCELLED"}
+          onClick={() => update("COMPLETED")}
+          className="a-btn"
+        >
+          <CheckCircle size={14} weight="bold" /> Selesai Berkunjung
+        </button>
+        <button
+          type="button"
           disabled={busy || status === "CANCELLED"}
           onClick={() => update("CANCELLED")}
           className="a-btn a-btn-ghost !border-[var(--error)]/40 !text-[var(--error)]"
         >
-          <Prohibit size={14} /> Tolak Transaksi
+          <Prohibit size={14} /> Tolak / Batalkan
         </button>
-        <button
-          type="button"
-          disabled={busy || status !== "CONFIRMED"}
-          onClick={() => update("WAITING_VERIFICATION")}
-          className="a-btn a-btn-ghost"
-        >
-          <WarningCircle size={14} /> Tandai Perlu Verifikasi
-        </button>
+        {status !== "WAITING_VERIFICATION" && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => update("WAITING_VERIFICATION")}
+            className="a-btn a-btn-ghost"
+          >
+            <WarningCircle size={14} /> Tandai Perlu Verifikasi
+          </button>
+        )}
       </div>
       {compact && feedback && (
-        <p className="mt-2 text-[0.65rem] text-[var(--accent-soft)]">{feedback}</p>
+        <p className="mt-2 text-[0.65rem] text-[var(--accent)]">{feedback}</p>
       )}
     </div>
   );

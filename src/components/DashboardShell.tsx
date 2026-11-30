@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   SquaresFour,
   Ticket,
+  UserCircleGear,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
@@ -32,6 +33,9 @@ export type DashboardActive =
   | "PACKAGES"
   | "POSTS"
   | "HISTORY"
+  | "RESERVE"
+  | "CLAIM"
+  | "PROFILE"
   | "NEW"
   | "TICKET"
   | "TRACK";
@@ -78,11 +82,49 @@ const ADMIN_NAV: Item[] = [
     href: "/admin/jadwal",
   },
   {
+    key: "KONTEN",
+    label: "Konten Budaya",
+    short: "Konten",
+    icon: <Newspaper size={18} weight="bold" />,
+    href: "/admin/konten",
+  },
+  {
     key: "PENGATURAN",
-    label: "Pengaturan",
+    label: "Pengaturan & Staf",
     short: "Setelan",
     icon: <SlidersHorizontal size={18} weight="bold" />,
     href: "/admin/pengaturan",
+  },
+];
+
+const USER_NAV: Item[] = [
+  {
+    key: "HISTORY",
+    label: "Ringkasan & Pesanan",
+    short: "Pesanan",
+    icon: <Ticket size={18} weight="bold" />,
+    href: "/my-bookings",
+  },
+  {
+    key: "RESERVE",
+    label: "Buat Reservasi",
+    short: "Pesan",
+    icon: <PlusCircle size={18} weight="bold" />,
+    href: "/my-bookings/pesan",
+  },
+  {
+    key: "CLAIM",
+    label: "Lacak & Klaim",
+    short: "Lacak",
+    icon: <MagnifyingGlass size={18} weight="bold" />,
+    href: "/my-bookings/lacak",
+  },
+  {
+    key: "PROFILE",
+    label: "Profil & Akun",
+    short: "Profil",
+    icon: <UserCircleGear size={18} weight="bold" />,
+    href: "/my-bookings/profil",
   },
 ];
 
@@ -184,7 +226,12 @@ function AdminSidebar({
       <nav aria-label="Navigasi admin" className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
         {ADMIN_NAV.map((item) => {
           const isActive = item.key === active;
-          const badge = item.key === "VERIFIKASI" ? counts?.pending : undefined;
+          const badge =
+            item.key === "VERIFIKASI"
+              ? counts?.pending
+              : item.key === "KONTEN"
+                ? counts?.posts
+                : undefined;
           return (
             <Link
               key={item.key}
@@ -206,26 +253,12 @@ function AdminSidebar({
                     isActive ? "bg-white/20 !text-white" : "bg-[var(--surface-3)]"
                   }`}
                 >
-                  {badge} Baru
+                  {badge}
                 </span>
               )}
             </Link>
           );
         })}
-        <div className="border-t border-[var(--line)] pt-3">
-          <Link
-            href="/admin/konten"
-            aria-current={active === "KONTEN" ? "page" : undefined}
-            className={`flex items-center gap-3 rounded px-3 py-2.5 text-[0.8125rem] transition-colors ${
-              active === "KONTEN"
-                ? "bg-[var(--accent)] font-semibold text-white"
-                : "text-[var(--on-surface)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
-            }`}
-          >
-            <Newspaper size={18} weight="bold" />
-            Konten Budaya
-          </Link>
-        </div>
       </nav>
 
       <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-5 py-4">
@@ -320,7 +353,7 @@ export function DashboardShell({
         </div>
         <nav
           aria-label="Navigasi admin"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden"
         >
           {nav.map((item) => (
             <ItemView key={item.key} item={item} active={item.key === active} mobile />
@@ -330,65 +363,177 @@ export function DashboardShell({
     );
   }
 
-  const logoutItem: Item = {
-    key: "KONTEN",
-    label: "Keluar Akun",
-    short: "Keluar",
-    icon: <SignOut size={17} weight="bold" />,
-    onClick: logout,
-  };
-  const siteItem: Item = {
-    key: "KONTEN",
-    label: "Lihat Situs Publik",
-    short: "Situs",
-    icon: <House size={17} weight="bold" />,
-    href: "/",
-  };
+  if (variant === "user") {
+    const userNav = USER_NAV.map((item) => ({
+      ...item,
+      badge: item.key === "HISTORY" ? counts?.pending : undefined,
+    }));
 
-  const items: Item[] =
-    variant === "user"
-      ? [
-          {
-            key: "HISTORY",
-            label: "Riwayat Kunjungan",
-            short: "Riwayat",
-            icon: <Ticket size={17} weight="bold" />,
-            href: "/my-bookings",
-          },
-          {
-            key: "NEW",
-            label: "Buat Reservasi Baru",
-            short: "Reservasi",
-            icon: <PlusCircle size={17} weight="bold" />,
-            href: "/book/paket-edukasi",
-          },
-          siteItem,
-          logoutItem,
-        ]
-      : [
-          {
-            key: "TRACK",
-            label: "Lacak Booking",
-            short: "Lacak",
-            icon: <MagnifyingGlass size={17} weight="bold" />,
-            onClick: () => setTrackOpen(true),
-          },
-          siteItem,
-          {
-            key: "TICKET",
-            label: "Bantuan WhatsApp",
-            short: "Bantuan",
-            icon: <WhatsappLogo size={17} weight="bold" />,
-            href: "https://wa.me/6281234567890",
-          },
-          {
-            key: "KONTEN",
-            label: "Masuk / Daftar",
-            short: "Masuk",
-            icon: <SignOut size={17} weight="bold" />,
-            href: "/auth",
-          },
-        ];
+    return (
+      <div className="admin-scope min-h-dvh">
+        {/* Sidebar desktop portal pengunjung */}
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line)] bg-[var(--surface)] lg:flex">
+          <div className="flex h-16 items-center gap-3 border-b border-[var(--line)] px-6">
+            <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
+              <Ticket size={17} weight="fill" />
+            </span>
+            <span className="a-display text-sm uppercase tracking-wide text-[var(--ink)]">
+              Portal KBP
+            </span>
+          </div>
+
+          <nav aria-label="Navigasi pengunjung" className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+            {userNav.map((item) => {
+              const isActive = item.key === active;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href!}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center justify-between rounded px-3 py-2.5 text-[0.8125rem] transition-colors ${
+                    isActive
+                      ? "bg-[var(--accent)] font-semibold text-white"
+                      : "text-[var(--on-surface)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    {item.icon}
+                    {item.label}
+                  </span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span
+                      className={`a-label rounded px-2 py-1 ${
+                        isActive ? "bg-white/20 !text-white" : "bg-[var(--surface-3)]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+
+            <div className="mt-6 border-t border-[var(--line)] pt-4">
+              <Link
+                href="/"
+                className="flex items-center gap-3 rounded px-3 py-2 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+              >
+                <House size={16} weight="bold" />
+                Kembali ke Beranda Publik
+              </Link>
+            </div>
+          </nav>
+
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-5 py-4">
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[var(--surface-3)] text-[var(--accent)]">
+                <span className="text-[0.6875rem] font-semibold">
+                  {user?.name?.slice(0, 2).toUpperCase() || "KO"}
+                </span>
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-medium text-[var(--ink)]">
+                  {user?.name || "Koordinator"}
+                </span>
+                {user?.default_institution && (
+                  <span className="block truncate text-[0.65rem] text-[var(--muted)]">
+                    {user.default_institution}
+                  </span>
+                )}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Keluar akun"
+              className="cursor-pointer rounded p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+            >
+              <SignOut size={16} />
+            </button>
+          </div>
+        </aside>
+
+        <div className="lg:pl-64">
+          <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 lg:px-8">
+            <div className="flex items-center gap-2 lg:hidden">
+              <span className="flex h-7 w-7 items-center justify-center rounded bg-[var(--accent)] text-[var(--accent-fg)]">
+                <Ticket size={15} weight="fill" />
+              </span>
+              <span className="a-display text-xs uppercase text-[var(--ink)]">Portal KBP</span>
+            </div>
+            <span className="a-label hidden lg:inline">Portal Koordinator &amp; Tamu Polowijen</span>
+
+            <div className="flex items-center gap-3">
+              {user?.role === "ADMIN" && (
+                <Link href="/admin" className="a-btn a-btn-ghost !py-1 text-xs">
+                  Panel Admin &rarr;
+                </Link>
+              )}
+              <Link
+                href="/"
+                className="text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] lg:hidden"
+              >
+                Beranda
+              </Link>
+              <span className="hidden truncate text-xs font-medium text-[var(--on-surface)] sm:block">
+                {user?.name || "Pengunjung"}
+              </span>
+              <button
+                type="button"
+                onClick={logout}
+                className="cursor-pointer rounded p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)] lg:hidden"
+                aria-label="Keluar akun"
+              >
+                <SignOut size={16} />
+              </button>
+            </div>
+          </header>
+
+          {children}
+        </div>
+
+        <nav
+          aria-label="Navigasi pengunjung"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden"
+        >
+          {userNav.map((item) => (
+            <ItemView key={item.key} item={item} active={item.key === active} mobile />
+          ))}
+        </nav>
+      </div>
+    );
+  }
+
+  const items: Item[] = [
+    {
+      key: "TRACK",
+      label: "Lacak Booking",
+      short: "Lacak",
+      icon: <MagnifyingGlass size={17} weight="bold" />,
+      onClick: () => setTrackOpen(true),
+    },
+    {
+      key: "KONTEN",
+      label: "Lihat Situs Publik",
+      short: "Situs",
+      icon: <House size={17} weight="bold" />,
+      href: "/",
+    },
+    {
+      key: "TICKET",
+      label: "Bantuan WhatsApp",
+      short: "Bantuan",
+      icon: <WhatsappLogo size={17} weight="bold" />,
+      href: "https://wa.me/628155181303",
+    },
+    {
+      key: "KONTEN",
+      label: "Masuk / Daftar",
+      short: "Masuk",
+      icon: <SignOut size={17} weight="bold" />,
+      href: "/auth",
+    },
+  ];
 
   return (
     <div className="min-h-dvh bg-[var(--ground)]">
@@ -398,40 +543,17 @@ export function DashboardShell({
             Kampung Budaya
             <span className="mt-1 block tracking-[0.2em] text-[var(--accent)]">Polowijen</span>
           </Link>
-          <p className="suptitle mt-5 text-[var(--muted)]">
-            {variant === "user" ? "Area Pengunjung" : "Akses Tamu"}
-          </p>
-          {user && (
-            <div className="mt-2 min-w-0">
-              <p className="truncate text-xs font-medium text-[var(--ink)]">{user.name}</p>
-              <p className="font-mono-tech truncate text-[0.625rem] text-[var(--muted)]">
-                {user.email}
-              </p>
-            </div>
-          )}
+          <p className="suptitle mt-5 text-[var(--muted)]">Akses Tamu</p>
         </div>
 
         <nav aria-label="Navigasi dashboard" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {items
-            .filter((item) => item.key !== "KONTEN" || item.label !== "Keluar Akun")
-            .map((item) => (
-              <ItemView key={item.label} item={item} active={item.key === active} mobile={false} />
-            ))}
+          {items.map((item) => (
+            <ItemView key={item.label} item={item} active={item.key === active} mobile={false} />
+          ))}
         </nav>
 
         <div className="px-6 py-5">
-          {variant === "guest" ? (
-            <TrackForm />
-          ) : (
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center gap-3 border-t border-[var(--line)] pt-4 text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)]"
-            >
-              <SignOut size={16} weight="bold" />
-              Keluar Akun
-            </button>
-          )}
+          <TrackForm />
         </div>
         <div className="bamboo shrink-0" aria-hidden="true" />
       </aside>

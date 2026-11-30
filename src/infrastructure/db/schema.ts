@@ -18,6 +18,7 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull().unique(),
     phone: text("phone"),
+    defaultInstitution: text("default_institution"),
     passwordHash: text("password_hash").notNull(),
     role: text("role").notNull().default("VISITOR"), // VISITOR | ADMIN
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -65,21 +66,28 @@ export const bookings = pgTable(
     whatsappNumber: text("whatsapp_number").notNull(),
     paxCount: integer("pax_count").notNull(),
     totalPrice: integer("total_price").notNull(),
+    dpAmount: integer("dp_amount").default(0).notNull(),
     notes: text("notes"),
+    adminNotes: text("admin_notes"),
+    guideName: text("guide_name"),
+    source: text("source").notNull().default("WEB"), // WEB | ADMIN
     // ponytail: stored as <80KB WebP data URI in Postgres for $0 stack; move to R2/Blob if DB > 400MB
     paymentProofWebp: text("payment_proof_webp"),
     status: text("status").notNull().default("PENDING_PAYMENT"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
-    check("bookings_pax_range_check", sql`${table.paxCount} BETWEEN 10 AND 30`),
+    check("bookings_pax_range_check", sql`${table.paxCount} BETWEEN 1 AND 30`),
     check(
       "bookings_status_check",
-      sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'CANCELLED')`
+      sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED')`
     ),
+    check("bookings_source_check", sql`${table.source} IN ('WEB', 'ADMIN')`),
     uniqueIndex("uniq_active_visit_date")
       .on(table.visitDate)
-      .where(sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED')`),
+      .where(
+        sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED')`
+      ),
   ]
 );
 
@@ -100,3 +108,24 @@ export const posts = pgTable(
     check("posts_category_check", sql`${table.category} IN ('NEWS', 'EVENT', 'GALLERY')`),
   ]
 );
+
+export const blockedDates = pgTable("blocked_dates", {
+  id: serial("id").primaryKey(),
+  blockedDate: date("blocked_date", { mode: "string" }).notNull().unique(),
+  reason: text("reason").notNull(),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const siteSettings = pgTable("site_settings", {
+  id: serial("id").primaryKey(),
+  bankName: text("bank_name").notNull(),
+  bankAccount: text("bank_account").notNull(),
+  bankHolder: text("bank_holder").notNull(),
+  whatsappNumber: text("whatsapp_number").notNull(),
+  whatsappLabel: text("whatsapp_label").notNull(),
+  serviceHours: text("service_hours").notNull(),
+  address: text("address").notNull(),
+  dpPercent: integer("dp_percent").notNull().default(50),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});

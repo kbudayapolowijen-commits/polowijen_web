@@ -26,6 +26,7 @@ export function PackageCard({ pkg, index }: { pkg: PackageItem; index: number })
       <div className="pkg-card__foot">
         <p className="font-display text-[1.5rem] leading-tight">{pkg.name}</p>
         <p className="pkg-card__price mt-2">
+          {pkg.slug === "paket-hasta-karya" ? "Mulai " : ""}
           {formatRupiah(pkg.price)} <small>{perPerson ? "/ peserta" : "/ rombongan"}</small>
         </p>
         <div className="pkg-card__facilities">

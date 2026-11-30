@@ -14,6 +14,7 @@ import {
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { requireAdmin } from "@/application/auth/require-admin";
 import {
   AdminFrame,
@@ -21,6 +22,7 @@ import {
   AdminSection,
   AdminStat,
 } from "@/components/admin/AdminFrame";
+import { BookingOpsPanel } from "@/components/admin/BookingOpsPanel";
 import { VerificationActions } from "@/components/admin/VerificationActions";
 import { ProofModal } from "@/components/admin/ProofModal";
 
@@ -31,32 +33,41 @@ export default async function AdminVerificationDetailPage({
 }: {
   params: Promise<{ code: string }>;
 }) {
-  const [user, bookings, counts, { code }] = await Promise.all([
+  const [user, bookings, counts, settings, { code }] = await Promise.all([
     requireAdmin(),
     getBookings(),
     getCounts(),
+    getSiteSettings(),
     params,
   ]);
   const booking = bookings.find((b) => b.booking_code === decodeURIComponent(code).toUpperCase());
   if (!booking) notFound();
+
   const pill = statusPill(booking.status);
-  const dp = Math.round(Number(booking.total_price) / 2);
+  const total = Number(booking.total_price);
+  const dpEstimate = Math.round((total * settings.dp_percent) / 100);
+  const dpPaid = Number(booking.dp_amount || 0);
+  const remaining = Math.max(0, total - dpPaid);
+
+  const waMessage = encodeURIComponent(
+    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), terkait reservasi ${booking.booking_code} pada ${formatDateId(booking.visit_date)} di Kampung Budaya Polowijen. Status saat ini: ${pill.label}.`
+  );
 
   const rows = [
     ["Kode reservasi", booking.booking_code],
+    ["Sumber", booking.source === "ADMIN" ? "Input Manual Admin" : "Web Publik"],
     ["Tanggal kunjungan", formatDateId(booking.visit_date)],
     ["Jumlah peserta", `${booking.pax_count} pax`],
     ["Koordinator", booking.coordinator_name],
     ["Email", booking.coordinator_email],
     ["WhatsApp", booking.whatsapp_number],
     ["Paket", booking.package_name],
-    ["Tipe tarif", booking.price_type],
   ];
 
   return (
     <AdminFrame user={user} active="VERIFIKASI" counts={counts}>
       <AdminHeading
-        kicker="Verifikasi"
+        kicker="Verifikasi &amp; Operasional"
         title={booking.booking_code}
         desc={`${booking.institution_name} · ${booking.package_name} · ${formatDateId(booking.visit_date)}`}
         back={{ href: "/admin/verifikasi", label: "Kembali ke antrean verifikasi" }}
@@ -73,22 +84,22 @@ export default async function AdminVerificationDetailPage({
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
           label="Total Tagihan"
-          value={formatRupiah(Number(booking.total_price)).replace(",00", "")}
-          note={`${booking.price_type === "PER_PERSON" ? "Per peserta" : "Tarif grup"}`}
+          value={formatRupiah(total).replace(",00", "")}
+          note={booking.price_type === "PER_PERSON" ? "Per peserta" : "Tarif rombongan"}
           icon={<Wallet size={17} />}
           tone="accent"
         />
         <AdminStat
-          label="Estimasi DP 50%"
-          value={formatRupiah(dp).replace(",00", "")}
-          note="Nilai pengikat jadwal"
+          label="DP Tercatat / Sisa"
+          value={formatRupiah(dpPaid).replace(",00", "")}
+          note={`Target DP ${settings.dp_percent}%: ${formatRupiah(dpEstimate)} · Sisa: ${formatRupiah(remaining)}`}
           icon={<Receipt size={17} />}
         />
         <AdminStat
           label="Peserta"
           value={booking.pax_count}
           suffix="pax"
-          note={`Kuota ${booking.min_pax}–${booking.max_pax}`}
+          note={`Kuota paket ${booking.min_pax}–${booking.max_pax} org`}
           icon={<UsersThree size={17} />}
           tone="jade"
         />
@@ -98,7 +109,7 @@ export default async function AdminVerificationDetailPage({
         <div className="space-y-4 lg:col-span-7">
           <AdminSection
             title="Inspeksi Bukti Transfer"
-            note="Periksa kesesuaian nominal, penerima, dan berita transaksi"
+            note="Cocokkan nominal transfer, pengirim, dan tanggal transaksi"
           >
             <div className="p-4 sm:p-5">
               {booking.payment_proof_webp ? (
@@ -114,21 +125,37 @@ export default async function AdminVerificationDetailPage({
                   <div className="min-w-0 flex-1">
                     <p className="a-display text-sm text-[var(--ink)]">Bukti diunggah pengunjung</p>
                     <p className="mt-2 text-[0.7rem] leading-relaxed text-[var(--muted)]">
-                      File WebP tersimpan pada sistem reservasi. Cocokkan nominal dan identitas
-                      pengirim dengan data rombongan sebelum mengunci kuota.
+                      Periksa nominal mutasi rekening sebelum mencatat DP masuk dan mengonfirmasi
+                      jadwal kunjungan.
                     </p>
-                    <p className="mt-3 font-mono text-[0.65rem] text-[var(--tertiary)]">
-                      OCR otomatis tidak tersedia pada rilis ini — verifikasi manual wajib.
-                    </p>
+                    <div className="mt-3">
+                      <ProofModal src={booking.payment_proof_webp} label="Buka Layar Penuh" />
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="a-card-soft px-5 py-10 text-center text-xs text-[var(--muted)]">
-                  Pengunjung belum mengunggah bukti transfer. Minta bukti melalui WhatsApp
-                  koordinator sebelum verifikasi.
+                <div className="a-card-soft px-5 py-8 text-center text-xs text-[var(--muted)]">
+                  Belum ada bukti transfer WebP terunggah. Untuk transaksi tunai/WhatsApp langsung,
+                  catat nominal DP masuk pada panel operasional di kanan.
                 </div>
               )}
             </div>
+          </AdminSection>
+
+          <AdminSection
+            title="Edit Jadwal, DP &amp; Penugasan Pemandu"
+            note="Ubah tanggal (reschedule), catat pembayaran DP, dan assign pemandu"
+          >
+            <BookingOpsPanel
+              bookingId={booking.id}
+              initialVisitDate={booking.visit_date}
+              initialStatus={booking.status}
+              initialGuideName={booking.guide_name}
+              initialAdminNotes={booking.admin_notes}
+              initialDpAmount={dpPaid}
+              totalPrice={total}
+              dpPercent={settings.dp_percent}
+            />
           </AdminSection>
 
           <AdminSection title="Profil Pemohon &amp; Rombongan" note="Data dari formulir reservasi">
@@ -143,38 +170,48 @@ export default async function AdminVerificationDetailPage({
               ))}
               {booking.notes && (
                 <div className="a-card-soft p-3 sm:col-span-2">
-                  <p className="a-label">Catatan kunjungan</p>
+                  <p className="a-label">Permintaan / catatan tamu</p>
                   <p className="mt-1.5 text-xs text-[var(--on-surface)]">{booking.notes}</p>
                 </div>
               )}
             </div>
           </AdminSection>
-
-          <AdminSection title="Jejak Audit" note="Riwayat perubahan reservasi">
-            <div className="divide-y divide-[var(--line)]">
-              <div className="flex gap-3 px-4 py-3 sm:px-5">
-                <Clock size={14} className="mt-0.5 text-[var(--muted)]" />
-                <div>
-                  <p className="text-xs text-[var(--on-surface)]">Reservasi diajukan</p>
-                  <p className="mt-0.5 font-mono text-[0.65rem] text-[var(--muted)]">
-                    {String(booking.created_at).slice(0, 16).replace("T", " ")} WIB
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3 px-4 py-3 sm:px-5">
-                <ShieldCheck size={14} className="mt-0.5 text-[var(--jade)]" />
-                <div>
-                  <p className="text-xs text-[var(--on-surface)]">Status terkini: {pill.label}</p>
-                  <p className="mt-0.5 text-[0.65rem] text-[var(--muted)]">
-                    Perubahan status dicatat otomatis oleh sistem admin.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </AdminSection>
         </div>
 
         <div className="space-y-4 lg:col-span-5">
+          <AdminSection title="Tindakan Cepat Status" note="Perubahan langsung memperbarui E-Ticket">
+            <div className="p-4 sm:p-5">
+              <VerificationActions bookingId={booking.id} status={booking.status} />
+              <p className="mt-4 flex items-start gap-2 text-[0.65rem] leading-relaxed text-[var(--muted)]">
+                <CheckCircle size={12} className="mt-0.5 shrink-0 text-[var(--jade)]" />
+                Konfirmasi mengunci tanggal kunjungan. Membatalkan membuka kembali slot untuk grup
+                lain.
+              </p>
+              <a
+                href={`https://wa.me/62${booking.whatsapp_number.replace(/[^0-9]/g, "").replace(/^0/, "")}?text=${waMessage}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="a-btn a-btn-ghost mt-4 w-full"
+              >
+                <WhatsappLogo size={14} /> Hubungi Koordinator via WA
+              </a>
+              <div className="mt-3 flex flex-wrap gap-4">
+                <Link
+                  href={`/booking/${booking.booking_code}`}
+                  className="a-label !text-[var(--accent)] hover:underline"
+                >
+                  Lihat e-ticket &rarr;
+                </Link>
+                <Link
+                  href={`/admin/jadwal/${booking.booking_code}`}
+                  className="a-label !text-[var(--ink)] hover:underline"
+                >
+                  Lembar operasional jadwal &rarr;
+                </Link>
+              </div>
+            </div>
+          </AdminSection>
+
           <AdminSection title="Rincian Finansial" note={`INV-${booking.booking_code}`}>
             <div className="space-y-3 p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-3">
@@ -185,71 +222,56 @@ export default async function AdminVerificationDetailPage({
                   </p>
                 </div>
                 <p className="font-mono text-xs font-semibold text-[var(--on-surface)]">
-                  {formatRupiah(Number(booking.total_price))}
+                  {formatRupiah(total)}
                 </p>
               </div>
               <div className="flex items-center justify-between text-[0.75rem]">
-                <span className="text-[var(--muted)]">Estimasi DP 50%</span>
-                <span className="font-mono text-[var(--secondary)]">{formatRupiah(dp)}</span>
+                <span className="text-[var(--muted)]">Acuan DP ({settings.dp_percent}%)</span>
+                <span className="font-mono text-[var(--ink)]">{formatRupiah(dpEstimate)}</span>
               </div>
               <div className="flex items-center justify-between text-[0.75rem]">
-                <span className="text-[var(--muted)]">Pelunasan di hari kunjungan</span>
-                <span className="font-mono text-[var(--muted)]">{formatRupiah(dp)}</span>
+                <span className="text-[var(--muted)]">DP / Pembayaran tercatat</span>
+                <span className="font-mono font-semibold text-[var(--jade)]">
+                  {formatRupiah(dpPaid)}
+                </span>
               </div>
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
-                <span className="a-label">Total tagihan</span>
-                <span className="a-display text-lg text-[var(--accent-soft)]">
-                  {formatRupiah(Number(booking.total_price))}
+                <span className="a-label">Sisa pelunasan</span>
+                <span className="a-display text-lg text-[var(--accent)]">
+                  {formatRupiah(remaining)}
                 </span>
               </div>
             </div>
           </AdminSection>
 
-          <AdminSection title="Rekening Resmi KBP" note="Tujuan transfer pengunjung">
+          <AdminSection title="Rekening Resmi Sanggar" note="Diambil dari Pengaturan">
             <div className="p-4 sm:p-5">
               <p className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-                <Bank size={14} className="text-[var(--jade)]" /> Bank Jatim / BRI
+                <Bank size={14} className="text-[var(--jade)]" /> {settings.bank_name}
               </p>
               <p className="mt-2 font-mono text-[0.75rem] break-all text-[var(--on-surface)]">
-                0041-01-002938-50-7
+                {settings.bank_account}
               </p>
               <p className="mt-1 text-[0.65rem] text-[var(--muted)]">
-                a.n. Pokdarwis Kampung Budaya Polowijen
+                a.n. {settings.bank_holder}
               </p>
-            </div>
-          </AdminSection>
-
-          <AdminSection title="Keputusan Verifikasi" note="Aksi mengubah status reservasi">
-            <div className="p-4 sm:p-5">
-              <VerificationActions bookingId={booking.id} status={booking.status} />
-              <p className="mt-4 flex items-start gap-2 text-[0.65rem] leading-relaxed text-[var(--muted)]">
-                <CheckCircle size={12} className="mt-0.5 shrink-0 text-[var(--jade)]" />
-                Mengkonfirmasi akan mengunci tanggal kunjungan dan menerbitkan e-ticket untuk
-                pengunjung. Membatalkan membuka kembali slot tersebut.
-              </p>
-              <a
-                href={`https://wa.me/62${booking.whatsapp_number.replace(/^0/, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="a-btn a-btn-ghost mt-4 w-full"
-              >
-                <WhatsappLogo size={14} /> Hubungi Koordinator
-              </a>
-              <Link
-                href={`/booking/${booking.booking_code}`}
-                className="a-label mt-3 inline-block !text-[var(--accent)]"
-              >
-                Lihat e-ticket pengunjung &rarr;
-              </Link>
             </div>
           </AdminSection>
 
           <div className="a-card bg-[var(--surface-2)] p-4 sm:p-5">
             <p className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-              <User size={14} /> Pemeriksa
+              <User size={14} /> Pemeriksa &amp; Pemandu
             </p>
-            <p className="mt-2 text-[0.7rem] text-[var(--muted)]">
-              {user.name} · {user.email}
+            <p className="mt-1.5 text-xs text-[var(--muted)]">
+              Admin sesi: <strong className="text-[var(--ink)]">{user.name}</strong>
+              {booking.guide_name ? ` · Pemandu: ${booking.guide_name}` : ""}
+            </p>
+            <p className="mt-1 font-mono text-[0.65rem] text-[var(--muted)]">
+              <Clock size={11} className="mr-1 inline" />
+              Dibuat {String(booking.created_at).slice(0, 16).replace("T", " ")} WIB
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-[0.65rem] text-[var(--muted)]">
+              <ShieldCheck size={12} className="text-[var(--jade)]" /> Terhubung ke kalender kuota
             </p>
           </div>
         </div>

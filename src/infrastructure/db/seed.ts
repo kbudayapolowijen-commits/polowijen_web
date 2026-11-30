@@ -23,11 +23,14 @@ export async function ensureSchemaAndSeed() {
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       phone TEXT,
+      default_institution TEXT,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'VISITOR' CHECK (role IN ('VISITOR', 'ADMIN')),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
+
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS default_institution TEXT;`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS packages (
@@ -58,20 +61,99 @@ export async function ensureSchemaAndSeed() {
       coordinator_name TEXT NOT NULL,
       coordinator_email TEXT NOT NULL,
       whatsapp_number TEXT NOT NULL,
-      pax_count INTEGER NOT NULL CHECK (pax_count BETWEEN 10 AND 30),
+      pax_count INTEGER NOT NULL CHECK (pax_count BETWEEN 1 AND 30),
       total_price INTEGER NOT NULL,
+      dp_amount INTEGER NOT NULL DEFAULT 0,
       notes TEXT,
+      admin_notes TEXT,
+      guide_name TEXT,
+      source TEXT NOT NULL DEFAULT 'WEB',
       payment_proof_webp TEXT,
       status TEXT NOT NULL DEFAULT 'PENDING_PAYMENT'
-        CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'CANCELLED')),
+        CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS dp_amount INTEGER NOT NULL DEFAULT 0;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS admin_notes TEXT;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guide_name TEXT;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'WEB';`;
+
+  await sql`
+    ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_pax_range_check;
+  `;
+  await sql`
+    ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_pax_count_check;
+  `;
+  await sql`
+    ALTER TABLE bookings ADD CONSTRAINT bookings_pax_range_check CHECK (pax_count BETWEEN 1 AND 30);
+  `;
+
+  await sql`
+    ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_status_check;
+  `;
+  await sql`
+    ALTER TABLE bookings ADD CONSTRAINT bookings_status_check
+    CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED'));
+  `;
+
+  await sql`
+    ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_source_check;
+  `;
+  await sql`
+    ALTER TABLE bookings ADD CONSTRAINT bookings_source_check
+    CHECK (source IN ('WEB', 'ADMIN'));
+  `;
+
+  await sql`DROP INDEX IF EXISTS uniq_active_visit_date;`;
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_visit_date
+    ON bookings (visit_date)
+    WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED');
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS blocked_dates (
+      id SERIAL PRIMARY KEY,
+      blocked_date DATE NOT NULL UNIQUE,
+      reason TEXT NOT NULL,
+      created_by TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
 
   await sql`
-    CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_visit_date
-    ON bookings (visit_date)
-    WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED');
+    CREATE TABLE IF NOT EXISTS site_settings (
+      id SERIAL PRIMARY KEY,
+      bank_name TEXT NOT NULL,
+      bank_account TEXT NOT NULL,
+      bank_holder TEXT NOT NULL,
+      whatsapp_number TEXT NOT NULL,
+      whatsapp_label TEXT NOT NULL,
+      service_hours TEXT NOT NULL,
+      address TEXT NOT NULL,
+      dp_percent INTEGER NOT NULL DEFAULT 50,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+
+  await sql`
+    INSERT INTO site_settings (
+      id, bank_name, bank_account, bank_holder, whatsapp_number, whatsapp_label, service_hours, address, dp_percent
+    )
+    VALUES (
+      1,
+      'Bank Jatim / BRI',
+      '0041-01-002938-50-7',
+      'Pokdarwis Kampung Budaya Polowijen',
+      '628155181303',
+      'Ki Demang · 0815-5181-303',
+      '08.00 – 17.00 WIB',
+      'Jl. Cakalang RT 3 RW 2, Polowijen, Blimbing, Kota Malang',
+      50
+    )
+    ON CONFLICT (id) DO NOTHING;
   `;
 
   await sql`
@@ -100,108 +182,120 @@ export async function ensureSchemaAndSeed() {
     ON CONFLICT (email) DO NOTHING;
   `;
 
-  // Seed 5 Authentic Cultural Packages (Mixed Pricing: PER_PERSON & PER_GROUP)
+  // Seed 5 Official Cultural Packages matching public/images/Paket kbp.jpg
   const initialPackages = [
     {
       slug: "paket-sambang-kampung",
       name: "Paket Sambang Kampung",
-      tagline: "Warisi Tradisi Lestarikan Budaya",
+      tagline: "Maks. 30 org Rp 1.000.000 (selebihnya Rp 30.000/org) · Sinau budaya, tari & batik",
       description:
-        "Paket primer untuk rombongan mahasiswa, pelajar, dan komunitas budaya. Peserta menelusuri sanggar pahat, sumur kuno, dan dapur warga dalam satu tarif grup all-inclusive.",
+        "Warisi Tradisi Lestarikan Budaya. Paket rombongan utama dengan kontribusi Rp 1.000.000 untuk maksimal 30 orang (kelebihan peserta Rp 30.000/orang). Mencakup sinau budaya adat dan tradisi, sajian tari tradisi/topeng, demo membatik/topeng, bebas dokumentasi, kudapan jajanan lawas, dan omben-omben jamu/dawet. Tambah makan sego berkat Rp 20.000/orang.",
       facilities: [
-        "Sesi materi sejarah Topeng Malangan & Mbah Reni",
-        "Tur Sumur Windu & makam Mbah Reni",
-        "Workshop batik motif Polowijen",
-        "Jamu/dawet tradisional & sertifikat kunjungan",
+        "Maks. 30 org Rp 1.000.000, selebihnya Rp 30.000/org",
+        "Sinau Budaya adat dan tradisi",
+        "Sajian Tari Tradisi / Topeng",
+        "Bebas dokumentasi",
+        "Demo membatik / topeng",
+        "Kudapan jajanan lawas",
+        "Omben-omben jamu / dawet",
+        "Tambah makan sego berkat Rp 20.000/orang",
       ],
       priceType: "PER_GROUP",
       price: 1000000,
-      minPax: 30,
+      minPax: 10,
       maxPax: 30,
-      imageWebp:
-        "/images/paket-sambang-kampung.webp",
+      imageWebp: "/images/sambung-kampung.webp",
     },
     {
       slug: "paket-sobo-pawon",
       name: "Paket Sobo Pawon",
-      tagline: "Eksplorasi gastronomi tradisional di dapur warga Polowijen",
+      tagline: "Tiap orang Rp 30.000/org · Busana tradisional, masak cethik geni pawon & medayoh",
       description:
-        "Pengalaman menyatu dengan kehidupan warga melalui kuliner warisan Jawa Timur. Rombongan diajak mengenal bahan pangan lokal, memasak hidangan klasik di pawon tradisional, dan menikmati santap bersama di pelataran bambu.",
+        "Pengalaman menyatu dengan keseharian dapur warga Polowijen seharga Rp 30.000 per orang. Tersedia busana tradisional, bebas dokumentasi, aktivitas memasak cethik geni pawon, membatik/mewarnai kerajinan, medayoh ke omah warga, serta omben-omben kopi dan rempah-rempah. Tambah makan sego berkat Rp 20.000/orang.",
       facilities: [
-        "Tur dapur tradisional (Pawon) warga lokal",
-        "Workshop pengolahan kudapan & jamu Polowijen",
-        "Makan siang prasmanan menu desa lengkap",
-        "Resep arsip kuliner tradisional Polowijen",
+        "Tiap orang Rp 30.000/org",
+        "Sedia busana tradisional",
+        "Bebas dokumentasi",
+        "Masak Cethik Geni Pawon",
+        "Membatik / mewarnai kerajinan",
+        "Medayoh ke omah warga",
+        "Omben-omben kopi / rempah-rempah",
+        "Tambah makan sego berkat Rp 20.000/org",
       ],
       priceType: "PER_PERSON",
       price: 30000,
       minPax: 10,
       maxPax: 30,
-      imageWebp:
-        "/images/sobo-pawon.webp",
+      imageWebp: "/images/sobo-pawon.webp",
     },
     {
       slug: "paket-medoyoh",
-      name: "Paket Medoyoh",
-      tagline: "Dialog budaya mendalam bersama sesepuh & penggerak kampung",
+      name: "Paket Medayoh",
+      tagline: "Khusus Sabtu (13.00–17.00) · Kelompok 3–10 org · Rp 30.000/org",
       description:
-        "Sesi bertamu (Medoyoh) formal maupun semi-formal untuk universitas, instansi, dan komunitas riset. Dilaksanakan setiap hari Sabtu pukul 13:00–17:00 dengan kapasitas 3–10 pax.",
+        "Sesi bertamu (Medayoh) khusus setiap hari Sabtu pukul 13.00–17.00 WIB untuk kelompok 3–10 orang dengan biaya Rp 30.000 per orang. Meliputi sinau budaya dan wawancara, sajian gladhi tari Topeng, bebas dokumentasi, serta omben-omben dan jajanan lawas. Tambah makan sego berkat Rp 20.000/org.",
       facilities: [
-        "Reservasi eksklusif Pendopo Sarasehan",
-        "Narasumber sesepuh & penggerak kampung",
-        "Sesi tanya-jawab riset",
-        "Polo pendem & kopi/teh tubruk lokal",
+        "Khusus Sabtu (13.00–17.00)",
+        "Kelompok 3–10 org",
+        "Tiap orang @ Rp 30.000",
+        "Sinau budaya & wawancara",
+        "Bebas dokumentasi",
+        "Sajian gladhi tari Topeng",
+        "Omben-omben dan jajanan lawas",
+        "Tambah makan sego berkat Rp 20.000/org",
       ],
       priceType: "PER_PERSON",
       price: 30000,
       minPax: 3,
       maxPax: 10,
-      imageWebp:
-        "/images/medoyoh.webp",
+      imageWebp: "/images/medoyoh.webp",
     },
     {
       slug: "paket-selamatan-metri",
-      name: "Paket Selamatan / Metri",
-      tagline: "Penghayatan tata upacara adat, doa tradisi, dan tumpengan",
+      name: "Paket Selametan / Metri",
+      tagline: "Rp 1.000.000 untuk 20 org · Cocok untuk metri weton (kelahiran & pernikahan)",
       description:
-        "Menghadirkan pengalaman sakral tradisi Metri / Selamatan Jawa bagi rombongan yang ingin mempelajari antropologi ritual, simbolisme tumpeng, serta filosofi syukur masyarakat Polowijen.",
+        "Upacara adat selametan dengan paket Rp 1.000.000 untuk hingga 20 orang, cocok untuk metri weton (ulang tahun kelahiran maupun pernikahan). Rombongan memakai busana adat lengkap dengan Sego Tumpeng / sego berkat, Jenang Sengkolo, jajanan lawas, wedangan, dan ngopi. Area bisa didekorasi dan bebas dokumentasi.",
       facilities: [
-        "Penyajian Tumpeng Adat untuk 10–30 peserta",
-        "Penjelasan simbolisme ubo rampe & doa tradisi",
-        "Iringan karawitan / mocopat pembuka",
-        "Santap tumpeng bersama warga & sesepuh",
+        "Rp 1.000.000 untuk 20 org",
+        "Cocok untuk metri weton (ulang tahun kelahiran, pernikahan)",
+        "Memakai busana adat",
+        "Sego Tumpeng / sego berkat",
+        "Jenang Sengkolo",
+        "Jajanan lawas, Wedangan, Ngopi",
+        "Bisa didekorasi, Bebas dokumentasi",
       ],
       priceType: "PER_GROUP",
       price: 1000000,
-      minPax: 20,
+      minPax: 1,
       maxPax: 20,
-      imageWebp:
-        "/images/selamatan-metri.webp",
+      imageWebp: "/images/selamatan-metri.webp",
     },
     {
       slug: "paket-hasta-karya",
       name: "Paket Hasta Karya",
-      tagline: "Praktik kriya tradisional:ukir, batik, dan lukis Topeng",
+      tagline: "Workshop kriya mulai Rp 25.000/org · Memahat topeng, membatik/ecoprint & melukis",
       description:
-        "Paket workshop kriya dengan aktivitas berbeda:ukir topeng kayu sengon, canting batik motif Polowijen, atau lukis topeng gipsum. Setiap peserta membawa pulang hasil karya sendiri.",
+        "Lokakarya kriya langsung bersama perajin Kampung Budaya Polowijen dengan pilihan kegiatan per orang: memahat topeng Rp 100.000/org, membatik/ecoprint Rp 50.000/org, melukis topeng Rp 25.000/org, melukis jaranan Rp 25.000/org, melukis anyaman bambu Rp 25.000/org, atau melukis wayang Rp 25.000/org. Cantumkan pilihan karya di catatan pemesanan.",
       facilities: [
-        "1 kit bahan kriya per peserta (pilih: ukir/ukir/topeng)",
-        "Peralatan lengkap selama sesi workshop",
-        "Pendampingan langsung perajin senior",
-        "Hasil karya dibawa pulang",
+        "Memahat topeng Rp 100.000/org",
+        "Membatik / ecoprint Rp 50.000/org",
+        "Melukis topeng Rp 25.000/org",
+        "Melukis jaranan Rp 25.000/org",
+        "Melukis anyaman bambu Rp 25.000/org",
+        "Melukis wayang Rp 25.000/org",
       ],
       priceType: "PER_PERSON",
-      price: 100000,
+      price: 25000,
       minPax: 10,
       maxPax: 30,
-      imageWebp:
-        "/images/hasta-karya.webp",
+      imageWebp: "/images/hasta-karya.webp",
     },
   ];
 
   for (const pkg of initialPackages) {
     await sql`
-      INSERT INTO packages (slug, name, tagline, description, facilities, price_type, price, min_pax, max_pax, image_webp)
+      INSERT INTO packages (slug, name, tagline, description, facilities, price_type, price, min_pax, max_pax, image_webp, is_active)
       VALUES (
         ${pkg.slug},
         ${pkg.name},
@@ -212,7 +306,8 @@ export async function ensureSchemaAndSeed() {
         ${pkg.price},
         ${pkg.minPax},
         ${pkg.maxPax},
-        ${pkg.imageWebp}
+        ${pkg.imageWebp},
+        TRUE
       )
       ON CONFLICT (slug) DO UPDATE SET
         name = EXCLUDED.name,
@@ -221,9 +316,25 @@ export async function ensureSchemaAndSeed() {
         facilities = EXCLUDED.facilities,
         price_type = EXCLUDED.price_type,
         price = EXCLUDED.price,
-        image_webp = EXCLUDED.image_webp;
+        min_pax = EXCLUDED.min_pax,
+        max_pax = EXCLUDED.max_pax,
+        image_webp = EXCLUDED.image_webp,
+        is_active = TRUE;
     `;
   }
+
+  // Deactivate legacy package slugs replaced by the 5 packages above while preserving existing bookings FK
+  await sql`
+    UPDATE packages
+    SET is_active = FALSE
+    WHERE slug NOT IN (
+      'paket-sambang-kampung',
+      'paket-sobo-pawon',
+      'paket-medoyoh',
+      'paket-selamatan-metri',
+      'paket-hasta-karya'
+    );
+  `;
 
   // Seed initial Posts (NEWS, EVENT, GALLERY)
   const initialPosts = [

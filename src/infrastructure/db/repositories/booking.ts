@@ -12,7 +12,8 @@ export async function getBookings(): Promise<AdminBooking[]> {
     SELECT
       b.id, b.booking_code, b.visit_date::text,
       b.institution_name, b.coordinator_name, b.coordinator_email,
-      b.whatsapp_number, b.pax_count, b.total_price, b.notes,
+      b.whatsapp_number, b.pax_count, b.total_price, b.dp_amount,
+      b.notes, b.admin_notes, b.guide_name, b.source,
       b.payment_proof_webp, b.status, b.created_at::text,
       p.name AS package_name, p.slug AS package_slug,
       p.price_type, p.price AS unit_price, p.min_pax, p.max_pax, p.facilities
@@ -26,7 +27,7 @@ export async function getBookings(): Promise<AdminBooking[]> {
 export async function getCounts(): Promise<BookingCounts> {
   const rows = await sql`
     SELECT
-      COUNT(*) FILTER (WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED'))::int AS bookings,
+      COUNT(*) FILTER (WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED'))::int AS bookings,
       COUNT(*) FILTER (WHERE status = 'WAITING_VERIFICATION')::int AS pending,
       (SELECT COUNT(*)::int FROM packages) AS packages,
       (SELECT COUNT(*)::int FROM posts) AS posts
@@ -41,23 +42,52 @@ export async function getCounts(): Promise<BookingCounts> {
   };
 }
 
-/** Egress optimization: hanya string tanggal yang terkunci, untuk kalender ketersediaan. */
+/** Egress optimization: tanggal yang terisi booking aktif maupun diblokir admin. */
 export async function listActiveBookedDates(): Promise<string[]> {
   const rows = await sql`
-    SELECT visit_date::text AS visit_date
-    FROM bookings
-    WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED')
-      AND visit_date >= CURRENT_DATE
+    SELECT DISTINCT visit_date FROM (
+      SELECT visit_date::text AS visit_date
+      FROM bookings
+      WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED')
+        AND visit_date >= CURRENT_DATE
+      UNION
+      SELECT blocked_date::text AS visit_date
+      FROM blocked_dates
+      WHERE blocked_date >= CURRENT_DATE
+    ) d
     ORDER BY visit_date ASC
     LIMIT 365
   `;
   return rows.map((r) => String(r.visit_date));
 }
 
+export async function getActiveBookingOnDate(visitDate: string, excludeBookingId?: number) {
+  const rows = excludeBookingId
+    ? await sql`
+        SELECT id, booking_code, institution_name, status
+        FROM bookings
+        WHERE visit_date = ${visitDate}
+          AND id <> ${excludeBookingId}
+          AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED')
+        LIMIT 1
+      `
+    : await sql`
+        SELECT id, booking_code, institution_name, status
+        FROM bookings
+        WHERE visit_date = ${visitDate}
+          AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED')
+        LIMIT 1
+      `;
+  return rows[0] as
+    | { id: number; booking_code: string; institution_name: string; status: string }
+    | undefined;
+}
+
 export async function getBookingDetail(code: string): Promise<BookingDetail | null> {
   const rows = await sql`
     SELECT
       b.id,
+      b.user_id,
       b.booking_code,
       b.visit_date::text AS visit_date,
       b.institution_name,
@@ -66,7 +96,9 @@ export async function getBookingDetail(code: string): Promise<BookingDetail | nu
       b.whatsapp_number,
       b.pax_count,
       b.total_price,
+      b.dp_amount,
       b.notes,
+      b.guide_name,
       b.payment_proof_webp,
       b.status,
       b.created_at::text AS created_at,
@@ -91,9 +123,15 @@ export async function listUserBookings(userId: number, email: string): Promise<U
       b.institution_name,
       b.pax_count,
       b.total_price,
+      b.dp_amount,
+      b.guide_name,
+      b.payment_proof_webp,
+      b.notes,
+      b.whatsapp_number,
       b.status,
       b.created_at::text AS created_at,
       p.name AS package_name,
+      p.slug AS package_slug,
       p.price_type
     FROM bookings b
     JOIN packages p ON p.id = b.package_id
@@ -108,8 +146,16 @@ export async function listUserBookings(userId: number, email: string): Promise<U
     institution_name: String(r.institution_name),
     pax_count: Number(r.pax_count),
     total_price: Number(r.total_price),
+    dp_amount: Number(r.dp_amount ?? 0),
     status: String(r.status),
     package_name: String(r.package_name),
+    package_slug: String(r.package_slug),
+    price_type: String(r.price_type),
+    guide_name: r.guide_name ? String(r.guide_name) : null,
+    payment_proof_webp: r.payment_proof_webp ? String(r.payment_proof_webp) : null,
+    notes: r.notes ? String(r.notes) : null,
+    whatsapp_number: String(r.whatsapp_number),
+    created_at: String(r.created_at),
   }));
 }
 
@@ -126,7 +172,11 @@ export async function insertBooking(input: NewBookingInput) {
       whatsapp_number,
       pax_count,
       total_price,
+      dp_amount,
       notes,
+      admin_notes,
+      guide_name,
+      source,
       status
     ) VALUES (
       ${input.bookingCode},
@@ -139,10 +189,14 @@ export async function insertBooking(input: NewBookingInput) {
       ${input.whatsappNumber},
       ${input.paxCount},
       ${input.totalPrice},
+      ${input.dpAmount ?? 0},
       ${input.notes},
-      'PENDING_PAYMENT'
+      ${input.adminNotes ?? null},
+      ${input.guideName ?? null},
+      ${input.source ?? "WEB"},
+      ${input.status ?? "PENDING_PAYMENT"}
     )
-    RETURNING booking_code, visit_date::text AS visit_date, total_price, status
+    RETURNING id, booking_code, visit_date::text AS visit_date, total_price, dp_amount, status, source
   `;
   return rows[0];
 }
@@ -157,14 +211,71 @@ export async function updateBookingStatus(id: number, status: string) {
   return rows[0];
 }
 
+export async function updateBookingOperations(
+  id: number,
+  input: {
+    status?: string;
+    visitDate?: string;
+    guideName?: string | null;
+    adminNotes?: string | null;
+    dpAmount?: number;
+  }
+) {
+  const rows = await sql`
+    UPDATE bookings
+    SET
+      status = COALESCE(${input.status ?? null}, status),
+      visit_date = COALESCE(${input.visitDate ?? null}::date, visit_date),
+      guide_name = ${input.guideName ?? null},
+      admin_notes = ${input.adminNotes ?? null},
+      dp_amount = COALESCE(${input.dpAmount ?? null}::int, dp_amount)
+    WHERE id = ${id}
+    RETURNING id, booking_code, status, visit_date::text AS visit_date, guide_name, admin_notes, dp_amount
+  `;
+  return rows[0];
+}
+
 export async function setPaymentProof(bookingCode: string, paymentProofWebp: string) {
   const rows = await sql`
     UPDATE bookings
     SET
       payment_proof_webp = ${paymentProofWebp},
-      status = CASE WHEN status = 'CONFIRMED' THEN 'CONFIRMED' ELSE 'WAITING_VERIFICATION' END
+      status = 'WAITING_VERIFICATION'
     WHERE UPPER(booking_code) = ${bookingCode}
+      AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION')
     RETURNING booking_code, status
+  `;
+  return rows[0];
+}
+
+export async function visitorUpdateVisitDate(id: number, visitDate: string) {
+  const rows = await sql`
+    UPDATE bookings
+    SET visit_date = ${visitDate}::date
+    WHERE id = ${id}
+      AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION')
+    RETURNING id, booking_code, visit_date::text AS visit_date, status
+  `;
+  return rows[0];
+}
+
+export async function visitorCancelBooking(id: number) {
+  const rows = await sql`
+    UPDATE bookings
+    SET status = 'CANCELLED'
+    WHERE id = ${id}
+      AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION')
+    RETURNING id, booking_code, status, visit_date::text AS visit_date
+  `;
+  return rows[0];
+}
+
+export async function claimBookingById(bookingId: number, userId: number) {
+  const rows = await sql`
+    UPDATE bookings
+    SET user_id = ${userId}
+    WHERE id = ${bookingId} AND (user_id IS NULL OR user_id = ${userId})
+    RETURNING id, booking_code
   `;
   return rows[0];
 }
