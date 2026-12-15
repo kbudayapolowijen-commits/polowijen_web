@@ -50,13 +50,13 @@ export async function getPackageBySlug(slug: string): Promise<PackageItem | unde
 
 export async function getPackageById(id: number) {
   const rows = await sql`
-    SELECT id, name, price_type, price, min_pax, max_pax, is_active
+    SELECT id, slug, name, price_type, price, min_pax, max_pax, is_active
     FROM packages
     WHERE id = ${id}
     LIMIT 1
   `;
   return rows[0] as
-    | { id: number; name: string; price_type: string; price: number; min_pax: number; max_pax: number; is_active: boolean }
+    | { id: number; slug: string; name: string; price_type: string; price: number; min_pax: number; max_pax: number; is_active: boolean }
     | undefined;
 }
 

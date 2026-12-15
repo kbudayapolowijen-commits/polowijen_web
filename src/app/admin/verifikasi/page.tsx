@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "@phosphor-icons/react/dist/ssr";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
@@ -26,8 +27,8 @@ export const dynamic = "force-dynamic";
 
 const STATUS_TABS = [
   { key: "ALL", label: "Semua" },
-  { key: "WAITING_VERIFICATION", label: "Perlu Verifikasi" },
-  { key: "PENDING_PAYMENT", label: "Menunggu DP" },
+  { key: "WAITING_VERIFICATION", label: "Menunggu Validasi" },
+  { key: "PENDING_PAYMENT", label: "Menunggu Pembayaran" },
   { key: "CONFIRMED", label: "Terkonfirmasi" },
   { key: "COMPLETED", label: "Selesai" },
   { key: "CANCELLED", label: "Dibatalkan" },
@@ -94,14 +95,14 @@ export default async function AdminVerifikasiPage({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Menunggu Verifikasi"
+          label="Menunggu Validasi"
           value={pending.length}
           suffix="rombongan"
           note={formatRupiah(pendingValue)}
           tone="accent"
         />
         <AdminStat
-          label="Menunggu DP"
+          label="Menunggu Pembayaran"
           value={waitingDp.length}
           suffix="slot"
           note="Belum mengunggah bukti"
@@ -172,9 +173,9 @@ export default async function AdminVerifikasiPage({
                 <thead>
                   <tr>
                     <th>Kode &amp; Rombongan</th>
-                    <th>Jadwal</th>
+                    <th>Jadwal &amp; Jam</th>
                     <th>Paket &amp; Peserta</th>
-                    <th>Tagihan &amp; DP</th>
+                    <th>Pembayaran (100%)</th>
                     <th>Status</th>
                     <th>Tindakan</th>
                   </tr>
@@ -204,7 +205,7 @@ export default async function AdminVerifikasiPage({
                         </td>
                         <td>
                           <p className="text-[0.75rem] text-[var(--on-surface)]">
-                            {formatDateId(b.visit_date)}
+                            {formatDateId(b.visit_date)} · {b.visit_time || "10:00"} WIB
                           </p>
                           <p className="mt-0.5 text-[0.65rem] text-[var(--muted)]">
                             {b.guide_name ? `PIC: ${b.guide_name}` : "1 grup / hari"}
@@ -219,11 +220,8 @@ export default async function AdminVerifikasiPage({
                             {formatRupiah(Number(b.total_price))}
                           </p>
                           <p className="mt-0.5 text-[0.65rem] text-[var(--muted)]">
-                            {b.dp_amount > 0
-                              ? `DP masuk: ${formatRupiah(Number(b.dp_amount))}`
-                              : b.payment_proof_webp
-                                ? "Bukti diunggah"
-                                : "Belum ada bukti"}
+                            {formatPaymentMethodLabel(b.payment_method)} ·{" "}
+                            {b.payment_proof_webp ? "Bukti diunggah" : "Belum ada bukti"}
                           </p>
                         </td>
                         <td>

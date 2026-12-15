@@ -1,8 +1,17 @@
-import { calculateTotalPrice, generateBookingCode, validatePaxCount } from "@/core/booking/rules";
+import {
+  calculateTotalPrice,
+  generateBookingCode,
+  validatePaxCount,
+  validatePaymentMethod,
+  validateVisitTime,
+} from "@/core/booking/rules";
+import type { PaymentMethod } from "@/core/booking/types";
 import type { SessionUser } from "@/core/user/types";
 import { getBlockedDate } from "@/infrastructure/db/repositories/blocked-dates";
-import { getPackageById } from "@/infrastructure/db/repositories/package";
 import { insertBooking } from "@/infrastructure/db/repositories/booking";
+import { getPackageById } from "@/infrastructure/db/repositories/package";
+import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
+import { todayWibYmd } from "@/shared/format";
 import type { Result } from "@/shared/result";
 
 type Body = Record<string, any>;
@@ -13,6 +22,7 @@ export async function createBooking(
 ): Promise<Result<{ booking: unknown }>> {
   const packageId = Number(body.packageId);
   const visitDate = String(body.visitDate || "").trim();
+  const visitTimeInput = String(body.visitTime || "").trim();
   const institutionName = String(body.institutionName || "").trim();
   const coordinatorName = String(body.coordinatorName || sessionUser?.name || "").trim();
   const coordinatorEmail = String(body.coordinatorEmail || sessionUser?.email || "")
@@ -20,6 +30,8 @@ export async function createBooking(
     .toLowerCase();
   const whatsappNumber = String(body.whatsappNumber || sessionUser?.phone || "").trim();
   const paxCount = Number(body.paxCount);
+  const paymentMethodInput = String(body.paymentMethod || "").trim();
+  const paymentProofWebp = String(body.paymentProofWebp || "");
   const notes = body.notes ? String(body.notes).trim() : null;
 
   if (
@@ -37,9 +49,66 @@ export async function createBooking(
     };
   }
 
+  if (visitDate <= todayWibYmd()) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Tanggal kunjungan minimal H+1 dari hari ini.",
+    };
+  }
+
   const pkg = await getPackageById(packageId);
   if (!pkg || !pkg.is_active) {
     return { ok: false, status: 404, error: "Paket layanan budaya tidak tersedia." };
+  }
+
+  let visitTime: string;
+  try {
+    visitTime = validateVisitTime(visitTimeInput, pkg.slug);
+  } catch (err) {
+    return {
+      ok: false,
+      status: 400,
+      error: err instanceof Error ? err.message : "Jam kunjungan tidak sesuai jam operasional.",
+    };
+  }
+
+  let paymentMethod: PaymentMethod;
+  try {
+    paymentMethod = validatePaymentMethod(paymentMethodInput);
+  } catch (err) {
+    return {
+      ok: false,
+      status: 400,
+      error: err instanceof Error ? err.message : "Metode pembayaran tidak valid.",
+    };
+  }
+
+  if (paymentMethod === "QRIS") {
+    const settings = await getSiteSettings();
+    if (!settings.qris_image_webp) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Pembayaran QRIS belum tersedia. Silakan pilih metode Transfer Bank.",
+      };
+    }
+  }
+
+  if (!paymentProofWebp.startsWith("data:image/")) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Bukti pembayaran (gambar WebP) wajib diunggah sebelum mengirim reservasi.",
+    };
+  }
+
+  if (paymentProofWebp.length > 250 * 1024) {
+    return {
+      ok: false,
+      status: 413,
+      error: "Ukuran bukti pembayaran terlalu besar. Gunakan kompresi otomatis di halaman.",
+    };
   }
 
   try {
@@ -75,15 +144,19 @@ export async function createBooking(
       userId: sessionUser?.id ?? null,
       packageId,
       visitDate,
+      visitTime,
       institutionName,
       coordinatorName,
       coordinatorEmail,
       whatsappNumber,
       paxCount,
       totalPrice,
+      dpAmount: totalPrice,
+      paymentMethod,
+      paymentProofWebp,
       notes,
       source: "WEB",
-      status: "PENDING_PAYMENT",
+      status: "WAITING_VERIFICATION",
     });
     return { ok: true, data: { booking } };
   } catch (dbErr: unknown) {

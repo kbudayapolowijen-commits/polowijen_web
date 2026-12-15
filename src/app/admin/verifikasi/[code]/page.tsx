@@ -11,6 +11,7 @@ import {
   Wallet,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
@@ -45,18 +46,18 @@ export default async function AdminVerificationDetailPage({
 
   const pill = statusPill(booking.status);
   const total = Number(booking.total_price);
-  const dpEstimate = Math.round((total * settings.dp_percent) / 100);
-  const dpPaid = Number(booking.dp_amount || 0);
-  const remaining = Math.max(0, total - dpPaid);
+  const visitTime = booking.visit_time || "10:00";
+  const paymentMethodLabel = formatPaymentMethodLabel(booking.payment_method);
 
   const waMessage = encodeURIComponent(
-    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), terkait reservasi ${booking.booking_code} pada ${formatDateId(booking.visit_date)} di Kampung Budaya Polowijen. Status saat ini: ${pill.label}.`
+    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), terkait reservasi ${booking.booking_code} pada ${formatDateId(booking.visit_date)} pukul ${visitTime} WIB di Kampung Budaya Polowijen. Status saat ini: ${pill.label}.`
   );
 
   const rows = [
     ["Kode reservasi", booking.booking_code],
     ["Sumber", booking.source === "ADMIN" ? "Input Manual Admin" : "Web Publik"],
-    ["Tanggal kunjungan", formatDateId(booking.visit_date)],
+    ["Tanggal & jam kunjungan", `${formatDateId(booking.visit_date)} · ${visitTime} WIB`],
+    ["Metode pembayaran", `${paymentMethodLabel} (Full 100%)`],
     ["Jumlah peserta", `${booking.pax_count} pax`],
     ["Koordinator", booking.coordinator_name],
     ["Email", booking.coordinator_email],
@@ -83,16 +84,16 @@ export default async function AdminVerificationDetailPage({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Total Tagihan"
+          label="Total Pembayaran (100%)"
           value={formatRupiah(total).replace(",00", "")}
-          note={booking.price_type === "PER_PERSON" ? "Per peserta" : "Tarif rombongan"}
+          note={booking.price_type === "PER_PERSON" ? "Per peserta · Tanpa DP" : "Tarif rombongan · Tanpa DP"}
           icon={<Wallet size={17} />}
           tone="accent"
         />
         <AdminStat
-          label="DP Tercatat / Sisa"
-          value={formatRupiah(dpPaid).replace(",00", "")}
-          note={`Target DP ${settings.dp_percent}%: ${formatRupiah(dpEstimate)} · Sisa: ${formatRupiah(remaining)}`}
+          label="Metode &amp; Bukti"
+          value={paymentMethodLabel}
+          note={booking.payment_proof_webp ? "Bukti bayar terunggah" : "Belum ada bukti unggahan"}
           icon={<Receipt size={17} />}
         />
         <AdminStat
@@ -125,8 +126,8 @@ export default async function AdminVerificationDetailPage({
                   <div className="min-w-0 flex-1">
                     <p className="a-display text-sm text-[var(--ink)]">Bukti diunggah pengunjung</p>
                     <p className="mt-2 text-[0.7rem] leading-relaxed text-[var(--muted)]">
-                      Periksa nominal mutasi rekening sebelum mencatat DP masuk dan mengonfirmasi
-                      jadwal kunjungan.
+                      Periksa nominal transfer penuh 100% ({formatRupiah(total)}) sebelum
+                      memvalidasi dan mengonfirmasi jadwal kunjungan.
                     </p>
                     <div className="mt-3">
                       <ProofModal src={booking.payment_proof_webp} label="Buka Layar Penuh" />
@@ -134,27 +135,26 @@ export default async function AdminVerificationDetailPage({
                   </div>
                 </div>
               ) : (
-                <div className="a-card-soft px-5 py-8 text-center text-xs text-[var(--muted)]">
-                  Belum ada bukti transfer WebP terunggah. Untuk transaksi tunai/WhatsApp langsung,
-                  catat nominal DP masuk pada panel operasional di kanan.
-                </div>
+              <div className="a-card-soft px-5 py-8 text-center text-xs text-[var(--muted)]">
+                Belum ada bukti bayar WebP terunggah.
+              </div>
               )}
             </div>
           </AdminSection>
 
           <AdminSection
-            title="Edit Jadwal, DP &amp; Penugasan Pemandu"
-            note="Ubah tanggal (reschedule), catat pembayaran DP, dan assign pemandu"
+            title="Edit Jadwal, Metode Bayar &amp; Pemandu"
+            note="Ubah tanggal/jam (reschedule), metode pembayaran, dan assign pemandu"
           >
             <BookingOpsPanel
               bookingId={booking.id}
               initialVisitDate={booking.visit_date}
+              initialVisitTime={visitTime}
+              initialPaymentMethod={booking.payment_method}
+              packageSlug={booking.package_slug}
               initialStatus={booking.status}
               initialGuideName={booking.guide_name}
               initialAdminNotes={booking.admin_notes}
-              initialDpAmount={dpPaid}
-              totalPrice={total}
-              dpPercent={settings.dp_percent}
             />
           </AdminSection>
 
@@ -226,19 +226,13 @@ export default async function AdminVerificationDetailPage({
                 </p>
               </div>
               <div className="flex items-center justify-between text-[0.75rem]">
-                <span className="text-[var(--muted)]">Acuan DP ({settings.dp_percent}%)</span>
-                <span className="font-mono text-[var(--ink)]">{formatRupiah(dpEstimate)}</span>
-              </div>
-              <div className="flex items-center justify-between text-[0.75rem]">
-                <span className="text-[var(--muted)]">DP / Pembayaran tercatat</span>
-                <span className="font-mono font-semibold text-[var(--jade)]">
-                  {formatRupiah(dpPaid)}
-                </span>
+                <span className="text-[var(--muted)]">Metode Pembayaran</span>
+                <span className="font-mono font-semibold text-[var(--ink)]">{paymentMethodLabel}</span>
               </div>
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
-                <span className="a-label">Sisa pelunasan</span>
+                <span className="a-label">Total Pembayaran Full (100%)</span>
                 <span className="a-display text-lg text-[var(--accent)]">
-                  {formatRupiah(remaining)}
+                  {formatRupiah(total)}
                 </span>
               </div>
             </div>

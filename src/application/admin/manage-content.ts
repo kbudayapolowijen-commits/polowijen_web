@@ -1,6 +1,12 @@
 import bcrypt from "bcryptjs";
-import { calculateTotalPrice, generateBookingCode, validatePaxCount } from "@/core/booking/rules";
-import type { BookingStatus } from "@/core/booking/types";
+import {
+  calculateTotalPrice,
+  generateBookingCode,
+  validatePaxCount,
+  validatePaymentMethod,
+  validateVisitTime,
+} from "@/core/booking/rules";
+import type { BookingStatus, PaymentMethod } from "@/core/booking/types";
 import type { PriceType } from "@/core/package/types";
 import type { PostCategory } from "@/core/post/types";
 import type { SessionUser } from "@/core/user/types";
@@ -104,12 +110,31 @@ export async function updateBookingOps(body: Body): Promise<Result<{ booking: un
     }
   }
 
-  const dpAmount =
-    body.dpAmount !== undefined && body.dpAmount !== ""
-      ? Math.max(0, Math.round(Number(body.dpAmount)))
-      : undefined;
-  if (dpAmount !== undefined && !Number.isFinite(dpAmount)) {
-    return { ok: false, status: 400, error: "Nominal DP tidak valid." };
+  const visitTimeInput = body.visitTime ? String(body.visitTime).trim() : undefined;
+  let visitTime: string | undefined;
+  if (visitTimeInput) {
+    try {
+      visitTime = validateVisitTime(visitTimeInput);
+    } catch (err) {
+      return {
+        ok: false,
+        status: 400,
+        error: err instanceof Error ? err.message : "Jam kunjungan tidak valid.",
+      };
+    }
+  }
+
+  let paymentMethod: PaymentMethod | undefined;
+  if (body.paymentMethod) {
+    try {
+      paymentMethod = validatePaymentMethod(String(body.paymentMethod));
+    } catch (err) {
+      return {
+        ok: false,
+        status: 400,
+        error: err instanceof Error ? err.message : "Metode pembayaran tidak valid.",
+      };
+    }
   }
 
   const guideName =
@@ -121,9 +146,10 @@ export async function updateBookingOps(body: Body): Promise<Result<{ booking: un
     const booking = await updateBookingOperations(bookingId, {
       status,
       visitDate,
+      visitTime,
+      paymentMethod,
       guideName,
       adminNotes,
-      dpAmount,
     });
     if (!booking) {
       return { ok: false, status: 404, error: "Data reservasi tidak ditemukan." };
@@ -145,6 +171,7 @@ export async function updateBookingOps(body: Body): Promise<Result<{ booking: un
 export async function createManualBooking(body: Body): Promise<Result<{ booking: unknown }>> {
   const packageId = Number(body.packageId);
   const visitDate = String(body.visitDate || "").trim();
+  const visitTimeInput = String(body.visitTime || "10:00").trim();
   const institutionName = String(body.institutionName || "").trim();
   const coordinatorName = String(body.coordinatorName || "").trim();
   const coordinatorEmail = String(body.coordinatorEmail || "walkin@polowijen.id")
@@ -155,7 +182,7 @@ export async function createManualBooking(body: Body): Promise<Result<{ booking:
   const notes = body.notes ? String(body.notes).trim() : null;
   const adminNotes = body.adminNotes ? String(body.adminNotes).trim() : null;
   const guideName = body.guideName ? String(body.guideName).trim() : null;
-  const dpAmount = Math.max(0, Math.round(Number(body.dpAmount || 0)));
+  const paymentMethodInput = String(body.paymentMethod || "BANK_TRANSFER").trim();
   const requestedStatus = String(body.status || "CONFIRMED") as BookingStatus;
 
   if (
@@ -179,6 +206,28 @@ export async function createManualBooking(body: Body): Promise<Result<{ booking:
   const pkg = await getPackageById(packageId);
   if (!pkg) {
     return { ok: false, status: 404, error: "Paket layanan budaya tidak ditemukan." };
+  }
+
+  let visitTime: string;
+  try {
+    visitTime = validateVisitTime(visitTimeInput, pkg.slug);
+  } catch (err) {
+    return {
+      ok: false,
+      status: 400,
+      error: err instanceof Error ? err.message : "Jam kunjungan tidak sesuai jam operasional.",
+    };
+  }
+
+  let paymentMethod: PaymentMethod;
+  try {
+    paymentMethod = validatePaymentMethod(paymentMethodInput);
+  } catch (err) {
+    return {
+      ok: false,
+      status: 400,
+      error: err instanceof Error ? err.message : "Metode pembayaran tidak valid.",
+    };
   }
 
   try {
@@ -222,13 +271,15 @@ export async function createManualBooking(body: Body): Promise<Result<{ booking:
     userId: null,
     packageId,
     visitDate,
+    visitTime,
     institutionName,
     coordinatorName,
     coordinatorEmail,
     whatsappNumber,
     paxCount,
     totalPrice,
-    dpAmount,
+    dpAmount: requestedStatus === "CONFIRMED" ? totalPrice : 0,
+    paymentMethod,
     notes,
     adminNotes,
     guideName,
@@ -383,7 +434,7 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
   const whatsapp_label = String(body.whatsapp_label || "").trim();
   const service_hours = String(body.service_hours || "").trim();
   const address = String(body.address || "").trim();
-  const dp_percent = Math.round(Number(body.dp_percent ?? 50));
+  const qrisRaw = body.qris_image_webp ? String(body.qris_image_webp).trim() : null;
 
   if (
     !bank_name ||
@@ -397,8 +448,13 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
     return { ok: false, status: 400, error: "Seluruh kolom konfigurasi sanggar wajib diisi." };
   }
 
-  if (!Number.isFinite(dp_percent) || dp_percent < 10 || dp_percent > 100) {
-    return { ok: false, status: 400, error: "Persentase DP wajib antara 10% hingga 100%." };
+  if (qrisRaw) {
+    if (!qrisRaw.startsWith("data:image/")) {
+      return { ok: false, status: 400, error: "Format gambar QRIS wajib berupa data URI gambar." };
+    }
+    if (qrisRaw.length > 250 * 1024) {
+      return { ok: false, status: 413, error: "Ukuran gambar QRIS terlalu besar (maks. 250 KB)." };
+    }
   }
 
   const settings = await updateSiteSettings({
@@ -409,7 +465,8 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
     whatsapp_label,
     service_hours,
     address,
-    dp_percent,
+    dp_percent: 100,
+    qris_image_webp: qrisRaw,
   });
 
   return { ok: true, data: { settings } };

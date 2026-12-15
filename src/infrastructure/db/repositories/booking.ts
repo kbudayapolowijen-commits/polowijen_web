@@ -10,10 +10,10 @@ import type {
 export async function getBookings(): Promise<AdminBooking[]> {
   const rows = await sql`
     SELECT
-      b.id, b.booking_code, b.visit_date::text,
+      b.id, b.booking_code, b.visit_date::text, b.visit_time,
       b.institution_name, b.coordinator_name, b.coordinator_email,
       b.whatsapp_number, b.pax_count, b.total_price, b.dp_amount,
-      b.notes, b.admin_notes, b.guide_name, b.source,
+      b.payment_method, b.notes, b.admin_notes, b.guide_name, b.source,
       b.payment_proof_webp, b.status, b.created_at::text,
       p.name AS package_name, p.slug AS package_slug,
       p.price_type, p.price AS unit_price, p.min_pax, p.max_pax, p.facilities
@@ -90,6 +90,7 @@ export async function getBookingDetail(code: string): Promise<BookingDetail | nu
       b.user_id,
       b.booking_code,
       b.visit_date::text AS visit_date,
+      b.visit_time,
       b.institution_name,
       b.coordinator_name,
       b.coordinator_email,
@@ -97,6 +98,7 @@ export async function getBookingDetail(code: string): Promise<BookingDetail | nu
       b.pax_count,
       b.total_price,
       b.dp_amount,
+      b.payment_method,
       b.notes,
       b.guide_name,
       b.payment_proof_webp,
@@ -120,10 +122,12 @@ export async function listUserBookings(userId: number, email: string): Promise<U
       b.id,
       b.booking_code,
       b.visit_date::text AS visit_date,
+      b.visit_time,
       b.institution_name,
       b.pax_count,
       b.total_price,
       b.dp_amount,
+      b.payment_method,
       b.guide_name,
       b.payment_proof_webp,
       b.notes,
@@ -143,10 +147,12 @@ export async function listUserBookings(userId: number, email: string): Promise<U
     id: Number(r.id),
     booking_code: String(r.booking_code),
     visit_date: String(r.visit_date),
+    visit_time: String(r.visit_time || "10:00"),
     institution_name: String(r.institution_name),
     pax_count: Number(r.pax_count),
     total_price: Number(r.total_price),
     dp_amount: Number(r.dp_amount ?? 0),
+    payment_method: String(r.payment_method || "BANK_TRANSFER"),
     status: String(r.status),
     package_name: String(r.package_name),
     package_slug: String(r.package_slug),
@@ -166,6 +172,7 @@ export async function insertBooking(input: NewBookingInput) {
       user_id,
       package_id,
       visit_date,
+      visit_time,
       institution_name,
       coordinator_name,
       coordinator_email,
@@ -173,6 +180,8 @@ export async function insertBooking(input: NewBookingInput) {
       pax_count,
       total_price,
       dp_amount,
+      payment_method,
+      payment_proof_webp,
       notes,
       admin_notes,
       guide_name,
@@ -183,6 +192,7 @@ export async function insertBooking(input: NewBookingInput) {
       ${input.userId},
       ${input.packageId},
       ${input.visitDate},
+      ${input.visitTime ?? "10:00"},
       ${input.institutionName},
       ${input.coordinatorName},
       ${input.coordinatorEmail},
@@ -190,13 +200,15 @@ export async function insertBooking(input: NewBookingInput) {
       ${input.paxCount},
       ${input.totalPrice},
       ${input.dpAmount ?? 0},
+      ${input.paymentMethod ?? "BANK_TRANSFER"},
+      ${input.paymentProofWebp ?? null},
       ${input.notes},
       ${input.adminNotes ?? null},
       ${input.guideName ?? null},
       ${input.source ?? "WEB"},
       ${input.status ?? "PENDING_PAYMENT"}
     )
-    RETURNING id, booking_code, visit_date::text AS visit_date, total_price, dp_amount, status, source
+    RETURNING id, booking_code, visit_date::text AS visit_date, visit_time, total_price, dp_amount, payment_method, status, source
   `;
   return rows[0];
 }
@@ -216,6 +228,8 @@ export async function updateBookingOperations(
   input: {
     status?: string;
     visitDate?: string;
+    visitTime?: string;
+    paymentMethod?: string;
     guideName?: string | null;
     adminNotes?: string | null;
     dpAmount?: number;
@@ -226,11 +240,13 @@ export async function updateBookingOperations(
     SET
       status = COALESCE(${input.status ?? null}, status),
       visit_date = COALESCE(${input.visitDate ?? null}::date, visit_date),
+      visit_time = COALESCE(${input.visitTime ?? null}, visit_time),
+      payment_method = COALESCE(${input.paymentMethod ?? null}, payment_method),
       guide_name = ${input.guideName ?? null},
       admin_notes = ${input.adminNotes ?? null},
       dp_amount = COALESCE(${input.dpAmount ?? null}::int, dp_amount)
     WHERE id = ${id}
-    RETURNING id, booking_code, status, visit_date::text AS visit_date, guide_name, admin_notes, dp_amount
+    RETURNING id, booking_code, status, visit_date::text AS visit_date, visit_time, payment_method, guide_name, admin_notes, dp_amount
   `;
   return rows[0];
 }
@@ -248,13 +264,19 @@ export async function setPaymentProof(bookingCode: string, paymentProofWebp: str
   return rows[0];
 }
 
-export async function visitorUpdateVisitDate(id: number, visitDate: string) {
+export async function visitorUpdateVisitDate(
+  id: number,
+  visitDate: string,
+  visitTime?: string
+) {
   const rows = await sql`
     UPDATE bookings
-    SET visit_date = ${visitDate}::date
+    SET
+      visit_date = ${visitDate}::date,
+      visit_time = COALESCE(${visitTime ?? null}, visit_time)
     WHERE id = ${id}
       AND status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION')
-    RETURNING id, booking_code, visit_date::text AS visit_date, status
+    RETURNING id, booking_code, visit_date::text AS visit_date, visit_time, status
   `;
   return rows[0];
 }

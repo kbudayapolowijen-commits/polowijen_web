@@ -3,37 +3,41 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "@phosphor-icons/react";
-import { formatRupiah } from "@/shared/format";
+import { getAllowedVisitTimes } from "@/core/booking/rules";
 
 export function BookingOpsPanel({
   bookingId,
   initialVisitDate,
+  initialVisitTime = "10:00",
+  initialPaymentMethod = "BANK_TRANSFER",
+  packageSlug,
   initialStatus,
   initialGuideName,
   initialAdminNotes,
-  initialDpAmount,
-  totalPrice,
-  dpPercent = 50,
 }: {
   bookingId: number;
   initialVisitDate: string;
+  initialVisitTime?: string;
+  initialPaymentMethod?: string;
+  packageSlug?: string;
   initialStatus: string;
   initialGuideName: string | null;
   initialAdminNotes: string | null;
-  initialDpAmount: number;
-  totalPrice: number;
-  dpPercent?: number;
 }) {
   const router = useRouter();
+  const allowedTimes = getAllowedVisitTimes(packageSlug);
   const [visitDate, setVisitDate] = useState(initialVisitDate.slice(0, 10));
+  const [visitTime, setVisitTime] = useState(
+    allowedTimes.includes(initialVisitTime) ? initialVisitTime : allowedTimes[0] ?? "10:00"
+  );
+  const [paymentMethod, setPaymentMethod] = useState(
+    initialPaymentMethod === "QRIS" ? "QRIS" : "BANK_TRANSFER"
+  );
   const [status, setStatus] = useState(initialStatus);
   const [guideName, setGuideName] = useState(initialGuideName || "");
   const [adminNotes, setAdminNotes] = useState(initialAdminNotes || "");
-  const [dpAmount, setDpAmount] = useState<number>(initialDpAmount || 0);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-
-  const recommendedDp = Math.round((totalPrice * dpPercent) / 100);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,9 +53,10 @@ export function BookingOpsPanel({
           bookingId,
           status,
           visitDate: visitDate !== initialVisitDate.slice(0, 10) ? visitDate : undefined,
+          visitTime,
+          paymentMethod,
           guideName,
           adminNotes,
-          dpAmount,
         }),
       });
       const data = await res.json();
@@ -95,14 +100,41 @@ export function BookingOpsPanel({
         </label>
 
         <label className="block">
+          <span className="a-label">Jam Kunjungan</span>
+          <select
+            value={visitTime}
+            onChange={(e) => setVisitTime(e.target.value)}
+            className="a-field mt-1.5 font-mono"
+          >
+            {allowedTimes.map((slot) => (
+              <option key={slot} value={slot}>
+                {slot} WIB
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="a-label">Metode Pembayaran (100%)</span>
+          <select
+            value={paymentMethod}
+            onChange={(e) => setPaymentMethod(e.target.value)}
+            className="a-field mt-1.5"
+          >
+            <option value="BANK_TRANSFER">Transfer Bank</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+        </label>
+
+        <label className="block">
           <span className="a-label">Status Kunjungan</span>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             className="a-field mt-1.5"
           >
-            <option value="PENDING_PAYMENT">Menunggu DP</option>
-            <option value="WAITING_VERIFICATION">Perlu Verifikasi</option>
+            <option value="WAITING_VERIFICATION">Menunggu Validasi</option>
+            <option value="PENDING_PAYMENT">Menunggu Pembayaran</option>
             <option value="CONFIRMED">Terkonfirmasi (Terkunci)</option>
             <option value="COMPLETED">Selesai Berkunjung</option>
             <option value="CANCELLED">Dibatalkan</option>
@@ -120,39 +152,6 @@ export function BookingOpsPanel({
           className="a-field mt-1.5"
         />
       </label>
-
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor={`dp-${bookingId}`} className="a-label">
-            Nominal Pembayaran / DP Masuk (Rp)
-          </label>
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDpAmount(recommendedDp)}
-              className="cursor-pointer rounded border border-[var(--line)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
-            >
-              DP {dpPercent}% ({formatRupiah(recommendedDp)})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDpAmount(totalPrice)}
-              className="cursor-pointer rounded border border-[var(--line)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--jade)] hover:border-[var(--jade)]"
-            >
-              Lunas ({formatRupiah(totalPrice)})
-            </button>
-          </div>
-        </div>
-        <input
-          id={`dp-${bookingId}`}
-          type="number"
-          min={0}
-          step={5000}
-          value={dpAmount}
-          onChange={(e) => setDpAmount(Number(e.target.value))}
-          className="a-field mt-1.5 font-mono"
-        />
-      </div>
 
       <label className="block">
         <span className="a-label">Catatan Operasional Internal</span>

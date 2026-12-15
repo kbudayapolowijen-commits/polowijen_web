@@ -519,65 +519,6 @@
   }
 }
 
-/* E-ticket QR verification zone (1:1 square, brand monogram overlay). */
-.eticket-qr {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  padding: 1.25rem;
-}
-
-.eticket-qr__frame {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  max-width: 20rem;
-  margin: 1rem auto;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.eticket-qr__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.eticket-qr__brand {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  gap: 0.1rem;
-  width: 3.75rem;
-  height: 3.75rem;
-  border: 2px solid var(--jade);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--jade);
-  box-shadow: 0 4px 14px rgba(36, 45, 35, 0.18);
-}
-
-.eticket-qr__brand span {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-.eticket-qr__callout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-top: 1px solid var(--line);
-  padding-top: 1rem;
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-}
-
 /* Bookings timeline: vertical connector with status markers. */
 .kbp-timeline {
   position: relative;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarBlank, Check, WhatsappLogo, XCircle } from "@phosphor-icons/react";
+import { getAllowedVisitTimes } from "@/core/booking/rules";
 import type { SiteSettings } from "@/core/booking/types";
 import { formatDateId, todayWibYmd } from "@/shared/format";
 
@@ -14,22 +15,30 @@ function nextDayWib(): string {
 export function VisitorBookingActions({
   bookingCode,
   visitDate,
+  visitTime = "10:00",
+  packageSlug,
   status,
   settings,
   compact = false,
 }: {
   bookingCode: string;
   visitDate: string;
+  visitTime?: string;
+  packageSlug?: string;
   status: string;
   settings: SiteSettings;
   compact?: boolean;
 }) {
   const router = useRouter();
   const isMutable = status === "PENDING_PAYMENT" || status === "WAITING_VERIFICATION";
+  const allowedTimes = getAllowedVisitTimes(packageSlug);
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [nextDate, setNextDate] = useState(visitDate);
+  const [nextTime, setNextTime] = useState(
+    allowedTimes.includes(visitTime) ? visitTime : allowedTimes[0] ?? "10:00"
+  );
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -47,14 +56,17 @@ export function VisitorBookingActions({
           action: "reschedule",
           bookingCode,
           visitDate: nextDate,
+          visitTime: nextTime,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setFeedback(`Error: ${data.error || "Gagal mengubah tanggal kunjungan."}`);
+        setFeedback(`Error: ${data.error || "Gagal mengubah jadwal kunjungan."}`);
         return;
       }
-      setFeedback(`Jadwal berhasil dipindahkan ke ${formatDateId(data.booking.visit_date)}.`);
+      setFeedback(
+        `Jadwal berhasil dipindahkan ke ${formatDateId(data.booking.visit_date)} pukul ${data.booking.visit_time || nextTime} WIB.`
+      );
       setRescheduleOpen(false);
       router.refresh();
     } catch {
@@ -103,7 +115,7 @@ export function VisitorBookingActions({
     }
 
     const waChange = encodeURIComponent(
-      `Halo Admin KBP, saya ingin berkonsultasi mengenai perubahan jadwal untuk booking ${bookingCode} (${formatDateId(visitDate)}).`
+      `Halo Admin KBP, saya ingin berkonsultasi mengenai perubahan jadwal untuk booking ${bookingCode} (${formatDateId(visitDate)} · ${visitTime} WIB).`
     );
     return (
       <div className="a-card p-5">
@@ -133,7 +145,7 @@ export function VisitorBookingActions({
         <div className="mb-3">
           <h3 className="a-display text-sm text-[var(--ink)]">Kelola Jadwal Mandiri</h3>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
-            Selama belum dikonfirmasi admin, Anda dapat memindahkan tanggal atau membatalkan pesanan.
+            Selama belum divalidasi admin, Anda dapat memindahkan tanggal/jam atau membatalkan pesanan.
           </p>
         </div>
       )}
@@ -159,7 +171,7 @@ export function VisitorBookingActions({
           }}
           className="a-btn a-btn-ghost !py-1.5 text-xs"
         >
-          <CalendarBlank size={14} /> Ubah Tanggal
+          <CalendarBlank size={14} /> Ubah Jadwal
         </button>
 
         {!cancelConfirm ? (
@@ -210,8 +222,20 @@ export function VisitorBookingActions({
             aria-label="Tanggal kunjungan baru"
             className="a-field !w-auto font-mono text-xs"
           />
+          <select
+            value={nextTime}
+            onChange={(e) => setNextTime(e.target.value)}
+            aria-label="Jam kunjungan baru"
+            className="a-field !w-auto font-mono text-xs"
+          >
+            {allowedTimes.map((slot) => (
+              <option key={slot} value={slot}>
+                {slot} WIB
+              </option>
+            ))}
+          </select>
           <button type="submit" disabled={busy} className="a-btn !py-1.5 text-xs">
-            <Check size={13} weight="bold" /> {busy ? "Menyimpan..." : "Simpan Tanggal Baru"}
+            <Check size={13} weight="bold" /> {busy ? "Menyimpan..." : "Simpan Jadwal Baru"}
           </button>
           <button
             type="button"

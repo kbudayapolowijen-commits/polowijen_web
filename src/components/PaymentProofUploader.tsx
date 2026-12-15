@@ -54,7 +54,7 @@ export function PaymentProofUploader({
         setError(data.error || "Gagal mengunggah bukti pembayaran.");
       } else {
         setMessage(
-          "Bukti pembayaran berhasil dikompresi (WebP) dan diunggah! Menunggu verifikasi Admin."
+          "Bukti pembayaran berhasil dikompresi (WebP) dan diunggah! Status kini Menunggu Validasi Admin."
         );
         router.refresh();
       }
@@ -77,8 +77,7 @@ export function PaymentProofUploader({
             Unggah Bukti Pembayaran Kunjungan
           </h3>
           <p className="text-xs text-[var(--muted)]">
-            Kompresi WebP otomatis di browser (&lt; 80 KB) untuk verifikasi
-            instan.
+            Pembayaran penuh 100% · Kompresi WebP otomatis (&lt; 80 KB).
           </p>
         </div>
         {sizeKb && (
@@ -147,7 +146,7 @@ export function PaymentProofUploader({
         <div className="rounded-[2px] border border-[var(--line)] bg-[var(--ground)] px-4 py-3 text-center text-xs text-[var(--muted)]">
           {status === "CANCELLED"
             ? "Reservasi dibatalkan — unggah bukti pembayaran ditutup."
-            : "Pembayaran telah diverifikasi & jadwal selesai dikunci."}
+            : "Pembayaran telah divalidasi & jadwal selesai dikunci."}
         </div>
       )}
     </div>

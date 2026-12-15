@@ -169,7 +169,7 @@ export default async function AdminJadwalPage({
                       <tr key={b.id}>
                         <td className="whitespace-nowrap">
                           <p className="font-mono text-[0.7rem] font-semibold text-[var(--ink)]">
-                            {b.visit_date}
+                            {b.visit_date} · {b.visit_time || "10:00"}
                           </p>
                           <p className="mt-0.5 a-label">{formatDateId(b.visit_date).split(",")[0]}</p>
                         </td>

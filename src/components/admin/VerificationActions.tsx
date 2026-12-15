@@ -41,7 +41,7 @@ export function VerificationActions({
               ? "Kunjungan ditandai selesai."
               : nextStatus === "CANCELLED"
                 ? "Transaksi ditolak. Tanggal kunjungan dibuka kembali."
-                : "Status diperbarui ke Perlu Verifikasi."
+                : "Status diperbarui ke Menunggu Validasi."
         );
         router.refresh();
       }
@@ -97,7 +97,7 @@ export function VerificationActions({
             onClick={() => update("WAITING_VERIFICATION")}
             className="a-btn a-btn-ghost"
           >
-            <WarningCircle size={14} /> Tandai Perlu Verifikasi
+            <WarningCircle size={14} /> Tandai Menunggu Validasi
           </button>
         )}
       </div>

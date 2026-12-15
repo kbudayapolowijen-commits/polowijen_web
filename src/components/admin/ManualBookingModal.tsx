@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Plus, X } from "@phosphor-icons/react";
-import { calculateTotalPrice } from "@/core/booking/rules";
+import { calculateTotalPrice, getAllowedVisitTimes } from "@/core/booking/rules";
+import type { PaymentMethod } from "@/core/booking/types";
 import type { PackageItem } from "@/core/package/types";
 import { formatRupiah } from "@/shared/format";
 
@@ -39,6 +40,8 @@ export function ManualBookingModal({
   const [visitDate, setVisitDate] = useState(
     defaultDate || new Date(Date.now() + 86400000).toISOString().slice(0, 10)
   );
+  const allowedTimes = getAllowedVisitTimes(selectedPkg?.slug);
+  const [visitTime, setVisitTime] = useState<string>(allowedTimes[0] ?? "10:00");
   const [paxCount, setPaxCount] = useState(() =>
     selectedPkg ? Math.min(Math.max(15, selectedPkg.min_pax), selectedPkg.max_pax) : 15
   );
@@ -47,7 +50,7 @@ export function ManualBookingModal({
   const [coordinatorEmail, setCoordinatorEmail] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [guideName, setGuideName] = useState("");
-  const [dpAmount, setDpAmount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("BANK_TRANSFER");
   const [status, setStatus] = useState<"CONFIRMED" | "WAITING_VERIFICATION" | "PENDING_PAYMENT">(
     "CONFIRMED"
   );
@@ -88,12 +91,13 @@ export function ManualBookingModal({
           action: "create_manual_booking",
           packageId: selectedPkg.id,
           visitDate,
+          visitTime,
           institutionName,
           coordinatorName,
           coordinatorEmail: coordinatorEmail || undefined,
           whatsappNumber,
           paxCount: effectivePax,
-          dpAmount,
+          paymentMethod,
           status,
           guideName,
           notes,
@@ -183,6 +187,10 @@ export function ManualBookingModal({
                       setPaxCount((prev) =>
                         Math.min(Math.max(prev, nextPkg.min_pax), nextPkg.max_pax)
                       );
+                      const nextTimes = getAllowedVisitTimes(nextPkg.slug);
+                      if (!nextTimes.includes(visitTime)) {
+                        setVisitTime(nextTimes[0] ?? "10:00");
+                      }
                     }
                   }}
                   className="a-field mt-1.5"
@@ -205,6 +213,21 @@ export function ManualBookingModal({
                   onChange={(e) => setVisitDate(e.target.value)}
                   className="a-field mt-1.5 font-mono"
                 />
+              </label>
+
+              <label className="block">
+                <span className="a-label">Jam Kunjungan</span>
+                <select
+                  value={visitTime}
+                  onChange={(e) => setVisitTime(e.target.value)}
+                  className="a-field mt-1.5 font-mono"
+                >
+                  {allowedTimes.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot} WIB
+                    </option>
+                  ))}
+                </select>
               </label>
 
               <label className="block">
@@ -281,24 +304,24 @@ export function ManualBookingModal({
                   className="a-field mt-1.5"
                 >
                   <option value="CONFIRMED">Terkonfirmasi (Terkunci)</option>
-                  <option value="WAITING_VERIFICATION">Perlu Verifikasi</option>
-                  <option value="PENDING_PAYMENT">Menunggu DP</option>
+                  <option value="WAITING_VERIFICATION">Menunggu Validasi</option>
+                  <option value="PENDING_PAYMENT">Menunggu Pembayaran</option>
                 </select>
               </label>
 
               <label className="block">
-                <span className="a-label">DP / Pembayaran Masuk (Rp)</span>
-                <input
-                  type="number"
-                  min={0}
-                  step={10000}
-                  value={dpAmount}
-                  onChange={(e) => setDpAmount(Number(e.target.value))}
-                  className="a-field mt-1.5 font-mono"
-                />
+                <span className="a-label">Metode Pembayaran (Full 100%)</span>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                  className="a-field mt-1.5"
+                >
+                  <option value="BANK_TRANSFER">Transfer Bank</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
               </label>
 
-              <label className="block">
+              <label className="block sm:col-span-2">
                 <span className="a-label">Pemandu Bertugas (Opsional)</span>
                 <input
                   type="text"

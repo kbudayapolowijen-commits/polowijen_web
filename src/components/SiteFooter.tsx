@@ -88,7 +88,7 @@ export function SiteFooter() {
             <p className="mt-4 text-xs leading-relaxed text-[var(--surface)]/80">
               Selasa – Minggu
               <br />
-              08.00 – 17.00 WIB
+              10.00 – 17.00 WIB
             </p>
           </div>
 

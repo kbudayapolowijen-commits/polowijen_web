@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/infrastructure/auth/session";
 import { getBookings } from "@/infrastructure/db/repositories/booking";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 
 function csvCell(value: unknown): string {
   const str = String(value ?? "").replace(/\r?\n/g, " ");
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
   const header = [
     "Kode Booking",
     "Tanggal Kunjungan",
+    "Jam Kunjungan",
     "Instansi",
     "Koordinator",
     "Email",
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
     "Paket",
     "Peserta",
     "Total Tagihan (Rp)",
-    "DP Tercatat (Rp)",
+    "Metode Pembayaran",
     "Status",
     "Pemandu",
     "Sumber",
@@ -52,6 +54,7 @@ export async function GET(request: Request) {
       [
         b.booking_code,
         b.visit_date,
+        `${b.visit_time || "10:00"} WIB`,
         b.institution_name,
         b.coordinator_name,
         b.coordinator_email,
@@ -59,7 +62,7 @@ export async function GET(request: Request) {
         b.package_name,
         b.pax_count,
         b.total_price,
-        b.dp_amount ?? 0,
+        formatPaymentMethodLabel(b.payment_method),
         b.status,
         b.guide_name ?? "",
         b.source ?? "WEB",

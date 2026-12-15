@@ -66,20 +66,20 @@ export const PAGE_COPY = {
   reservasi: {
     eyebrow: "Reservasi Rombongan",
     title: "Satu hari untuk kampung",
-    lead: "Kunjungan dijalankan untuk satu rombongan setiap hari. Pilih paket, tentukan tanggal, lalu terima kode booking tanpa biaya admin.",
+    lead: "Kunjungan dijalankan untuk satu rombongan setiap hari mulai pukul 10.00 WIB. Pilih paket dan jadwal, bayar penuh 100% tanpa DP, unggah bukti, lalu konfirmasi admin via WhatsApp.",
     image: "/images/hero.webp",
     blocks: [
       {
-        heading: "01 · Pilih paket",
-        body: "Lima paket tersedia: Sambang Kampung, Sobo Pawon, Medayoh, Selametan / Metri, serta Hasta Karya.",
+        heading: "01 · Paket, jadwal & rombongan",
+        body: "Pilih salah satu dari lima paket budaya, tentukan tanggal tersedia dan jam kedatangan operasional mulai pukul 10.00 WIB, serta isi data rombongan.",
       },
       {
-        heading: "02 · Isi formulir",
-        body: "Cantumlah tanggal, jumlah peserta antara 10 hingga 30 orang, dan kebutuhan khusus rombongan.",
+        heading: "02 · Bayar penuh & unggah bukti",
+        body: "Pilih metode pembayaran (Transfer Bank atau QRIS) sebesar 100% tanpa DP, lalu unggah foto bukti transaksi secara langsung.",
       },
       {
-        heading: "03 · Bayar setelah kode terbit",
-        body: "Kode booking diterbitkan lebih dulu. Pembayaran dilakukan setelah tanggal dan kuota dikonfirmasi.",
+        heading: "03 · Validasi & konfirmasi WA",
+        body: "Pesanan langsung masuk antrean Menunggu Validasi. Gunakan tombol Konfirmasi Admin via WhatsApp untuk mempercepat pengesahan jadwal.",
       },
     ],
   },
@@ -200,7 +200,7 @@ export const LANDING_COPY = {
     eyebrow: "Rencanakan Kunjungan",
     headline:
       "Tim pendamping kami menyiapkan rangkaian kunjungan yang sesuai kebutuhan riset, sekolah, maupun komunitas Anda dari awal hingga pulang.",
-    body: "Pilih paket yang paling tepat, tentukan tanggal kosong di kalender eksklusif 1 grup per hari, dan terbitkan kode booking tanpa biaya admin.",
+    body: "Pilih paket yang paling tepat, tentukan tanggal dan jam kunjungan mulai pukul 10.00 WIB di kalender eksklusif 1 grup per hari, bayar penuh tanpa DP, lalu konfirmasi via WhatsApp.",
     ctaLabel: "Pesan Kunjungan",
     image: "/images/selamatan-metri.webp",
     imageAlt: "Suasana selamatan tradisi warga Kampung Budaya Polowijen",

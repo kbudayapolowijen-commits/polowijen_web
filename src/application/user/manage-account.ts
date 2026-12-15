@@ -111,6 +111,7 @@ export async function lookupBookingPreviewAction(
         booking_code: booking.booking_code,
         package_name: booking.package_name,
         visit_date: booking.visit_date,
+        visit_time: booking.visit_time,
         institution_name: booking.institution_name,
         pax_count: booking.pax_count,
         total_price: booking.total_price,

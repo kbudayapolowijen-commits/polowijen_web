@@ -22,6 +22,7 @@ type LookupResult = {
     booking_code: string;
     package_name: string;
     visit_date: string;
+    visit_time?: string;
     institution_name: string;
     pax_count: number;
     total_price: number;
@@ -194,7 +195,7 @@ export function ClaimBookingClient({ settings }: { settings: SiteSettings }) {
               <div className="flex flex-wrap gap-4 border-y border-[var(--line)] py-3 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-mono">
                   <CalendarBlank size={14} className="text-[var(--accent)]" />
-                  {formatDateId(result.preview.visit_date)}
+                  {formatDateId(result.preview.visit_date)} · {result.preview.visit_time || "10:00"} WIB
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono">
                   <UsersThree size={14} className="text-[var(--jade)]" />

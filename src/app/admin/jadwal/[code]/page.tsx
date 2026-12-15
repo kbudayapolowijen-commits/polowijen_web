@@ -9,6 +9,7 @@ import {
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
@@ -43,8 +44,10 @@ export default async function AdminJadwalDetailPage({
 
   const pkg = await getPackageBySlug(booking.package_slug);
   const pill = statusPill(booking.status);
+  const visitTime = booking.visit_time || "10:00";
+  const paymentMethodLabel = formatPaymentMethodLabel(booking.payment_method);
   const waText = encodeURIComponent(
-    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), briefing kunjungan ${booking.booking_code} — ${booking.package_name} pada ${formatDateId(booking.visit_date)} di ${settings.address}.`
+    `Halo Kak ${booking.coordinator_name} (${booking.institution_name}), briefing kunjungan ${booking.booking_code} — ${booking.package_name} pada ${formatDateId(booking.visit_date)} pukul ${visitTime} WIB di ${settings.address}.`
   );
 
   return (
@@ -52,7 +55,7 @@ export default async function AdminJadwalDetailPage({
       <AdminHeading
         kicker="Jadwal Operasional"
         title={booking.institution_name}
-        desc={`${formatDateId(booking.visit_date)} · ${booking.package_name}`}
+        desc={`${formatDateId(booking.visit_date)} · ${visitTime} WIB · ${booking.package_name}`}
         back={{ href: "/admin/jadwal", label: "Kembali ke kalender jadwal" }}
         actions={
           <>
@@ -87,9 +90,9 @@ export default async function AdminJadwalDetailPage({
           tone="jade"
         />
         <AdminStat
-          label="Nilai &amp; Pembayaran"
+          label="Pembayaran Full (100%)"
           value={formatRupiah(Number(booking.total_price)).replace(",00", "")}
-          note={`DP tercatat: ${formatRupiah(Number(booking.dp_amount || 0))}`}
+          note={`Metode: ${paymentMethodLabel}`}
           icon={<ShieldCheck size={17} />}
           tone="info"
         />
@@ -120,17 +123,17 @@ export default async function AdminJadwalDetailPage({
 
           <AdminSection
             title="Kontrol Hari-H, Pemandu &amp; Reschedule"
-            note="Perbarui tanggal kunjungan, pemandu lapangan, nominal pelunasan, & status"
+            note="Perbarui tanggal/jam kunjungan, pemandu lapangan, metode bayar, & status"
           >
             <BookingOpsPanel
               bookingId={booking.id}
               initialVisitDate={booking.visit_date}
+              initialVisitTime={visitTime}
+              initialPaymentMethod={booking.payment_method}
+              packageSlug={booking.package_slug}
               initialStatus={booking.status}
               initialGuideName={booking.guide_name}
               initialAdminNotes={booking.admin_notes}
-              initialDpAmount={Number(booking.dp_amount || 0)}
-              totalPrice={Number(booking.total_price)}
-              dpPercent={settings.dp_percent}
             />
           </AdminSection>
 

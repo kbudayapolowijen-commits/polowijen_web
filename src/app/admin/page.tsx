@@ -37,7 +37,7 @@ export default async function AdminRingkasanPage() {
   const pending = bookings.filter((b) => b.status === "WAITING_VERIFICATION");
   const settled = bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
   const revenue = settled.reduce((sum, b) => sum + Number(b.total_price), 0);
-  const dpCollected = active.reduce((sum, b) => sum + Number(b.dp_amount || 0), 0);
+  const pendingValue = pending.reduce((sum, b) => sum + Number(b.total_price), 0);
 
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = active
@@ -78,9 +78,9 @@ export default async function AdminRingkasanPage() {
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Kas Sanggar (Lunas &amp; Selesai)"
+          label="Kas Sanggar (Lunas 100%)"
           value={formatRupiah(revenue).replace(",00", "")}
-          note={`DP tercatat dari antrean: ${formatRupiah(dpCollected)}`}
+          note={`Menunggu validasi: ${formatRupiah(pendingValue)}`}
           tone="accent"
         />
         <AdminStat
@@ -90,7 +90,7 @@ export default async function AdminRingkasanPage() {
           note={`${upcoming.length} kunjungan mendatang`}
         />
         <AdminStat
-          label="Perlu Verifikasi"
+          label="Menunggu Validasi"
           value={pending.length}
           suffix="slip"
           note={pending.length ? "Menunggu tindakan admin" : "Antrean bersih"}
@@ -156,7 +156,7 @@ export default async function AdminRingkasanPage() {
               <span className="h-2.5 w-2.5 rounded-sm bg-[var(--accent)]" /> Terkunci
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[#f4e8df]" /> Perlu verifikasi
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#f4e8df]" /> Menunggu validasi
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
               <span className="h-2.5 w-2.5 rounded-sm bg-[var(--ink)]" /> Diblokir
@@ -165,8 +165,8 @@ export default async function AdminRingkasanPage() {
         </AdminSection>
 
         <AdminSection
-          title="Perlu Verifikasi"
-          note="Slip pembayaran menunggu"
+          title="Menunggu Validasi"
+          note="Bukti pembayaran penuh 100%"
           className="lg:col-span-4"
           action={
             <Link href="/admin/verifikasi" className="text-xs font-semibold text-[var(--accent)] hover:underline">

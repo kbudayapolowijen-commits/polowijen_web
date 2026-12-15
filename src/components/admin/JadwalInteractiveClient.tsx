@@ -196,7 +196,7 @@ export function JadwalInteractiveClient({
         <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--line)] px-4 py-3 sm:px-5">
           {[
             ["bg-[var(--accent)]", "Terkunci / Selesai"],
-            ["bg-[#f4e8df]", "Menunggu DP / Verifikasi"],
+            ["bg-[#f4e8df]", "Menunggu Validasi / Pembayaran"],
             ["bg-[var(--ink)]", "Diblokir Admin (Klik untuk buka)"],
           ].map(([cls, label]) => (
             <span key={label} className="flex items-center gap-1.5 text-[0.65rem] text-[var(--muted)]">

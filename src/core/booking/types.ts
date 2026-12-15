@@ -7,6 +7,8 @@ export type BookingStatus =
 
 export type BookingSource = "WEB" | "ADMIN";
 
+export type PaymentMethod = "BANK_TRANSFER" | "QRIS";
+
 /** Status yang menahan kuota satu grup per hari. */
 export const ACTIVE_STATUSES: string[] = [
   "PENDING_PAYMENT",
@@ -20,6 +22,7 @@ export interface AdminBooking {
   id: number;
   booking_code: string;
   visit_date: string;
+  visit_time: string;
   institution_name: string;
   coordinator_name: string;
   coordinator_email: string;
@@ -27,6 +30,7 @@ export interface AdminBooking {
   pax_count: number;
   total_price: number;
   dp_amount: number;
+  payment_method: string;
   notes: string | null;
   admin_notes: string | null;
   guide_name: string | null;
@@ -48,10 +52,12 @@ export interface UserBooking {
   id: number;
   booking_code: string;
   visit_date: string;
+  visit_time: string;
   institution_name: string;
   pax_count: number;
   total_price: number;
   dp_amount: number;
+  payment_method: string;
   status: string;
   package_name: string;
   package_slug: string;
@@ -69,6 +75,7 @@ export interface BookingDetail {
   user_id: number | null;
   booking_code: string;
   visit_date: string;
+  visit_time: string;
   institution_name: string;
   coordinator_name: string;
   coordinator_email: string;
@@ -76,6 +83,7 @@ export interface BookingDetail {
   pax_count: number;
   total_price: number;
   dp_amount: number;
+  payment_method: string;
   notes: string | null;
   guide_name: string | null;
   payment_proof_webp: string | null;
@@ -99,6 +107,7 @@ export interface NewBookingInput {
   userId: number | null;
   packageId: number;
   visitDate: string;
+  visitTime?: string;
   institutionName: string;
   coordinatorName: string;
   coordinatorEmail: string;
@@ -106,6 +115,8 @@ export interface NewBookingInput {
   paxCount: number;
   totalPrice: number;
   dpAmount?: number;
+  paymentMethod?: PaymentMethod;
+  paymentProofWebp?: string | null;
   notes: string | null;
   adminNotes?: string | null;
   guideName?: string | null;
@@ -130,4 +141,5 @@ export interface SiteSettings {
   service_hours: string;
   address: string;
   dp_percent: number;
+  qris_image_webp: string | null;
 }

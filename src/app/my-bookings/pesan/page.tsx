@@ -41,7 +41,7 @@ export default async function VisitorBookPage({
       <PortalHeading
         kicker="Buat Reservasi"
         title="Jadwalkan Kunjungan Rombongan"
-        desc="Pilih paket budaya, tanggal tersedia di kalender, dan jumlah peserta."
+        desc="Pilih paket budaya, tanggal & jam operasional (mulai 10.00 WIB), metode pembayaran penuh 100%, lalu unggah bukti bayar."
       />
       <BookingFormClient
         packages={packages}

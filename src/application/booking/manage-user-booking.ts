@@ -1,3 +1,4 @@
+import { validateVisitTime } from "@/core/booking/rules";
 import type { SessionUser } from "@/core/user/types";
 import { getBlockedDate } from "@/infrastructure/db/repositories/blocked-dates";
 import {
@@ -62,6 +63,7 @@ export async function rescheduleVisitorBooking(
 ): Promise<Result<{ booking: unknown }>> {
   const bookingCode = String(body.bookingCode || "").trim().toUpperCase();
   const visitDate = String(body.visitDate || "").trim();
+  const visitTimeInput = body.visitTime !== undefined ? String(body.visitTime).trim() : undefined;
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(visitDate)) {
     return { ok: false, status: 400, error: "Format tanggal kunjungan wajib YYYY-MM-DD." };
@@ -79,7 +81,20 @@ export async function rescheduleVisitorBooking(
   if (!check.ok) return check;
   const { booking } = check;
 
-  if (booking.visit_date === visitDate) {
+  let nextVisitTime: string | undefined;
+  if (visitTimeInput !== undefined) {
+    try {
+      nextVisitTime = validateVisitTime(visitTimeInput, booking.package_slug);
+    } catch (err) {
+      return {
+        ok: false,
+        status: 400,
+        error: err instanceof Error ? err.message : "Jam kunjungan tidak valid.",
+      };
+    }
+  }
+
+  if (booking.visit_date === visitDate && (!nextVisitTime || booking.visit_time === nextVisitTime)) {
     return {
       ok: true,
       data: {
@@ -87,32 +102,35 @@ export async function rescheduleVisitorBooking(
           id: booking.id,
           booking_code: booking.booking_code,
           visit_date: booking.visit_date,
+          visit_time: booking.visit_time,
           status: booking.status,
         },
       },
     };
   }
 
-  const blocked = await getBlockedDate(visitDate);
-  if (blocked) {
-    return {
-      ok: false,
-      status: 409,
-      error: `Tanggal ${visitDate} sedang ditutup (${blocked.reason}). Silakan pilih tanggal lain.`,
-    };
-  }
+  if (booking.visit_date !== visitDate) {
+    const blocked = await getBlockedDate(visitDate);
+    if (blocked) {
+      return {
+        ok: false,
+        status: 409,
+        error: `Tanggal ${visitDate} sedang ditutup (${blocked.reason}). Silakan pilih tanggal lain.`,
+      };
+    }
 
-  const conflict = await getActiveBookingOnDate(visitDate, booking.id);
-  if (conflict) {
-    return {
-      ok: false,
-      status: 409,
-      error: `Tanggal ${visitDate} sudah terisi oleh rombongan lain (Kuota 1 grup/hari).`,
-    };
+    const conflict = await getActiveBookingOnDate(visitDate, booking.id);
+    if (conflict) {
+      return {
+        ok: false,
+        status: 409,
+        error: `Tanggal ${visitDate} sudah terisi oleh rombongan lain (Kuota 1 grup/hari).`,
+      };
+    }
   }
 
   try {
-    const updated = await visitorUpdateVisitDate(booking.id, visitDate);
+    const updated = await visitorUpdateVisitDate(booking.id, visitDate, nextVisitTime);
     if (!updated) {
       return { ok: false, status: 409, error: "Status reservasi tidak lagi dapat diubah." };
     }

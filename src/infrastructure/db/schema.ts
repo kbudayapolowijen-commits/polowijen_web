@@ -60,6 +60,7 @@ export const bookings = pgTable(
       .notNull()
       .references(() => packages.id, { onDelete: "restrict" }),
     visitDate: date("visit_date", { mode: "string" }).notNull(),
+    visitTime: text("visit_time").notNull().default("10:00"),
     institutionName: text("institution_name").notNull(),
     coordinatorName: text("coordinator_name").notNull(),
     coordinatorEmail: text("coordinator_email").notNull(),
@@ -67,6 +68,7 @@ export const bookings = pgTable(
     paxCount: integer("pax_count").notNull(),
     totalPrice: integer("total_price").notNull(),
     dpAmount: integer("dp_amount").default(0).notNull(),
+    paymentMethod: text("payment_method").notNull().default("BANK_TRANSFER"),
     notes: text("notes"),
     adminNotes: text("admin_notes"),
     guideName: text("guide_name"),
@@ -83,6 +85,7 @@ export const bookings = pgTable(
       sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED')`
     ),
     check("bookings_source_check", sql`${table.source} IN ('WEB', 'ADMIN')`),
+    check("bookings_payment_method_check", sql`${table.paymentMethod} IN ('BANK_TRANSFER', 'QRIS')`),
     uniqueIndex("uniq_active_visit_date")
       .on(table.visitDate)
       .where(
@@ -126,6 +129,7 @@ export const siteSettings = pgTable("site_settings", {
   whatsappLabel: text("whatsapp_label").notNull(),
   serviceHours: text("service_hours").notNull(),
   address: text("address").notNull(),
-  dpPercent: integer("dp_percent").notNull().default(50),
+  dpPercent: integer("dp_percent").notNull().default(100),
+  qrisImageWebp: text("qris_image_webp"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

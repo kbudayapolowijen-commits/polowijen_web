@@ -7,9 +7,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   bank_holder: "Pokdarwis Kampung Budaya Polowijen",
   whatsapp_number: "628155181303",
   whatsapp_label: "Ki Demang · 0815-5181-303",
-  service_hours: "08.00 – 17.00 WIB",
+  service_hours: "10.00 – 17.00 WIB",
   address: "Jl. Cakalang RT 3 RW 2, Polowijen, Blimbing, Kota Malang",
-  dp_percent: 50,
+  dp_percent: 100,
+  qris_image_webp: null,
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -23,7 +24,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         whatsapp_label,
         service_hours,
         address,
-        dp_percent
+        dp_percent,
+        qris_image_webp
       FROM site_settings
       WHERE id = 1
       LIMIT 1
@@ -39,6 +41,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       service_hours: String(row.service_hours || DEFAULT_SITE_SETTINGS.service_hours),
       address: String(row.address || DEFAULT_SITE_SETTINGS.address),
       dp_percent: Number(row.dp_percent ?? DEFAULT_SITE_SETTINGS.dp_percent),
+      qris_image_webp: row.qris_image_webp ? String(row.qris_image_webp) : null,
     };
   } catch {
     return DEFAULT_SITE_SETTINGS;
@@ -57,6 +60,7 @@ export async function updateSiteSettings(input: SiteSettings): Promise<SiteSetti
       service_hours,
       address,
       dp_percent,
+      qris_image_webp,
       updated_at
     )
     VALUES (
@@ -69,6 +73,7 @@ export async function updateSiteSettings(input: SiteSettings): Promise<SiteSetti
       ${input.service_hours},
       ${input.address},
       ${input.dp_percent},
+      ${input.qris_image_webp},
       NOW()
     )
     ON CONFLICT (id) DO UPDATE SET
@@ -80,6 +85,7 @@ export async function updateSiteSettings(input: SiteSettings): Promise<SiteSetti
       service_hours = EXCLUDED.service_hours,
       address = EXCLUDED.address,
       dp_percent = EXCLUDED.dp_percent,
+      qris_image_webp = EXCLUDED.qris_image_webp,
       updated_at = NOW()
     RETURNING
       bank_name,
@@ -89,7 +95,8 @@ export async function updateSiteSettings(input: SiteSettings): Promise<SiteSetti
       whatsapp_label,
       service_hours,
       address,
-      dp_percent
+      dp_percent,
+      qris_image_webp
   `;
   return rows[0] as unknown as SiteSettings;
 }

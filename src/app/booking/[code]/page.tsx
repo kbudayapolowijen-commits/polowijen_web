@@ -1,26 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
-import QRCode from "qrcode";
 import {
+  Bank,
   CalendarBlank,
   CheckCircle,
   Clock,
   MapPin,
-  QrCode,
   Ticket,
   UserCheck,
   UsersThree,
   WhatsappLogo,
   XCircle,
 } from "@phosphor-icons/react/dist/ssr";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { getSessionUser } from "@/infrastructure/auth/session";
 import { getBookingDetail, getCounts, listUserBookings } from "@/infrastructure/db/repositories/booking";
 import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
 import { DashboardShell } from "@/components/DashboardShell";
-import { KbpLogoMark } from "@/components/KbpLogoMark";
 import { PaymentProofUploader } from "@/components/PaymentProofUploader";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { VisitorBookingActions } from "@/components/visitor/VisitorBookingActions";
@@ -69,31 +67,20 @@ export default async function BookingDetailPage({
     booking.status === "COMPLETED"
       ? "Rombongan telah menyelesaikan kunjungan di Kampung Budaya Polowijen. Terima kasih telah melestarikan warisan budaya bersama kami."
       : booking.status === "CONFIRMED"
-        ? "Pembayaran telah diverifikasi Admin. Tunjukkan E-Ticket dan QR Code ini saat rombongan tiba di Kampung Budaya Polowijen."
+        ? "Pembayaran telah divalidasi Admin. Tunjukkan Kode Booking E-Ticket ini saat rombongan tiba di Kampung Budaya Polowijen."
         : booking.status === "WAITING_VERIFICATION"
-          ? "Bukti pembayaran sudah diterima. Pengelola sedang memeriksa transaksi Anda."
+          ? "Bukti pembayaran full 100% sudah diterima. Pengelola sedang memvalidasi transaksi Anda — klik tombol konfirmasi WhatsApp di samping untuk mempercepat validasi."
           : booking.status === "CANCELLED"
             ? "Pesanan ini telah dibatalkan dan tanggal kunjungan dibuka kembali untuk grup lain."
-            : "Tanggal kunjungan telah ditahan untuk grup Anda. Silakan lakukan transfer DP dan unggah bukti pembayaran di bawah.";
+            : "Tanggal kunjungan telah dicatat untuk grup Anda. Silakan lakukan pembayaran penuh (100%) dan unggah bukti pembayaran di samping.";
 
   const total = Number(booking.total_price);
-  const dpPaid = Number(booking.dp_amount || 0);
-  const dpEstimate = Math.round((total * settings.dp_percent) / 100);
-  const remaining = Math.max(0, total - dpPaid);
+  const visitTime = booking.visit_time || "10:00";
+  const paymentMethodLabel = formatPaymentMethodLabel(booking.payment_method);
 
   const waText = encodeURIComponent(
-    `Halo Admin Kampung Budaya Polowijen, saya ${booking.coordinator_name} dari ${booking.institution_name}. Ingin mengonfirmasi booking kunjungan:\n- Kode Booking: ${booking.booking_code}\n- Paket: ${booking.package_name}\n- Tanggal: ${booking.visit_date}\n- Peserta: ${booking.pax_count} orang\n- Total: ${formatRupiah(total)}`
+    `Halo Admin Kampung Budaya Polowijen, saya ${booking.coordinator_name} dari ${booking.institution_name}. Ingin mengonfirmasi booking kunjungan:\n- Kode Booking: ${booking.booking_code}\n- Paket: ${booking.package_name}\n- Jadwal: ${formatDateId(booking.visit_date)}, pukul ${visitTime} WIB\n- Peserta: ${booking.pax_count} orang\n- Metode Bayar: ${paymentMethodLabel}\n- Total Pembayaran (100%): ${formatRupiah(total)}`
   );
-
-  const host = (await headers()).get("host") ?? "localhost:3000";
-  const scheme = host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
-  const verificationUrl = `${scheme}://${host}/booking/${encodeURIComponent(String(booking.booking_code))}`;
-  const qrDataUrl = await QRCode.toDataURL(verificationUrl, {
-    width: 360,
-    margin: 1,
-    errorCorrectionLevel: "H",
-    color: { dark: "#242d23", light: "#fbf8f6" },
-  });
 
   return (
     <DashboardShell
@@ -129,7 +116,7 @@ export default async function BookingDetailPage({
           <div className="a-card mb-6 p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <span className="a-label block">Kode Booking Kunjungan</span>
+                <span className="a-label block">Kode Booking Kunjungan (Check-in)</span>
                 <h1 className="mt-1 font-mono text-2xl font-extrabold text-[var(--ink)] sm:text-4xl">
                   {booking.booking_code}
                 </h1>
@@ -172,10 +159,12 @@ export default async function BookingDetailPage({
                   </div>
 
                   <div className="rounded border border-[var(--line)] bg-[var(--surface-2)] p-3.5">
-                    <dt className="a-label">Tanggal Kunjungan</dt>
+                    <dt className="a-label">Tanggal &amp; Jam Kunjungan</dt>
                     <dd className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent)]">
                       <CalendarBlank size={15} />
-                      <span>{formatDateId(booking.visit_date)}</span>
+                      <span>
+                        {formatDateId(booking.visit_date)} · {visitTime} WIB
+                      </span>
                     </dd>
                   </div>
 
@@ -242,39 +231,21 @@ export default async function BookingDetailPage({
                   </div>
                 )}
 
-                {/* Payment breakdown */}
+                {/* Full 100% Payment Breakdown */}
                 <div className="mt-5 rounded border border-[var(--line)] bg-[var(--surface-2)] p-5">
-                  <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-3">
-                    <span className="a-label">
-                      Total Tagihan ({booking.price_type === "PER_PERSON" ? "Per Orang" : "Paket Grup"})
-                    </span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] pb-3">
+                    <div>
+                      <span className="a-label block">
+                        Total Pembayaran Full 100% ({booking.price_type === "PER_PERSON" ? "Per Orang" : "Paket Grup"})
+                      </span>
+                      <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                        <Bank size={13} className="text-[var(--jade)]" />
+                        Metode: <strong className="text-[var(--ink)]">{paymentMethodLabel}</strong>
+                      </span>
+                    </div>
                     <span className="a-display text-xl text-[var(--accent)]">
                       {formatRupiah(total)}
                     </span>
-                  </div>
-
-                  <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                    <div>
-                      <span className="text-[var(--muted)]">
-                        Estimasi DP ({settings.dp_percent}%):{" "}
-                      </span>
-                      <strong className="font-mono text-[var(--ink)]">
-                        {formatRupiah(dpEstimate)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="text-[var(--muted)]">DP Tercatat Admin: </span>
-                      <strong className="font-mono text-[#40592f]">
-                        {formatRupiah(dpPaid)}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="mt-2 border-t border-[var(--line)] pt-2 text-xs">
-                    <span className="text-[var(--muted)]">Sisa Pelunasan di Lokasi: </span>
-                    <strong className="font-mono text-[var(--ink)]">
-                      {formatRupiah(remaining)}
-                    </strong>
                   </div>
 
                   <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
@@ -292,55 +263,23 @@ export default async function BookingDetailPage({
                 <VisitorBookingActions
                   bookingCode={booking.booking_code}
                   visitDate={booking.visit_date}
+                  visitTime={visitTime}
+                  packageSlug={booking.package_slug}
                   status={booking.status}
                   settings={settings}
                 />
               )}
             </div>
 
-            {/* Minor Column: QR verification, proof upload & WhatsApp */}
+            {/* Minor Column: Proof upload & WhatsApp confirmation */}
             <div className="flex flex-col gap-6">
-              <section className="eticket-qr a-card" aria-label="QR verifikasi e-ticket">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="a-label">Verifikasi Lapangan</span>
-                  <span className="a-pill a-pill--ok">E-Ticket</span>
-                </div>
-
-                <div className="eticket-qr__frame">
-                  <img
-                    src={qrDataUrl}
-                    alt={`QR verifikasi untuk kode booking ${booking.booking_code}`}
-                  />
-                  <div className="eticket-qr__brand" aria-hidden="true">
-                    <KbpLogoMark className="h-5 w-5" />
-                    <span>KBP</span>
-                  </div>
-                </div>
-
-                <p className="eticket-qr__callout">
-                  <QrCode size={15} weight="bold" className="text-[var(--accent)]" />
-                  Tunjukkan QR Code di gerbang sanggar
-                </p>
-                <p className="mt-2 break-all text-center font-mono text-[10px] text-[var(--muted)]">
-                  {booking.booking_code} · {booking.visit_date}
-                </p>
-              </section>
-
-              <PaymentProofUploader
-                bookingCode={String(booking.booking_code)}
-                existingProof={
-                  booking.payment_proof_webp ? String(booking.payment_proof_webp) : null
-                }
-                status={String(booking.status)}
-              />
-
               <div className="a-card p-6">
                 <h3 className="a-display mb-2 text-sm text-[var(--ink)]">
-                  Konfirmasi Cepat ke WhatsApp Pengelola
+                  Konfirmasi Admin via WhatsApp
                 </h3>
                 <p className="mb-4 text-xs leading-relaxed text-[var(--muted)]">
-                  Setelah mengunggah bukti bayar di atas, kirim notifikasi berisi Kode Booking
-                  langsung ke WhatsApp Admin.
+                  Kirim notifikasi konfirmasi berisi Kode Booking, jadwal kunjungan, dan bukti bayar
+                  langsung ke WhatsApp Admin agar reservasi segera divalidasi.
                 </p>
                 <a
                   href={`https://wa.me/${settings.whatsapp_number}?text=${waText}`}
@@ -349,9 +288,17 @@ export default async function BookingDetailPage({
                   className="a-btn a-btn-jade w-full"
                 >
                   <WhatsappLogo size={17} weight="fill" />
-                  <span>Hubungi {settings.whatsapp_label}</span>
+                  <span>Konfirmasi Admin via WhatsApp</span>
                 </a>
               </div>
+
+              <PaymentProofUploader
+                bookingCode={String(booking.booking_code)}
+                existingProof={
+                  booking.payment_proof_webp ? String(booking.payment_proof_webp) : null
+                }
+                status={String(booking.status)}
+              />
             </div>
           </div>
         </div>

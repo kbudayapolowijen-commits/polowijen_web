@@ -57,6 +57,7 @@ export async function ensureSchemaAndSeed() {
       user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       package_id INTEGER NOT NULL REFERENCES packages(id) ON DELETE RESTRICT,
       visit_date DATE NOT NULL,
+      visit_time TEXT NOT NULL DEFAULT '10:00',
       institution_name TEXT NOT NULL,
       coordinator_name TEXT NOT NULL,
       coordinator_email TEXT NOT NULL,
@@ -64,6 +65,7 @@ export async function ensureSchemaAndSeed() {
       pax_count INTEGER NOT NULL CHECK (pax_count BETWEEN 1 AND 30),
       total_price INTEGER NOT NULL,
       dp_amount INTEGER NOT NULL DEFAULT 0,
+      payment_method TEXT NOT NULL DEFAULT 'BANK_TRANSFER',
       notes TEXT,
       admin_notes TEXT,
       guide_name TEXT,
@@ -75,7 +77,9 @@ export async function ensureSchemaAndSeed() {
     );
   `;
 
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS visit_time TEXT NOT NULL DEFAULT '10:00';`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS dp_amount INTEGER NOT NULL DEFAULT 0;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'BANK_TRANSFER';`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS admin_notes TEXT;`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guide_name TEXT;`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'WEB';`;
@@ -106,6 +110,14 @@ export async function ensureSchemaAndSeed() {
     CHECK (source IN ('WEB', 'ADMIN'));
   `;
 
+  await sql`
+    ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_payment_method_check;
+  `;
+  await sql`
+    ALTER TABLE bookings ADD CONSTRAINT bookings_payment_method_check
+    CHECK (payment_method IN ('BANK_TRANSFER', 'QRIS'));
+  `;
+
   await sql`DROP INDEX IF EXISTS uniq_active_visit_date;`;
   await sql`
     CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_visit_date
@@ -133,14 +145,17 @@ export async function ensureSchemaAndSeed() {
       whatsapp_label TEXT NOT NULL,
       service_hours TEXT NOT NULL,
       address TEXT NOT NULL,
-      dp_percent INTEGER NOT NULL DEFAULT 50,
+      dp_percent INTEGER NOT NULL DEFAULT 100,
+      qris_image_webp TEXT,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
 
+  await sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS qris_image_webp TEXT;`;
+
   await sql`
     INSERT INTO site_settings (
-      id, bank_name, bank_account, bank_holder, whatsapp_number, whatsapp_label, service_hours, address, dp_percent
+      id, bank_name, bank_account, bank_holder, whatsapp_number, whatsapp_label, service_hours, address, dp_percent, qris_image_webp
     )
     VALUES (
       1,
@@ -149,11 +164,18 @@ export async function ensureSchemaAndSeed() {
       'Pokdarwis Kampung Budaya Polowijen',
       '628155181303',
       'Ki Demang · 0815-5181-303',
-      '08.00 – 17.00 WIB',
+      '10.00 – 17.00 WIB',
       'Jl. Cakalang RT 3 RW 2, Polowijen, Blimbing, Kota Malang',
-      50
+      100,
+      NULL
     )
     ON CONFLICT (id) DO NOTHING;
+  `;
+
+  await sql`
+    UPDATE site_settings
+    SET service_hours = '10.00 – 17.00 WIB', dp_percent = 100
+    WHERE id = 1 AND service_hours = '08.00 – 17.00 WIB';
   `;
 
   await sql`

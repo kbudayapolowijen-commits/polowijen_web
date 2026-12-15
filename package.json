@@ -8,7 +8,7 @@
     "start": "next start",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/infrastructure/db/seed.ts",
-    "test:rules": "node scripts/verify-booking-rules.mjs",
+    "test:rules": "tsx scripts/verify-booking-rules.mjs",
     "qa:transitions": "node scripts/qa-transitions.mjs"
   },
   "dependencies": {

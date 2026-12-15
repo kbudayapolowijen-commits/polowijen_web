@@ -16,6 +16,7 @@ import {
   UsersThree,
   WhatsappLogo,
 } from "@phosphor-icons/react";
+import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import type { SiteSettings, UserBooking } from "@/core/booking/types";
 import type { SessionUser } from "@/core/user/types";
 import { PortalHeading, PortalSection, PortalStat } from "@/components/visitor/PortalFrame";
@@ -25,8 +26,8 @@ import { statusPill } from "@/shared/status";
 
 const STATUS_FILTERS = [
   { id: "ALL", label: "Semua" },
-  { id: "PENDING_PAYMENT", label: "Menunggu DP" },
-  { id: "WAITING_VERIFICATION", label: "Perlu Verifikasi" },
+  { id: "WAITING_VERIFICATION", label: "Menunggu Validasi" },
+  { id: "PENDING_PAYMENT", label: "Menunggu Pembayaran" },
   { id: "CONFIRMED", label: "Terkonfirmasi" },
   { id: "COMPLETED", label: "Selesai" },
   { id: "CANCELLED", label: "Dibatalkan" },
@@ -92,9 +93,9 @@ export function BookingsClient({
     const finished = nextTrip.status === "COMPLETED";
 
     return [
-      { label: "Jadwal Dikunci", done: true },
-      { label: "Unggah Bukti DP", done: hasProof },
-      { label: "Verifikasi Admin", done: verified },
+      { label: "Paket & Jadwal", done: true },
+      { label: "Bukti Bayar 100%", done: hasProof },
+      { label: "Validasi Admin", done: verified },
       { label: finished ? "Kunjungan Selesai" : "Siap Check-in", done: verified },
     ];
   }, [nextTrip]);
@@ -153,15 +154,16 @@ export function BookingsClient({
       {/* Next Active Trip Highlight + 4-Step Flow Tracker */}
       {nextTrip && (() => {
         const pill = statusPill(nextTrip.status);
-        const dpMin = Math.round((nextTrip.total_price * settings.dp_percent) / 100);
+        const visitTime = nextTrip.visit_time || "10:00";
+        const paymentLabel = formatPaymentMethodLabel(nextTrip.payment_method);
         const waHelp = encodeURIComponent(
-          `Halo ${settings.whatsapp_label}, saya ${user.name} ingin menindaklanjuti booking ${nextTrip.booking_code} (${nextTrip.institution_name} · ${formatDateId(nextTrip.visit_date)}).`
+          `Halo ${settings.whatsapp_label}, saya ${user.name} ingin mengonfirmasi validasi booking ${nextTrip.booking_code} (${nextTrip.institution_name} · ${formatDateId(nextTrip.visit_date)} pukul ${visitTime} WIB · ${paymentLabel}).`
         );
 
         return (
           <PortalSection
             title="Kunjungan Aktif Terdekat"
-            note={`${nextTrip.booking_code} · ${formatDateId(nextTrip.visit_date)}`}
+            note={`${nextTrip.booking_code} · ${formatDateId(nextTrip.visit_date)} · ${visitTime} WIB`}
             action={<span className={`a-pill ${pill.cls}`}>{pill.label}</span>}
           >
             <div className="grid gap-6 p-5 lg:grid-cols-12 lg:p-6">
@@ -213,10 +215,10 @@ export function BookingsClient({
                 {nextTrip.status === "PENDING_PAYMENT" ? (
                   <div className="space-y-2 text-xs">
                     <p className="font-semibold text-[var(--ink)]">
-                      Langkah Berikutnya: Transfer DP ({settings.dp_percent}%) &amp; Unggah Bukti
+                      Langkah Berikutnya: Bayar Penuh (100%) &amp; Unggah Bukti
                     </p>
                     <p className="font-mono font-bold text-[var(--accent)]">
-                      Minimal DP: {formatRupiah(dpMin)} (Total {formatRupiah(nextTrip.total_price)})
+                      Total Pembayaran: {formatRupiah(nextTrip.total_price)} ({paymentLabel})
                     </p>
                     <p className="text-[var(--muted)]">
                       {settings.bank_name} ·{" "}
@@ -227,11 +229,11 @@ export function BookingsClient({
                 ) : nextTrip.status === "WAITING_VERIFICATION" ? (
                   <div className="space-y-2 text-xs">
                     <p className="font-semibold text-[var(--ink)]">
-                      Bukti Bayar Sedang Diperiksa Admin
+                      Bukti Bayar Menunggu Validasi Admin
                     </p>
                     <p className="leading-relaxed text-[var(--muted)]">
-                      Admin mengecek transfer Anda. Anda dapat mempercepat konfirmasi melalui WhatsApp
-                      atau mengganti foto bukti bila salah kirim.
+                      Pembayaran penuh 100% ({paymentLabel}) telah diunggah. Klik tombol WhatsApp
+                      Admin di bawah untuk konfirmasi cepat.
                     </p>
                   </div>
                 ) : (
@@ -244,11 +246,10 @@ export function BookingsClient({
                     <p className="text-[var(--muted)]">
                       {nextTrip.guide_name
                         ? `Pemandu bertugas: ${nextTrip.guide_name}.`
-                        : "Tunjukkan QR Code pada halaman E-Ticket saat tiba di pendopo."}
+                        : "Tunjukkan Kode Booking / E-Ticket saat tiba di pendopo."}
                     </p>
                     <p className="font-mono text-[var(--ink)]">
-                      DP tercatat: {formatRupiah(nextTrip.dp_amount)} · Sisa:{" "}
-                      {formatRupiah(Math.max(0, nextTrip.total_price - nextTrip.dp_amount))}
+                      Lunas (100%): {formatRupiah(nextTrip.total_price)} · {paymentLabel}
                     </p>
                   </div>
                 )}
@@ -265,9 +266,9 @@ export function BookingsClient({
                     href={`https://wa.me/${settings.whatsapp_number}?text=${waHelp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="a-btn a-btn-ghost !py-2 text-xs"
+                    className="a-btn a-btn-jade !py-2 text-xs"
                   >
-                    <WhatsappLogo size={14} weight="fill" className="text-[var(--jade)]" /> Admin
+                    <WhatsappLogo size={14} weight="fill" /> Konfirmasi Admin WA
                   </a>
                 </div>
               </div>
@@ -345,7 +346,8 @@ export function BookingsClient({
           <div className="divide-y divide-[var(--line)]">
             {filteredBookings.map((b) => {
               const pill = statusPill(b.status);
-              const remaining = Math.max(0, b.total_price - b.dp_amount);
+              const visitTime = b.visit_time || "10:00";
+              const paymentLabel = formatPaymentMethodLabel(b.payment_method);
 
               return (
                 <article key={b.id} className="space-y-4 p-5 transition-colors hover:bg-[var(--surface-2)]/60 sm:p-6">
@@ -369,7 +371,7 @@ export function BookingsClient({
                       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-[var(--on-surface)]">
                         <span className="inline-flex items-center gap-1.5 font-mono">
                           <CalendarBlank size={14} className="text-[var(--accent)]" />
-                          {formatDateId(b.visit_date)}
+                          {formatDateId(b.visit_date)} · {visitTime} WIB
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-mono">
                           <UsersThree size={14} className="text-[var(--jade)]" />
@@ -385,12 +387,12 @@ export function BookingsClient({
                     </div>
 
                     <div className="flex flex-col items-start gap-1 border-t border-[var(--line)] pt-3 lg:items-end lg:border-0 lg:pt-0">
-                      <span className="a-label">Total Tagihan</span>
+                      <span className="a-label">Total Pembayaran (100%)</span>
                       <span className="a-display text-lg text-[var(--ink)]">
                         {formatRupiah(b.total_price)}
                       </span>
                       <span className="font-mono text-[11px] text-[var(--muted)]">
-                        DP tercatat: {formatRupiah(b.dp_amount)} · Sisa: {formatRupiah(remaining)}
+                        Metode: {paymentLabel}
                       </span>
                     </div>
                   </div>
@@ -415,6 +417,8 @@ export function BookingsClient({
                     <VisitorBookingActions
                       bookingCode={b.booking_code}
                       visitDate={b.visit_date}
+                      visitTime={visitTime}
+                      packageSlug={b.package_slug}
                       status={b.status}
                       settings={settings}
                       compact={true}
