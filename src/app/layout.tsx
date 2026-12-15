@@ -1,11 +1,4 @@
 import type { Metadata } from "next";
-import {
-  Inter,
-  Cormorant_Garamond,
-  JetBrains_Mono,
-  Syne,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -13,41 +6,8 @@ import { Parallax } from "@/components/Parallax";
 import { SharedImageTransition } from "@/components/SharedImageTransition";
 import { SectionCurtainTransition } from "@/components/SectionCurtainTransition";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-admin-display",
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-admin-body",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap";
 
 export const metadata: Metadata = {
   title: "Kampung Budaya Polowijen | Arsip Hidup Topeng Malangan & Reservasi Kunjungan",
@@ -70,11 +30,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="id"
-      suppressHydrationWarning
-      className={`${inter.variable} ${cormorant.variable} ${jetbrainsMono.variable} ${syne.variable} ${jakarta.variable}`}
-    >
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+      </head>
       <body className="antialiased selection:bg-[var(--accent)] selection:text-[#fbf8f6]">
         <a
           href="#main-content"

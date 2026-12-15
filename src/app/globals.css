@@ -35,6 +35,11 @@
   --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
 
   /* Type */
+  --font-sans: "Inter";
+  --font-display: "Cormorant Garamond";
+  --font-mono: "JetBrains Mono";
+  --font-admin-display: "Syne";
+  --font-admin-body: "Plus Jakarta Sans";
   --step-suptitle: 0.6875rem;
   --step-body: 1rem;
   --step-lead: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
