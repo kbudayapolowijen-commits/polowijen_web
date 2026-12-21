@@ -20,6 +20,8 @@ import {
   insertBooking,
   updateBookingOperations,
   updateBookingStatus as updateStatusRow,
+  confirmPaymentProof,
+  resolvePaymentRefund,
 } from "@/infrastructure/db/repositories/booking";
 import {
   countPackageBookings,
@@ -48,6 +50,9 @@ type Body = Record<string, any>;
 const BOOKING_STATUSES: BookingStatus[] = [
   "PENDING_PAYMENT",
   "WAITING_VERIFICATION",
+  "PAYMENT_REVIEW",
+  "PARTIAL_PAYMENT",
+  "PARTIAL_HOLD",
   "CONFIRMED",
   "COMPLETED",
   "CANCELLED",
@@ -71,8 +76,44 @@ export async function updateBookingStatus(body: Body): Promise<Result<{ booking:
   }
   const booking = await updateStatusRow(bookingId, status);
   if (!booking) {
-    return { ok: false, status: 404, error: "Data reservasi tidak ditemukan." };
+    return { ok: false, status: 409, error: "Pembayaran belum dikonfirmasi penuh atau reservasi tidak ditemukan." };
   }
+  return { ok: true, data: { booking } };
+}
+
+export async function confirmPaymentProofAction(body: Body): Promise<Result<{ booking: unknown }>> {
+  const bookingId = Number(body.bookingId);
+  const proofId = Number(body.proofId);
+  const amount = Number(body.confirmedAmount);
+  if (!Number.isInteger(bookingId) || !Number.isInteger(proofId) ||
+    !Number.isSafeInteger(amount) || amount < 0) {
+    return { ok: false, status: 400, error: "Nominal konfirmasi bukti tidak valid." };
+  }
+  try {
+    const booking = await confirmPaymentProof(bookingId, proofId, amount);
+    if (!booking) return { ok: false, status: 409, error: "Bukti sudah diperiksa, total melebihi tagihan, atau tanggal tidak tersedia." };
+    return { ok: true, data: { booking } };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("23505") || message.includes("uniq_active_visit_date")) {
+      return { ok: false, status: 409, error: "Tanggal baru saja diambil grup lain. Pilih tanggal lain atau proses pengembalian dana." };
+    }
+    throw err;
+  }
+}
+
+export async function resolvePaymentRefundAction(body: Body): Promise<Result<{ booking: unknown }>> {
+  const bookingId = Number(body.bookingId);
+  const amount = Number(body.refundAmount);
+  const note = String(body.refundNote || "").trim();
+  if (!Number.isInteger(bookingId) || bookingId < 1) {
+    return { ok: false, status: 400, error: "ID reservasi tidak valid." };
+  }
+  if (!Number.isSafeInteger(amount) || amount <= 0 || note.length < 3 || note.length > 500) {
+    return { ok: false, status: 400, error: "Isi nominal pengembalian dan catatan transfer (3–500 karakter)." };
+  }
+  const booking = await resolvePaymentRefund(bookingId, amount, note);
+  if (!booking) return { ok: false, status: 409, error: "Nominal pengembalian harus sama dengan dana masuk yang disahkan admin." };
   return { ok: true, data: { booking } };
 }
 
@@ -434,7 +475,11 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
   const whatsapp_label = String(body.whatsapp_label || "").trim();
   const service_hours = String(body.service_hours || "").trim();
   const address = String(body.address || "").trim();
-  const qrisRaw = body.qris_image_webp ? String(body.qris_image_webp).trim() : null;
+  const qrisRaw = body.qris_image_webp
+    ? String(body.qris_image_webp).trim()
+    : "/images/qris-polowijen.webp";
+  const qris_merchant_name = String(body.qris_merchant_name || "").trim();
+  const qris_nmid = String(body.qris_nmid || "").trim().toUpperCase();
 
   if (
     !bank_name ||
@@ -443,18 +488,19 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
     !whatsapp_number ||
     !whatsapp_label ||
     !service_hours ||
-    !address
+    !address ||
+    !qris_merchant_name ||
+    !/^ID[A-Z0-9]{10,25}$/.test(qris_nmid)
   ) {
     return { ok: false, status: 400, error: "Seluruh kolom konfigurasi sanggar wajib diisi." };
   }
 
-  if (qrisRaw) {
-    if (!qrisRaw.startsWith("data:image/")) {
-      return { ok: false, status: 400, error: "Format gambar QRIS wajib berupa data URI gambar." };
-    }
-    if (qrisRaw.length > 250 * 1024) {
-      return { ok: false, status: 413, error: "Ukuran gambar QRIS terlalu besar (maks. 250 KB)." };
-    }
+  const isLocalAsset = qrisRaw.startsWith("/images/");
+  if (!isLocalAsset && !qrisRaw.startsWith("data:image/")) {
+    return { ok: false, status: 400, error: "Format gambar QRIS wajib berupa gambar atau aset resmi." };
+  }
+  if (!isLocalAsset && qrisRaw.length > 250 * 1024) {
+    return { ok: false, status: 413, error: "Ukuran gambar QRIS terlalu besar (maks. 250 KB)." };
   }
 
   const settings = await updateSiteSettings({
@@ -467,6 +513,8 @@ export async function saveSiteSettingsAction(body: Body): Promise<Result<{ setti
     address,
     dp_percent: 100,
     qris_image_webp: qrisRaw,
+    qris_merchant_name,
+    qris_nmid,
   });
 
   return { ok: true, data: { settings } };

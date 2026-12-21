@@ -34,7 +34,7 @@ export default async function AdminRingkasanPage() {
   ]);
 
   const active = bookings.filter((b) => ACTIVE_STATUSES.includes(b.status));
-  const pending = bookings.filter((b) => b.status === "WAITING_VERIFICATION");
+  const pending = bookings.filter((b) => ["WAITING_VERIFICATION", "PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(b.status));
   const settled = bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
   const revenue = settled.reduce((sum, b) => sum + Number(b.total_price), 0);
   const pendingValue = pending.reduce((sum, b) => sum + Number(b.total_price), 0);

@@ -8,7 +8,8 @@ import {
 import type { PaymentMethod } from "@/core/booking/types";
 import type { SessionUser } from "@/core/user/types";
 import { getBlockedDate } from "@/infrastructure/db/repositories/blocked-dates";
-import { insertBooking } from "@/infrastructure/db/repositories/booking";
+import { insertWebBookingWithProof } from "@/infrastructure/db/repositories/booking";
+import { decodePaymentImage, inspectPaymentImage } from "@/application/booking/payment-verification";
 import { getPackageById } from "@/infrastructure/db/repositories/package";
 import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { todayWibYmd } from "@/shared/format";
@@ -84,9 +85,9 @@ export async function createBooking(
     };
   }
 
+  const settings = await getSiteSettings();
   if (paymentMethod === "QRIS") {
-    const settings = await getSiteSettings();
-    if (!settings.qris_image_webp) {
+    if (!settings.qris_image_webp || !settings.qris_merchant_name || !settings.qris_nmid) {
       return {
         ok: false,
         status: 400,
@@ -95,21 +96,8 @@ export async function createBooking(
     }
   }
 
-  if (!paymentProofWebp.startsWith("data:image/")) {
-    return {
-      ok: false,
-      status: 400,
-      error: "Bukti pembayaran (gambar WebP) wajib diunggah sebelum mengirim reservasi.",
-    };
-  }
-
-  if (paymentProofWebp.length > 250 * 1024) {
-    return {
-      ok: false,
-      status: 413,
-      error: "Ukuran bukti pembayaran terlalu besar. Gunakan kompresi otomatis di halaman.",
-    };
-  }
+  try { decodePaymentImage(paymentProofWebp); }
+  catch (err) { return { ok: false, status: 400, error: err instanceof Error ? err.message : "Foto bukti tidak valid." }; }
 
   try {
     validatePaxCount(paxCount, Number(pkg.min_pax), Number(pkg.max_pax));
@@ -138,8 +126,20 @@ export async function createBooking(
     Number(pkg.max_pax)
   );
 
+  let proof;
+  try { proof = await inspectPaymentImage(paymentProofWebp, paymentMethod, settings, totalPrice); }
+  catch (err) { return { ok: false, status: 400, error: err instanceof Error ? err.message : "Foto bukti tidak valid." }; }
+  if (proof.verdict === "unggah ulang") {
+    return { ok: false, status: 422, error: `${proof.reason} Unggah bukti lain sebelum reservasi dibuat.` };
+  }
+  const status = proof.verdict === "cocok"
+    ? "WAITING_VERIFICATION"
+    : proof.detectedAmount !== null && proof.detectedAmount < totalPrice
+      ? "PARTIAL_PAYMENT"
+      : "PAYMENT_REVIEW";
+
   try {
-    const booking = await insertBooking({
+    const booking = await insertWebBookingWithProof({
       bookingCode: generateBookingCode(visitDate),
       userId: sessionUser?.id ?? null,
       packageId,
@@ -151,16 +151,19 @@ export async function createBooking(
       whatsappNumber,
       paxCount,
       totalPrice,
-      dpAmount: totalPrice,
+      dpAmount: 0,
       paymentMethod,
       paymentProofWebp,
       notes,
       source: "WEB",
-      status: "WAITING_VERIFICATION",
-    });
+      status,
+    }, proof);
     return { ok: true, data: { booking } };
   } catch (dbErr: unknown) {
     const msg = dbErr instanceof Error ? dbErr.message : String(dbErr);
+    if (msg.includes("uniq_payment_image_global")) {
+      return { ok: false, status: 409, error: "Bukti yang sama sudah dipakai untuk reservasi lain. Unggah bukti transaksi yang berbeda." };
+    }
     if (msg.includes("uniq_active_visit_date") || msg.includes("23505")) {
       return {
         ok: false,

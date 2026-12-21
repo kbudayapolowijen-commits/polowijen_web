@@ -6,7 +6,158 @@ export const FOOTER_NAV = [
   { label: "Cerita & Maestro", href: "/stories" },
   { label: "Pelestarian Budaya", href: "/pelestarian" },
   { label: "Galeri Arsip", href: "/galeri" },
+  { label: "SOP Kunjungan", href: "/sop" },
 ] as const;
+
+export interface SopStepItem {
+  number: string;
+  text: string;
+  detail: string;
+}
+
+export interface SopCategory {
+  id: "tugas-belajar" | "penelitian";
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  audience: string;
+  posterImage: string;
+  posterAlt: string;
+  recommendedPackage: {
+    label: string;
+    href: string;
+    bookHref: string;
+  };
+  steps: readonly SopStepItem[];
+}
+
+export const SOP_DATA = {
+  eyebrow: "Standar Operasional Prosedur",
+  title: "Panduan Izin Tugas Belajar & Penelitian",
+  lead: "Ketentuan resmi Kampung Budaya Polowijen bagi pelajar, pembuat dokumentasi, serta peneliti akademik agar kegiatan berjalan tertib bersama warga.",
+  contact: {
+    name: "Ki Demang",
+    phoneDisplay: "0815-5181-303",
+    whatsappNumber: "628155181303",
+    address: "Jl. Cakalang RT 3 RW 2, Polowijen, Blimbing, Kota Malang",
+    socialLabel: "Kampung Budaya Polowijen",
+    socialChannels: ["YouTube", "Facebook", "Instagram", "TikTok"] as const,
+  },
+  categories: [
+    {
+      id: "tugas-belajar",
+      title: "Menyusun Tugas Belajar & Dokumentasi",
+      shortTitle: "Tugas Belajar & Dokumentasi",
+      subtitle: "Untuk pembuatan tugas video, liputan kampus, dan dokumentasi visual kegiatan budaya.",
+      audience: "Pelajar, mahasiswa, komunitas media, dan tim dokumentasi",
+      posterImage: "/images/sop-tugas-belajar.webp",
+      posterAlt: "Poster SOP Menyusun Tugas Belajar dan Dokumentasi Kampung Budaya Polowijen",
+      recommendedPackage: {
+        label: "Paket Medayoh / Sobo Pawon",
+        href: "/paket/paket-sobo-pawon",
+        bookHref: "/book/paket-sobo-pawon",
+      },
+      steps: [
+        {
+          number: "01",
+          text: "Meminta izin ke pengelola Kampung Budaya Polowijen (KBP).",
+          detail: "Hubungi narahubung resmi sebelum jadwal pengambilan gambar agar pengelola dapat menyiapkan pendampingan.",
+        },
+        {
+          number: "02",
+          text: "Mengambil paket Medayoh atau Sobo Pawon.",
+          detail: "Kegiatan dokumentasi dan tugas belajar diintegrasikan dengan salah satu paket kunjungan aktif kampung.",
+        },
+        {
+          number: "03",
+          text: "Diperkenankan memanfaatkan properti KBP.",
+          detail: "Properti sanggar, topeng, dan sudut pelataran dapat digunakan dengan menjaga kondisi dan keutuhannya.",
+        },
+        {
+          number: "04",
+          text: "Diperkenankan melibatkan warga sebagai figur.",
+          detail: "Warga dan penggiat seni kampung dapat dilibatkan dalam pengambilan gambar atas koordinasi pengelola.",
+        },
+        {
+          number: "05",
+          text: "Disarankan pengambilan gambar saat ada kegiatan.",
+          detail: "Dokumentasi lebih optimal dilakukan bertepatan dengan aktivitas sanggar, membatik, atau pementasan warga.",
+        },
+        {
+          number: "06",
+          text: "Memberikan atau membagikan file/tautan video jadi.",
+          detail: "Hasil dokumentasi final diserahkan ke pengelola sebagai bagian dari arsip hidup kampung.",
+        },
+        {
+          number: "07",
+          text: "Menjadi follower media sosial KBP.",
+          detail: "Ikuti kanal resmi Kampung Budaya Polowijen di YouTube, Facebook, Instagram, dan TikTok.",
+        },
+        {
+          number: "08",
+          text: "Jika video diunggah, disarankan untuk diteruskan di media sosial KBP.",
+          detail: "Tandai atau bagikan ulang publikasi karya Anda ke akun resmi KBP agar ikut mengarsipkan tradisi warga.",
+        },
+      ],
+    },
+    {
+      id: "penelitian",
+      title: "Penelitian, Skripsi, Tesis & Lainnya",
+      shortTitle: "Penelitian / Skripsi / Tesis",
+      subtitle: "Untuk riset akademik, observasi lapangan, pengumpulan data skripsi, tesis, hingga studi institusi.",
+      audience: "Mahasiswa tugas akhir, dosen peneliti, dan lembaga kajian",
+      posterImage: "/images/sop-penelitian.webp",
+      posterAlt: "Poster SOP Penelitian, Skripsi, Tesis dan Lainnya Kampung Budaya Polowijen",
+      recommendedPackage: {
+        label: "Paket Riset Budaya",
+        href: "/paket/paket-riset-budaya",
+        bookHref: "/book/paket-riset-budaya",
+      },
+      steps: [
+        {
+          number: "01",
+          text: "Membawa surat izin dari sekolah, kampus, atau institusi.",
+          detail: "Sertakan surat pengantar resmi dari lembaga pendidikan atau instansi asal peneliti.",
+        },
+        {
+          number: "02",
+          text: "Menyerahkan proposal ke pengurus KBP.",
+          detail: "Lampirkan ringkasan proposal dan daftar kebutuhan wawancara atau observasi sebelum turun ke lapangan.",
+        },
+        {
+          number: "03",
+          text: "Mengajukan izin penelitian ke Camat Blimbing.",
+          detail: "Lengkapi prosedur izin wilayah tingkat Kecamatan Blimbing, Kota Malang sesuai ketentuan riset lapangan.",
+        },
+        {
+          number: "04",
+          text: "Menjadi follower media sosial KBP.",
+          detail: "Ikuti kanal resmi Kampung Budaya Polowijen di YouTube, Facebook, Instagram, dan TikTok.",
+        },
+        {
+          number: "05",
+          text: "Bersedia memberikan kontribusi pada KBP.",
+          detail: "Kontribusi disesuaikan dengan paket layanan riset atau kesepakatan dukungan pelestarian kampung.",
+        },
+        {
+          number: "06",
+          text: "Bersedia terlibat dalam kegiatan rutin atau kunjungan di KBP.",
+          detail: "Peneliti berpartisipasi aktif mengikuti ritme kegiatan kampung selama masa observasi.",
+        },
+        {
+          number: "07",
+          text: "Bersedia turut menjaga kebersihan dan ketertiban KBP.",
+          detail: "Patuhi tata krama lingkungan permukiman warga, area sumur, pendopo, dan sanggar.",
+        },
+        {
+          number: "08",
+          text: "Bersedia mengumpulkan salinan karya penelitian ke KBP.",
+          detail: "Serahkan salinan laporan, skripsi, tesis, atau publikasi akhir ke perpustakaan arsip KBP.",
+        },
+      ],
+    },
+  ] as readonly SopCategory[],
+} as const;
 
 export const PAGE_COPY = {
   sejarah: {

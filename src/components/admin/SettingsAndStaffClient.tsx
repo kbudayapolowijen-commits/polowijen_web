@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CloudArrowUp, Key, QrCode, Trash, UserGear, UserPlus } from "@phosphor-icons/react";
+import { Check, CloudArrowUp, Key, QrCode, ArrowCounterClockwise, UserGear, UserPlus } from "@phosphor-icons/react";
+
+const OFFICIAL_QRIS_PATH = "/images/qris-polowijen.webp";
+const OFFICIAL_QRIS_NAME = "KAMPUNG BUDAYA POLOWIJEN, BLIMBING";
+const OFFICIAL_QRIS_NMID = "ID1025424403893";
 import type { SiteSettings } from "@/core/booking/types";
 import type { AdminUserRow } from "@/infrastructure/db/repositories/user";
 import { AdminSection } from "@/components/admin/AdminFrame";
@@ -164,45 +168,60 @@ export function SettingsAndStaffClient({
                 />
               </label>
 
-              {/* Static QRIS Upload for Full Payment */}
+              {/* Official Static QRIS for Full Payment */}
               <div className="rounded border border-[var(--line)] bg-[var(--surface-2)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <QrCode size={16} className="text-[var(--jade)]" />
-                    <span className="a-label">Gambar QRIS Resmi (Opsional)</span>
+                    <span className="a-label">QRIS Resmi Sanggar</span>
                   </div>
-                  {settings.qris_image_webp && (
+                  {settings.qris_image_webp && settings.qris_image_webp !== OFFICIAL_QRIS_PATH && (
                     <button
                       type="button"
-                      onClick={() => setSettings((s) => ({ ...s, qris_image_webp: null }))}
-                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#9f2d20] hover:underline"
+                      onClick={() =>
+                        setSettings((s) => ({ ...s, qris_image_webp: OFFICIAL_QRIS_PATH,
+                          qris_merchant_name: OFFICIAL_QRIS_NAME, qris_nmid: OFFICIAL_QRIS_NMID }))
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline"
                     >
-                      <Trash size={12} /> Hapus QRIS
+                      <ArrowCounterClockwise size={12} /> Reset ke QRIS Bawaan
                     </button>
                   )}
                 </div>
                 <p className="mt-1 text-[11px] text-[var(--muted)]">
-                  Ditampilkan pada langkah Metode Pembayaran jika pengunjung memilih QRIS (Full 100%).
+                  Nama merchant dan NMID di bawah dipakai sebagai acuan pemeriksaan bukti QRIS.
                 </p>
 
-                {settings.qris_image_webp && (
-                  <div className="mt-3 flex justify-center rounded border border-[var(--line)] bg-white p-3">
-                    <img
-                      src={settings.qris_image_webp}
-                      alt="Preview QRIS Sanggar"
-                      className="max-h-48 w-auto object-contain"
-                    />
-                  </div>
-                )}
+                <div className="mt-3 flex justify-center rounded border border-[var(--line)] bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={settings.qris_image_webp || OFFICIAL_QRIS_PATH}
+                    alt="Preview QRIS Kampung Budaya Polowijen"
+                    className="max-h-56 w-auto object-contain"
+                  />
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="a-label">Nama Merchant QRIS</span>
+                    <input required value={settings.qris_merchant_name}
+                      onChange={(e) => setSettings((s) => ({ ...s, qris_merchant_name: e.target.value }))}
+                      className="a-field mt-1.5" />
+                  </label>
+                  <label className="block">
+                    <span className="a-label">NMID Merchant</span>
+                    <input required value={settings.qris_nmid}
+                      onChange={(e) => setSettings((s) => ({ ...s, qris_nmid: e.target.value.toUpperCase() }))}
+                      className="a-field mt-1.5 font-mono" />
+                  </label>
+                </div>
 
                 <label className="a-btn a-btn-ghost mt-3 w-full cursor-pointer text-xs">
                   <CloudArrowUp size={15} weight="bold" />
                   <span>
                     {compressingQris
                       ? "Mengompresi QRIS..."
-                      : settings.qris_image_webp
-                        ? "Ganti Gambar QRIS"
-                        : "Unggah Gambar QRIS"}
+                      : "Ganti dengan Gambar QRIS Lain"}
                   </span>
                   <input
                     type="file"

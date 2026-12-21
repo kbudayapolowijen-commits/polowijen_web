@@ -37,6 +37,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/sop" className="hover:underline">
+                  SOP Tugas Belajar &amp; Riset
+                </Link>
+              </li>
+              <li>
                 <Link href="/auth" className="hover:underline">
                   Masuk / Daftar Akun
                 </Link>
@@ -111,6 +116,9 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/reservasi" className="hover:text-[var(--surface)] hover:underline">
               Panduan Kunjungan
+            </Link>
+            <Link href="/sop" className="hover:text-[var(--surface)] hover:underline">
+              SOP Kunjungan
             </Link>
             <Link href="/kredit" className="hover:text-[var(--surface)] hover:underline">
               Kredit Foto

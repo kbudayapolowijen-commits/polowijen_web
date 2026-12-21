@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/pelestarian", label: "Pelestarian Budaya", index: "04" },
   { href: "/galeri", label: "Galeri Arsip", index: "05" },
   { href: "/reservasi", label: "Reservasi Rombongan", index: "06" },
+  { href: "/sop", label: "SOP Kunjungan", index: "07" },
 ] as const;
 
 export function Navbar({ user }: { user: SessionUser | null }) {

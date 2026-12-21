@@ -13,6 +13,7 @@ const SECTION_ROUTES = [
   "/pelestarian",
   "/galeri",
   "/reservasi",
+  "/sop",
 ] as const;
 const PUSH_AT = 0.5;
 const HOLD = 0.1;

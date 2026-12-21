@@ -75,6 +75,12 @@ export const bookings = pgTable(
     source: text("source").notNull().default("WEB"), // WEB | ADMIN
     // ponytail: stored as <80KB WebP data URI in Postgres for $0 stack; move to R2/Blob if DB > 400MB
     paymentProofWebp: text("payment_proof_webp"),
+    paymentHoldExpiresAt: timestamp("payment_hold_expires_at", { withTimezone: true }),
+    paymentHoldStartedAt: timestamp("payment_hold_started_at", { withTimezone: true }),
+    refundRequestedAt: timestamp("refund_requested_at", { withTimezone: true }),
+    refundResolvedAt: timestamp("refund_resolved_at", { withTimezone: true }),
+    refundAmount: integer("refund_amount"),
+    refundNote: text("refund_note"),
     status: text("status").notNull().default("PENDING_PAYMENT"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -82,15 +88,38 @@ export const bookings = pgTable(
     check("bookings_pax_range_check", sql`${table.paxCount} BETWEEN 1 AND 30`),
     check(
       "bookings_status_check",
-      sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED')`
+      sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'PAYMENT_REVIEW', 'PARTIAL_PAYMENT', 'PARTIAL_HOLD', 'CONFIRMED', 'COMPLETED', 'CANCELLED')`
     ),
     check("bookings_source_check", sql`${table.source} IN ('WEB', 'ADMIN')`),
     check("bookings_payment_method_check", sql`${table.paymentMethod} IN ('BANK_TRANSFER', 'QRIS')`),
     uniqueIndex("uniq_active_visit_date")
       .on(table.visitDate)
       .where(
-        sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED')`
+        sql`${table.status} IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'PARTIAL_HOLD', 'CONFIRMED', 'COMPLETED')`
       ),
+  ]
+);
+
+export const paymentProofs = pgTable(
+  "payment_proofs",
+  {
+    id: serial("id").primaryKey(),
+    bookingId: integer("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
+    imageData: text("image_data").notNull(),
+    imageSha256: text("image_sha256").notNull(),
+    detectedAmount: integer("detected_amount"),
+    ocrConfidence: integer("ocr_confidence"),
+    confirmedAmount: integer("confirmed_amount"),
+    verificationStatus: text("verification_status").notNull(),
+    verificationReason: text("verification_reason").notNull(),
+    extractedText: text("extracted_text"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("uniq_booking_payment_image").on(table.bookingId, table.imageSha256),
+    uniqueIndex("uniq_payment_image_global").on(table.imageSha256).where(sql`${table.imageSha256} NOT LIKE 'legacy-%'`),
+    check("payment_proofs_confirmed_amount_check", sql`${table.confirmedAmount} IS NULL OR ${table.confirmedAmount} >= 0`),
   ]
 );
 
@@ -131,5 +160,7 @@ export const siteSettings = pgTable("site_settings", {
   address: text("address").notNull(),
   dpPercent: integer("dp_percent").notNull().default(100),
   qrisImageWebp: text("qris_image_webp"),
+  qrisMerchantName: text("qris_merchant_name").notNull().default("KAMPUNG BUDAYA POLOWIJEN, BLIMBING"),
+  qrisNmid: text("qris_nmid").notNull().default("ID1025424403893"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

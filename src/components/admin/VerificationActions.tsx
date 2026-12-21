@@ -8,10 +8,14 @@ export function VerificationActions({
   bookingId,
   status,
   compact = false,
+  canConfirm = true,
+  canCancel = true,
 }: {
   bookingId: number;
   status: string;
   compact?: boolean;
+  canConfirm?: boolean;
+  canCancel?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -68,7 +72,7 @@ export function VerificationActions({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={busy || status === "CONFIRMED"}
+          disabled={busy || !canConfirm || status === "CONFIRMED"}
           onClick={() => update("CONFIRMED")}
           className="a-btn a-btn-jade"
         >
@@ -76,7 +80,7 @@ export function VerificationActions({
         </button>
         <button
           type="button"
-          disabled={busy || status === "COMPLETED" || status === "CANCELLED"}
+          disabled={busy || status !== "CONFIRMED"}
           onClick={() => update("COMPLETED")}
           className="a-btn"
         >
@@ -84,13 +88,13 @@ export function VerificationActions({
         </button>
         <button
           type="button"
-          disabled={busy || status === "CANCELLED"}
+          disabled={busy || !canCancel || status === "CANCELLED"}
           onClick={() => update("CANCELLED")}
           className="a-btn a-btn-ghost !border-[var(--error)]/40 !text-[var(--error)]"
         >
           <Prohibit size={14} /> Tolak / Batalkan
         </button>
-        {status !== "WAITING_VERIFICATION" && (
+        {status !== "WAITING_VERIFICATION" && !["PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(status) && (
           <button
             type="button"
             disabled={busy}

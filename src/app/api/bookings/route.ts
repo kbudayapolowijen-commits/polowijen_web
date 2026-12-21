@@ -5,8 +5,12 @@ import { createBooking } from "@/application/booking/create-booking";
 import {
   cancelVisitorBooking,
   rescheduleVisitorBooking,
+  requestVisitorRefund,
 } from "@/application/booking/manage-user-booking";
 import { uploadPaymentProof } from "@/application/booking/upload-payment-proof";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -58,6 +62,13 @@ export async function PATCH(request: Request) {
       if (!result.ok) {
         return NextResponse.json({ error: result.error }, { status: result.status });
       }
+      return NextResponse.json(result.data);
+    }
+
+    if (action === "request_refund") {
+      const sessionUser = await getSessionUser();
+      const result = await requestVisitorRefund(body, sessionUser);
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
       return NextResponse.json(result.data);
     }
 

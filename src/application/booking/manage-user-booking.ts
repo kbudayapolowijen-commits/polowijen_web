@@ -4,6 +4,7 @@ import { getBlockedDate } from "@/infrastructure/db/repositories/blocked-dates";
 import {
   getActiveBookingOnDate,
   getBookingDetail,
+  requestPaymentRefund,
   visitorCancelBooking,
   visitorUpdateVisitDate,
 } from "@/infrastructure/db/repositories/booking";
@@ -12,7 +13,7 @@ import type { Result } from "@/shared/result";
 
 type Body = Record<string, any>;
 
-const MUTABLE_STATUSES = ["PENDING_PAYMENT", "WAITING_VERIFICATION"];
+const MUTABLE_STATUSES = ["PENDING_PAYMENT", "WAITING_VERIFICATION", "PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"];
 
 async function getMutableBookingForUser(bookingCode: string, sessionUser: SessionUser | null) {
   if (!sessionUser) {
@@ -43,6 +44,10 @@ async function getMutableBookingForUser(bookingCode: string, sessionUser: Sessio
       status: 403,
       error: "Anda tidak memiliki akses untuk mengubah reservasi ini.",
     };
+  }
+
+  if (booking.refund_requested_at) {
+    return { ok: false as const, status: 409, error: "Permintaan pengembalian dana sedang diproses. Perubahan jadwal ditutup sementara." };
   }
 
   if (!MUTABLE_STATUSES.includes(booking.status)) {
@@ -155,10 +160,28 @@ export async function cancelVisitorBooking(
   const bookingCode = String(body.bookingCode || "").trim().toUpperCase();
   const check = await getMutableBookingForUser(bookingCode, sessionUser);
   if (!check.ok) return check;
+  if (check.booking.dp_amount > 0 || ["PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(check.booking.status)) {
+    return { ok: false, status: 409, error: "Pembayaran yang sudah masuk perlu diajukan untuk pengembalian dana." };
+  }
 
   const updated = await visitorCancelBooking(check.booking.id);
   if (!updated) {
     return { ok: false, status: 409, error: "Reservasi tidak dapat dibatalkan." };
   }
   return { ok: true, data: { booking: updated } };
+}
+
+export async function requestVisitorRefund(
+  body: Body,
+  sessionUser: SessionUser | null
+): Promise<Result<{ booking: unknown }>> {
+  const bookingCode = String(body.bookingCode || "").trim().toUpperCase();
+  const check = await getMutableBookingForUser(bookingCode, sessionUser);
+  if (!check.ok) return check;
+  if (!["PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(check.booking.status)) {
+    return { ok: false, status: 409, error: "Pengembalian dana tersedia untuk pembayaran yang masih perlu diselesaikan." };
+  }
+  const booking = await requestPaymentRefund(check.booking.id);
+  if (!booking) return { ok: false, status: 409, error: "Permintaan pengembalian dana sudah dicatat." };
+  return { ok: true, data: { booking } };
 }

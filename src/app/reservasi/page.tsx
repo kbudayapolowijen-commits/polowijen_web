@@ -29,6 +29,10 @@ export default async function ReservasiPage() {
             <span>Lihat paket dulu</span>
             <span aria-hidden="true">→</span>
           </Link>
+          <Link href="/sop" className="btn-pill">
+            <span>Baca SOP kunjungan</span>
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </PageIntro>
       <section className="kbp-container phi-section">

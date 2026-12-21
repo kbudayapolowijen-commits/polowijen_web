@@ -28,6 +28,9 @@ export const dynamic = "force-dynamic";
 const STATUS_TABS = [
   { key: "ALL", label: "Semua" },
   { key: "WAITING_VERIFICATION", label: "Menunggu Validasi" },
+  { key: "PAYMENT_REVIEW", label: "Perlu Ditinjau" },
+  { key: "PARTIAL_PAYMENT", label: "Pembayaran Sebagian" },
+  { key: "PARTIAL_HOLD", label: "Ditahan 24 Jam" },
   { key: "PENDING_PAYMENT", label: "Menunggu Pembayaran" },
   { key: "CONFIRMED", label: "Terkonfirmasi" },
   { key: "COMPLETED", label: "Selesai" },
@@ -61,7 +64,7 @@ export default async function AdminVerifikasiPage({
     );
   });
 
-  const pending = allBookings.filter((b) => b.status === "WAITING_VERIFICATION");
+  const pending = allBookings.filter((b) => ["WAITING_VERIFICATION", "PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(b.status));
   const waitingDp = allBookings.filter((b) => b.status === "PENDING_PAYMENT");
   const settled = allBookings.filter(
     (b) => b.status === "CONFIRMED" || b.status === "COMPLETED"
@@ -221,7 +224,7 @@ export default async function AdminVerifikasiPage({
                           </p>
                           <p className="mt-0.5 text-[0.65rem] text-[var(--muted)]">
                             {formatPaymentMethodLabel(b.payment_method)} ·{" "}
-                            {b.payment_proof_webp ? "Bukti diunggah" : "Belum ada bukti"}
+                            {b.has_payment_proof ? "Bukti diunggah" : "Belum ada bukti"}
                           </p>
                         </td>
                         <td>

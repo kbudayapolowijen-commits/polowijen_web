@@ -15,6 +15,8 @@ import {
   updateBookingOps,
   updateBookingStatus,
   updateUserRoleAction,
+  confirmPaymentProofAction,
+  resolvePaymentRefundAction,
   upsertPackage,
   upsertPost,
 } from "@/application/admin/manage-content";
@@ -33,6 +35,8 @@ export async function POST(request: Request) {
     const handlers: Record<string, Handler> = {
       update_booking_status: (b) => updateBookingStatus(b),
       update_booking_ops: (b) => updateBookingOps(b),
+      confirm_payment_proof: (b) => confirmPaymentProofAction(b),
+      resolve_payment_refund: (b) => resolvePaymentRefundAction(b),
       create_manual_booking: (b) => createManualBooking(b),
       add_blocked_date: addBlockedDateAction,
       remove_blocked_date: (b) => removeBlockedDateAction(b),

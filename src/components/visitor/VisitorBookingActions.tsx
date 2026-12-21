@@ -30,7 +30,7 @@ export function VisitorBookingActions({
   compact?: boolean;
 }) {
   const router = useRouter();
-  const isMutable = status === "PENDING_PAYMENT" || status === "WAITING_VERIFICATION";
+  const isMutable = ["PENDING_PAYMENT", "WAITING_VERIFICATION", "PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(status);
   const allowedTimes = getAllowedVisitTimes(packageSlug);
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -174,7 +174,7 @@ export function VisitorBookingActions({
           <CalendarBlank size={14} /> Ubah Jadwal
         </button>
 
-        {!cancelConfirm ? (
+        {!["PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(status) && (!cancelConfirm ? (
           <button
             type="button"
             onClick={() => {
@@ -205,7 +205,7 @@ export function VisitorBookingActions({
               Batal
             </button>
           </div>
-        )}
+        ))}
       </div>
 
       {rescheduleOpen && (

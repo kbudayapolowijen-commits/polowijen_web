@@ -72,7 +72,7 @@ export async function ensureSchemaAndSeed() {
       source TEXT NOT NULL DEFAULT 'WEB',
       payment_proof_webp TEXT,
       status TEXT NOT NULL DEFAULT 'PENDING_PAYMENT'
-        CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED')),
+        CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'PAYMENT_REVIEW', 'PARTIAL_PAYMENT', 'PARTIAL_HOLD', 'CONFIRMED', 'COMPLETED', 'CANCELLED')),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
@@ -83,6 +83,12 @@ export async function ensureSchemaAndSeed() {
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS admin_notes TEXT;`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guide_name TEXT;`;
   await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'WEB';`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_hold_expires_at TIMESTAMPTZ;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_hold_started_at TIMESTAMPTZ;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_requested_at TIMESTAMPTZ;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_resolved_at TIMESTAMPTZ;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_amount INTEGER;`;
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_note TEXT;`;
 
   await sql`
     ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_pax_range_check;
@@ -99,7 +105,7 @@ export async function ensureSchemaAndSeed() {
   `;
   await sql`
     ALTER TABLE bookings ADD CONSTRAINT bookings_status_check
-    CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED'));
+    CHECK (status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'PAYMENT_REVIEW', 'PARTIAL_PAYMENT', 'PARTIAL_HOLD', 'CONFIRMED', 'COMPLETED', 'CANCELLED'));
   `;
 
   await sql`
@@ -122,7 +128,7 @@ export async function ensureSchemaAndSeed() {
   await sql`
     CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_visit_date
     ON bookings (visit_date)
-    WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'CONFIRMED', 'COMPLETED');
+    WHERE status IN ('PENDING_PAYMENT', 'WAITING_VERIFICATION', 'PARTIAL_HOLD', 'CONFIRMED', 'COMPLETED');
   `;
 
   await sql`
@@ -152,6 +158,29 @@ export async function ensureSchemaAndSeed() {
   `;
 
   await sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS qris_image_webp TEXT;`;
+  await sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS qris_merchant_name TEXT NOT NULL DEFAULT 'KAMPUNG BUDAYA POLOWIJEN, BLIMBING';`;
+  await sql`ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS qris_nmid TEXT NOT NULL DEFAULT 'ID1025424403893';`;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS payment_proofs (
+      id SERIAL PRIMARY KEY,
+      booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+      image_data TEXT NOT NULL,
+      image_sha256 TEXT NOT NULL,
+      detected_amount INTEGER,
+      ocr_confidence INTEGER,
+      confirmed_amount INTEGER,
+      verification_status TEXT NOT NULL,
+      verification_reason TEXT NOT NULL,
+      extracted_text TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      confirmed_at TIMESTAMPTZ,
+      CONSTRAINT payment_proofs_confirmed_amount_check CHECK (confirmed_amount IS NULL OR confirmed_amount >= 0)
+    );
+  `;
+  await sql`ALTER TABLE payment_proofs ADD COLUMN IF NOT EXISTS ocr_confidence INTEGER;`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS uniq_booking_payment_image ON payment_proofs (booking_id, image_sha256);`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS uniq_payment_image_global ON payment_proofs (image_sha256) WHERE image_sha256 NOT LIKE 'legacy-%';`;
 
   await sql`
     INSERT INTO site_settings (
@@ -167,9 +196,15 @@ export async function ensureSchemaAndSeed() {
       '10.00 – 17.00 WIB',
       'Jl. Cakalang RT 3 RW 2, Polowijen, Blimbing, Kota Malang',
       100,
-      NULL
+      '/images/qris-polowijen.webp'
     )
     ON CONFLICT (id) DO NOTHING;
+  `;
+
+  await sql`
+    UPDATE site_settings
+    SET qris_image_webp = '/images/qris-polowijen.webp'
+    WHERE id = 1 AND qris_image_webp IS NULL;
   `;
 
   await sql`

@@ -14,7 +14,7 @@ import {
 import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
-import { getBookings, getCounts } from "@/infrastructure/db/repositories/booking";
+import { getBookings, getCounts, listPaymentProofs } from "@/infrastructure/db/repositories/booking";
 import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { requireAdmin } from "@/application/auth/require-admin";
 import {
@@ -26,6 +26,7 @@ import {
 import { BookingOpsPanel } from "@/components/admin/BookingOpsPanel";
 import { VerificationActions } from "@/components/admin/VerificationActions";
 import { ProofModal } from "@/components/admin/ProofModal";
+import { PaymentProofDecision, ResolveRefundButton } from "@/components/admin/PaymentProofDecision";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function AdminVerificationDetailPage({
   ]);
   const booking = bookings.find((b) => b.booking_code === decodeURIComponent(code).toUpperCase());
   if (!booking) notFound();
+  const proofs = await listPaymentProofs(booking.id);
 
   const pill = statusPill(booking.status);
   const total = Number(booking.total_price);
@@ -57,7 +59,7 @@ export default async function AdminVerificationDetailPage({
     ["Kode reservasi", booking.booking_code],
     ["Sumber", booking.source === "ADMIN" ? "Input Manual Admin" : "Web Publik"],
     ["Tanggal & jam kunjungan", `${formatDateId(booking.visit_date)} · ${visitTime} WIB`],
-    ["Metode pembayaran", `${paymentMethodLabel} (Full 100%)`],
+    ["Metode pembayaran", paymentMethodLabel],
     ["Jumlah peserta", `${booking.pax_count} pax`],
     ["Koordinator", booking.coordinator_name],
     ["Email", booking.coordinator_email],
@@ -75,8 +77,8 @@ export default async function AdminVerificationDetailPage({
         actions={
           <>
             <span className={`a-pill ${pill.cls}`}>{pill.label}</span>
-            {booking.payment_proof_webp && (
-              <ProofModal src={booking.payment_proof_webp} label="Perbesar Bukti" />
+            {proofs.length > 0 && (
+              <ProofModal src={`/api/bookings/proofs/${proofs[0].id}?code=${encodeURIComponent(booking.booking_code)}`} label="Perbesar Bukti" />
             )}
           </>
         }
@@ -84,16 +86,16 @@ export default async function AdminVerificationDetailPage({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <AdminStat
-          label="Total Pembayaran (100%)"
+          label="Total Tagihan"
           value={formatRupiah(total).replace(",00", "")}
-          note={booking.price_type === "PER_PERSON" ? "Per peserta · Tanpa DP" : "Tarif rombongan · Tanpa DP"}
+          note={`Dana disahkan ${formatRupiah(Number(booking.dp_amount))}`}
           icon={<Wallet size={17} />}
           tone="accent"
         />
         <AdminStat
           label="Metode &amp; Bukti"
           value={paymentMethodLabel}
-          note={booking.payment_proof_webp ? "Bukti bayar terunggah" : "Belum ada bukti unggahan"}
+          note={`${proofs.length} bukti pembayaran tercatat`}
           icon={<Receipt size={17} />}
         />
         <AdminStat
@@ -108,37 +110,20 @@ export default async function AdminVerificationDetailPage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
-          <AdminSection
-            title="Inspeksi Bukti Transfer"
-            note="Cocokkan nominal transfer, pengirim, dan tanggal transaksi"
-          >
-            <div className="p-4 sm:p-5">
-              {booking.payment_proof_webp ? (
-                <div className="a-card-soft flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-start">
-                  <div className="aspect-[4/3] w-full max-w-xs shrink-0 overflow-hidden rounded bg-[var(--surface-3)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={booking.payment_proof_webp}
-                      alt="Bukti pembayaran"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="a-display text-sm text-[var(--ink)]">Bukti diunggah pengunjung</p>
-                    <p className="mt-2 text-[0.7rem] leading-relaxed text-[var(--muted)]">
-                      Periksa nominal transfer penuh 100% ({formatRupiah(total)}) sebelum
-                      memvalidasi dan mengonfirmasi jadwal kunjungan.
-                    </p>
-                    <div className="mt-3">
-                      <ProofModal src={booking.payment_proof_webp} label="Buka Layar Penuh" />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-              <div className="a-card-soft px-5 py-8 text-center text-xs text-[var(--muted)]">
-                Belum ada bukti bayar WebP terunggah.
-              </div>
-              )}
+          <AdminSection title="Pemeriksaan Bukti Pembayaran" note="Periksa mutasi rekening sebelum mengesahkan setiap nominal">
+            <div className="space-y-4 p-4 sm:p-5">
+              {proofs.length === 0 && <p className="text-xs text-[var(--muted)]">Belum ada bukti pembayaran.</p>}
+              {proofs.map((proof, index) => <div key={proof.id} className="a-card-soft p-4">
+                <p className="a-label">Bukti {index + 1} · {proof.verification_status}</p>
+                <p className="mt-2 text-xs text-[var(--ink)]">{proof.verification_reason}</p>
+                <p className="mt-1 text-xs text-[var(--muted)]">Nominal OCR: {proof.detected_amount === null ? "Belum terbaca" : formatRupiah(proof.detected_amount)}</p>
+                <p className="mt-1 text-xs text-[var(--muted)]">Keyakinan OCR: {proof.ocr_confidence === null ? "Tidak tersedia" : `${proof.ocr_confidence}%`}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/bookings/proofs/${proof.id}?code=${encodeURIComponent(booking.booking_code)}`} alt={`Bukti pembayaran ${index + 1}`} className="mt-3 max-h-72 w-full rounded object-contain" />
+                <div className="mt-2"><ProofModal src={`/api/bookings/proofs/${proof.id}?code=${encodeURIComponent(booking.booking_code)}`} label="Perbesar Bukti" /></div>
+                <PaymentProofDecision bookingId={booking.id} proofId={proof.id}
+                  detectedAmount={proof.detected_amount} confirmedAmount={proof.confirmed_amount} />
+              </div>)}
             </div>
           </AdminSection>
 
@@ -155,6 +140,7 @@ export default async function AdminVerificationDetailPage({
               initialStatus={booking.status}
               initialGuideName={booking.guide_name}
               initialAdminNotes={booking.admin_notes}
+              paymentManaged={booking.source === "WEB" && proofs.length > 0}
             />
           </AdminSection>
 
@@ -181,7 +167,9 @@ export default async function AdminVerificationDetailPage({
         <div className="space-y-4 lg:col-span-5">
           <AdminSection title="Tindakan Cepat Status" note="Perubahan langsung memperbarui E-Ticket">
             <div className="p-4 sm:p-5">
-              <VerificationActions bookingId={booking.id} status={booking.status} />
+              <VerificationActions bookingId={booking.id} status={booking.status}
+                canConfirm={!booking.refund_requested_at && (booking.source === "ADMIN" || Number(booking.dp_amount) >= total)}
+                canCancel={Number(booking.dp_amount) === 0} />
               <p className="mt-4 flex items-start gap-2 text-[0.65rem] leading-relaxed text-[var(--muted)]">
                 <CheckCircle size={12} className="mt-0.5 shrink-0 text-[var(--jade)]" />
                 Konfirmasi mengunci tanggal kunjungan. Membatalkan membuka kembali slot untuk grup
@@ -230,11 +218,18 @@ export default async function AdminVerificationDetailPage({
                 <span className="font-mono font-semibold text-[var(--ink)]">{paymentMethodLabel}</span>
               </div>
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-3">
-                <span className="a-label">Total Pembayaran Full (100%)</span>
+                <span className="a-label">Sisa Tagihan</span>
                 <span className="a-display text-lg text-[var(--accent)]">
-                  {formatRupiah(total)}
+                  {formatRupiah(Math.max(0, total - Number(booking.dp_amount)))}
                 </span>
               </div>
+              {booking.payment_hold_expires_at && <p className="text-xs text-[var(--muted)]">Tanggal ditahan sampai {new Date(booking.payment_hold_expires_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB.</p>}
+              {booking.refund_requested_at && <div className="rounded border border-[var(--line)] p-3 text-xs">
+                <p className="font-semibold">Permintaan pengembalian dana</p>
+                <p className="mt-1">Hubungi pelanggan melalui WhatsApp, pastikan dana yang masuk, lalu catat penyelesaiannya.</p>
+                {booking.refund_resolved_at ? <p className="mt-2">Selesai: {formatRupiah(Number(booking.refund_amount || 0))}. {booking.refund_note}</p>
+                  : <ResolveRefundButton bookingId={booking.id} confirmedAmount={Number(booking.dp_amount)} />}
+              </div>}
             </div>
           </AdminSection>
 

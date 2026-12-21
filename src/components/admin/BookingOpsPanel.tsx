@@ -14,6 +14,7 @@ export function BookingOpsPanel({
   initialStatus,
   initialGuideName,
   initialAdminNotes,
+  paymentManaged = false,
 }: {
   bookingId: number;
   initialVisitDate: string;
@@ -23,6 +24,7 @@ export function BookingOpsPanel({
   initialStatus: string;
   initialGuideName: string | null;
   initialAdminNotes: string | null;
+  paymentManaged?: boolean;
 }) {
   const router = useRouter();
   const allowedTimes = getAllowedVisitTimes(packageSlug);
@@ -51,7 +53,7 @@ export function BookingOpsPanel({
         body: JSON.stringify({
           action: "update_booking_ops",
           bookingId,
-          status,
+          status: paymentManaged ? undefined : status,
           visitDate: visitDate !== initialVisitDate.slice(0, 10) ? visitDate : undefined,
           visitTime,
           paymentMethod,
@@ -126,7 +128,7 @@ export function BookingOpsPanel({
           </select>
         </label>
 
-        <label className="block">
+        {!paymentManaged && <label className="block">
           <span className="a-label">Status Kunjungan</span>
           <select
             value={status}
@@ -139,7 +141,7 @@ export function BookingOpsPanel({
             <option value="COMPLETED">Selesai Berkunjung</option>
             <option value="CANCELLED">Dibatalkan</option>
           </select>
-        </label>
+        </label>}
       </div>
 
       <label className="block">

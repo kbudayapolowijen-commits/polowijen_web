@@ -15,6 +15,8 @@ import {
   Clock,
   CloudArrowUp,
   Copy,
+  DownloadSimple,
+  FileText,
   ImageSquare,
   Info,
   Lock,
@@ -64,6 +66,8 @@ interface CreatedBookingSummary {
   total_price: number;
   payment_method: string;
   status: string;
+  detected_amount?: number | null;
+  verification_status?: string;
 }
 
 export function BookingFormClient({
@@ -194,7 +198,8 @@ export function BookingFormClient({
   const isSelectedDateUnavailable =
     visitDate < minSelectableDate || bookedSet.has(visitDate) || blockedMap.has(visitDate);
 
-  const hasQris = Boolean(settings?.qris_image_webp);
+  const qrisSrc = settings?.qris_image_webp || "/images/qris-polowijen.webp";
+  const hasQris = Boolean(qrisSrc);
 
   const scrollToTop = () => {
     rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -267,7 +272,7 @@ export function BookingFormClient({
     setError(null);
 
     try {
-      const compressedWebp = await compressImageToWebp(file, 960, 75 * 1024);
+      const compressedWebp = await compressImageToWebp(file);
       const approxBytes = Math.round((compressedWebp.length * 3) / 4);
       setProofSizeKb(Math.round(approxBytes / 1024));
       setProofWebp(compressedWebp);
@@ -325,7 +330,7 @@ export function BookingFormClient({
 
   const waConfirmText = createdBooking
     ? encodeURIComponent(
-        `Halo Admin Kampung Budaya Polowijen, saya ${coordinatorName} dari ${institutionName}. Saya telah melakukan pembayaran penuh (100%) dan mengunggah bukti bayar untuk reservasi:\n- Kode Booking: ${createdBooking.booking_code}\n- Paket: ${selectedPkg.name}\n- Jadwal: ${formatDateId(createdBooking.visit_date)}, pukul ${createdBooking.visit_time} WIB\n- Peserta: ${clampPax(paxCount)} orang\n- Metode Bayar: ${formatPaymentMethodLabel(createdBooking.payment_method)}\n- Total Lunas: ${formatRupiah(Number(createdBooking.total_price))}\n\nMohon validasi reservasi kami. Terima kasih.`
+        `Halo Admin Kampung Budaya Polowijen, saya ${coordinatorName} dari ${institutionName}. Saya telah mengunggah bukti pembayaran untuk reservasi:\n- Kode Booking: ${createdBooking.booking_code}\n- Paket: ${selectedPkg.name}\n- Jadwal: ${formatDateId(createdBooking.visit_date)}, pukul ${createdBooking.visit_time} WIB\n- Peserta: ${clampPax(paxCount)} orang\n- Metode Bayar: ${formatPaymentMethodLabel(createdBooking.payment_method)}\n- Total Tagihan: ${formatRupiah(Number(createdBooking.total_price))}\n\nMohon pemeriksaan bukti dan dana masuk. Terima kasih.`
       )
     : "";
 
@@ -830,7 +835,7 @@ export function BookingFormClient({
                 <div className="mt-3 flex items-baseline justify-between border-t border-[var(--line)] pt-3">
                   <div>
                     <span className="block text-xs font-bold text-[var(--ink)] uppercase">
-                      Total Biaya (Lunas 100%)
+                      Total Biaya Kunjungan
                     </span>
                     <span className="font-mono-tech text-[10px] text-[var(--muted)]">
                       Pembayaran penuh tanpa DP
@@ -840,6 +845,23 @@ export function BookingFormClient({
                     {formatRupiah(totalPrice)}
                   </span>
                 </div>
+              </div>
+
+              <div className="mt-4 flex items-start gap-2.5 rounded-[4px] border border-[var(--line)] bg-[var(--ground)] px-3.5 py-3 text-xs text-[var(--muted)]">
+                <FileText size={16} className="mt-0.5 shrink-0 text-[var(--jade)]" />
+                <p className="leading-relaxed">
+                  Untuk rombongan tugas belajar, dokumentasi, atau penelitian/skripsi, tinjau syarat
+                  izin dan unggahan karya pada{" "}
+                  <Link
+                    href="/sop"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--accent)] underline"
+                  >
+                    halaman SOP Kunjungan
+                  </Link>
+                  .
+                </p>
               </div>
 
               <button
@@ -866,15 +888,15 @@ export function BookingFormClient({
           <div className="space-y-5 lg:col-span-7">
             <div className="rounded-[4px] border border-[var(--line)] bg-[var(--surface)] p-6">
               <span className="font-mono-tech mb-2 block text-xs tracking-[0.16em] text-[var(--accent)] uppercase">
-                TAHAP 02 • PILIH METODE PEMBAYARAN (FULL 100%)
+                TAHAP 02 • PILIH METODE PEMBAYARAN
               </span>
               <h1 className="font-display text-2xl font-extrabold text-[var(--ink)]">
-                Pembayaran Penuh Tanpa DP
+                Rincian Pembayaran
               </h1>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-                Pilih metode pembayaran yang paling nyaman. Seluruh transaksi kunjungan dibayarkan
-                penuh 100% sebesar{" "}
+                Pilih metode pembayaran yang paling nyaman. Total tagihan kunjungan adalah{" "}
                 <strong className="text-[var(--ink)]">{formatRupiah(totalPrice)}</strong>.
+                Jika pembayaran masih kurang, bukti tambahan dapat diunggah setelah admin memeriksa dana yang masuk.
               </p>
 
               <div className="mt-6 grid gap-4">
@@ -943,10 +965,15 @@ export function BookingFormClient({
                       )}
                     </div>
                     <p className="mt-1 text-xs text-[var(--muted)]">
-                      {hasQris
-                        ? "Pindai kode QRIS resmi Kampung Budaya Polowijen dari aplikasi e-wallet atau mobile banking Anda."
-                        : "QRIS belum diunggah oleh pengelola. Silakan gunakan metode Transfer Bank."}
+                      Pindai kode QRIS resmi Kampung Budaya Polowijen dari aplikasi e-wallet atau
+                      mobile banking Anda.
                     </p>
+                    <div className="mt-3 rounded border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 font-mono-tech text-xs">
+                      <p className="font-bold text-[var(--ink)]">{settings?.qris_merchant_name}</p>
+                      <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                        NMID: {settings?.qris_nmid}
+                      </p>
+                    </div>
                   </div>
                 </button>
               </div>
@@ -991,7 +1018,7 @@ export function BookingFormClient({
 
               <div className="mt-4 flex items-baseline justify-between">
                 <span className="text-xs font-bold text-[var(--ink)] uppercase">
-                  Total Pembayaran (100%)
+                  Total Tagihan
                 </span>
                 <span className="font-display text-2xl font-extrabold text-[var(--accent)]">
                   {formatRupiah(totalPrice)}
@@ -1032,17 +1059,17 @@ export function BookingFormClient({
                 TAHAP 03 • INSTRUKSI &amp; UNGGAH BUKTI PEMBAYARAN
               </span>
               <h1 className="font-display text-2xl font-extrabold text-[var(--ink)]">
-                Selesaikan Pembayaran 100%
+                Selesaikan Pembayaran
               </h1>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-                Lakukan pembayaran tepat sesuai total tagihan di bawah, lalu unggah bukti transaksi
-                untuk mengunci tanggal dan mengajukan validasi ke Admin.
+                Lakukan pembayaran, lalu unggah bukti transaksi untuk diperiksa Admin.
+                Pembayaran sebagian dapat dilunasi dengan bukti tambahan.
               </p>
 
               <div className="mt-5 rounded-[4px] border border-[var(--line)] bg-[var(--ground)] p-5">
                 <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-3">
                   <span className="font-mono-tech text-xs font-semibold text-[var(--muted)] uppercase">
-                    Nominal Transfer / Bayar (100%)
+                    Total Tagihan
                   </span>
                   <span className="font-display text-2xl font-extrabold text-[var(--accent)]">
                     {formatRupiah(totalPrice)}
@@ -1073,22 +1100,30 @@ export function BookingFormClient({
                   </div>
                 ) : (
                   <div className="mt-4 text-center">
-                    <p className="mb-3 text-xs font-semibold text-[var(--ink)]">
+                    <p className="mb-1 text-xs font-semibold text-[var(--ink)]">
                       Pindai QRIS Resmi Kampung Budaya Polowijen
                     </p>
-                    {settings?.qris_image_webp ? (
-                      <div className="mx-auto max-w-xs overflow-hidden rounded-[4px] border border-[var(--line)] bg-white p-3">
-                        <img
-                          src={settings.qris_image_webp}
-                          alt="QRIS Kampung Budaya Polowijen"
-                          className="mx-auto max-h-72 w-full object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <p className="text-xs text-[#9f2d20]">
-                        QRIS belum tersedia. Silakan kembali dan pilih Transfer Bank.
-                      </p>
-                    )}
+                    <p className="mb-3 font-mono-tech text-[11px] text-[var(--muted)]">
+                      NMID: {settings?.qris_nmid}
+                    </p>
+                    <div className="mx-auto max-w-xs overflow-hidden rounded-[4px] border border-[var(--line)] bg-white p-3 shadow-xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={qrisSrc}
+                        alt={`QRIS Resmi ${settings?.qris_merchant_name || "Kampung Budaya Polowijen"}`}
+                        className="mx-auto max-h-80 w-full object-contain"
+                      />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                      <a
+                        href={qrisSrc}
+                        download="qris-kampung-budaya-polowijen.webp"
+                        className="inline-flex items-center gap-1.5 rounded border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 font-mono-tech text-[11px] font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      >
+                        <DownloadSimple size={14} weight="bold" />
+                        <span>Unduh Gambar QRIS</span>
+                      </a>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1103,7 +1138,7 @@ export function BookingFormClient({
                     Unggah Bukti Pembayaran
                   </h2>
                   <p className="text-xs text-[var(--muted)]">
-                    Kompresi WebP otomatis di browser (&lt; 80 KB).
+                    Terima WebP, PNG, JPG, atau JPEG. Gambar dikompresi otomatis agar tulisan tetap terbaca.
                   </p>
                 </div>
                 {proofSizeKb && (
@@ -1146,7 +1181,7 @@ export function BookingFormClient({
                 )}
                 <input
                   type="file"
-                  accept="image/*"
+                    accept="image/webp,image/png,image/jpeg,.jpg,.jpeg"
                   onChange={handleProofFileChange}
                   disabled={compressingProof || submitting}
                   className="hidden"
@@ -1196,7 +1231,8 @@ export function BookingFormClient({
                   {createdBooking.booking_code}
                 </h1>
                 <p className="mt-1.5 text-xs text-[var(--muted)]">
-                  Jadwal kunjungan telah dicatat dan bukti pembayaran full 100% berhasil dikirim.
+                  Bukti pembayaran telah dicatat. Admin akan memastikan dana yang benar-benar masuk.
+                  {createdBooking.status !== "WAITING_VERIFICATION" && " Tanggal belum ditahan sampai admin memeriksa pembayaran."}
                 </p>
               </div>
               <span className="a-pill a-pill--wait !px-3.5 !py-1.5 text-xs">
@@ -1241,14 +1277,25 @@ export function BookingFormClient({
 
               <div className="rounded border border-[var(--line)] bg-[var(--ground)] p-3.5">
                 <dt className="font-mono-tech text-[10px] text-[var(--muted)] uppercase">
-                  Pembayaran Full (100%)
+                  Total Tagihan
                 </dt>
                 <dd className="mt-1 font-mono-tech font-bold text-[var(--ink)]">
                   {formatRupiah(Number(createdBooking.total_price))} ·{" "}
                   {formatPaymentMethodLabel(createdBooking.payment_method)}
                 </dd>
               </div>
+              {createdBooking.detected_amount != null && <div className="rounded border border-[var(--line)] bg-[var(--ground)] p-3.5">
+                <dt className="font-mono-tech text-[10px] text-[var(--muted)] uppercase">Nominal yang terbaca dari foto</dt>
+                <dd className="mt-1 font-mono-tech font-bold text-[var(--ink)]">{formatRupiah(createdBooking.detected_amount)} · Belum dikonfirmasi admin</dd>
+              </div>}
             </dl>
+
+            {createdBooking.detected_amount != null && createdBooking.detected_amount < Number(createdBooking.total_price) &&
+              <div className="mt-5 rounded border border-[var(--line)] bg-[var(--ground)] p-4 text-xs text-[var(--ink)]">
+                <p className="font-semibold">Nominal pada foto lebih kecil dari tagihan.</p>
+                <p className="mt-1">Perkiraan selisih: {formatRupiah(Number(createdBooking.total_price) - createdBooking.detected_amount)}.
+                  Admin akan memastikan dana masuk. Setelah itu Anda dapat mengunggah bukti pelunasan atau meminta pengembalian dana dari detail reservasi.</p>
+              </div>}
 
             {/* Primary WhatsApp Confirmation CTA */}
             <div className="mt-6 rounded-[4px] border border-[var(--jade)]/35 bg-[#e7eee0]/55 p-5">

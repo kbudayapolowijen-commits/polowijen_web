@@ -14,7 +14,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { formatPaymentMethodLabel } from "@/core/booking/rules";
 import { getSessionUser } from "@/infrastructure/auth/session";
-import { getBookingDetail, getCounts, listUserBookings } from "@/infrastructure/db/repositories/booking";
+import { getBookingDetail, getCounts, listUserBookings, listPaymentProofs } from "@/infrastructure/db/repositories/booking";
 import { getSiteSettings } from "@/infrastructure/db/repositories/settings";
 import { formatDateId, formatRupiah } from "@/shared/format";
 import { statusPill } from "@/shared/status";
@@ -42,6 +42,7 @@ export default async function BookingDetailPage({
   if (!booking) {
     notFound();
   }
+  const proofs = await listPaymentProofs(booking.id);
 
   let counts: { pending?: number } | undefined = undefined;
   if (user?.role === "ADMIN") {
@@ -50,7 +51,7 @@ export default async function BookingDetailPage({
     const myBookings = await listUserBookings(user.id, user.email);
     counts = {
       pending: myBookings.filter(
-        (b) => b.status === "PENDING_PAYMENT" || b.status === "WAITING_VERIFICATION"
+        (b) => ["PENDING_PAYMENT", "WAITING_VERIFICATION", "PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(b.status)
       ).length,
     };
   }
@@ -69,7 +70,9 @@ export default async function BookingDetailPage({
       : booking.status === "CONFIRMED"
         ? "Pembayaran telah divalidasi Admin. Tunjukkan Kode Booking E-Ticket ini saat rombongan tiba di Kampung Budaya Polowijen."
         : booking.status === "WAITING_VERIFICATION"
-          ? "Bukti pembayaran full 100% sudah diterima. Pengelola sedang memvalidasi transaksi Anda — klik tombol konfirmasi WhatsApp di samping untuk mempercepat validasi."
+          ? "Bukti pembayaran telah diterima. Admin sedang memastikan dana masuk."
+          : ["PAYMENT_REVIEW", "PARTIAL_PAYMENT", "PARTIAL_HOLD"].includes(booking.status)
+            ? "Bukti sedang ditinjau. Jika dana yang masuk kurang, unggah bukti pelunasan atau minta pengembalian dana. Tanggal ditahan 24 jam hanya setelah admin memastikan pembayaran sebagian."
           : booking.status === "CANCELLED"
             ? "Pesanan ini telah dibatalkan dan tanggal kunjungan dibuka kembali untuk grup lain."
             : "Tanggal kunjungan telah dicatat untuk grup Anda. Silakan lakukan pembayaran penuh (100%) dan unggah bukti pembayaran di samping.";
@@ -236,7 +239,7 @@ export default async function BookingDetailPage({
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] pb-3">
                     <div>
                       <span className="a-label block">
-                        Total Pembayaran Full 100% ({booking.price_type === "PER_PERSON" ? "Per Orang" : "Paket Grup"})
+                        Total Tagihan ({booking.price_type === "PER_PERSON" ? "Per Orang" : "Paket Grup"})
                       </span>
                       <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
                         <Bank size={13} className="text-[var(--jade)]" />
@@ -250,16 +253,38 @@ export default async function BookingDetailPage({
 
                   <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
                     <p className="font-semibold text-[var(--ink)]">
-                      Rekening Resmi Kampung Budaya Polowijen:
+                      {booking.payment_method === "QRIS"
+                        ? "QRIS Resmi Kampung Budaya Polowijen:"
+                        : "Rekening Resmi Kampung Budaya Polowijen:"}
                     </p>
-                    <p className="font-mono">
-                      {settings.bank_name} · {settings.bank_account} a.n. {settings.bank_holder}
-                    </p>
+                    {booking.payment_method === "QRIS" ? (
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded border border-[var(--line)] bg-[var(--surface)] p-3">
+                        <div>
+                          <p className="font-semibold text-[var(--ink)]">
+                            {settings.qris_merchant_name}
+                          </p>
+                          <p className="font-mono text-[11px] text-[var(--muted)]">
+                            NMID: {settings.qris_nmid}
+                          </p>
+                        </div>
+                        <a
+                          href={settings.qris_image_webp || "/images/qris-polowijen.webp"}
+                          download="qris-kampung-budaya-polowijen.webp"
+                          className="a-btn a-btn-ghost !py-1.5 text-xs"
+                        >
+                          Unduh QRIS
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="font-mono">
+                        {settings.bank_name} · {settings.bank_account} a.n. {settings.bank_holder}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {isOwner && (
+              {isOwner && !booking.refund_requested_at && (
                 <VisitorBookingActions
                   bookingCode={booking.booking_code}
                   visitDate={booking.visit_date}
@@ -295,9 +320,15 @@ export default async function BookingDetailPage({
               <PaymentProofUploader
                 bookingCode={String(booking.booking_code)}
                 existingProof={
-                  booking.payment_proof_webp ? String(booking.payment_proof_webp) : null
+                  proofs.length === 0 && booking.payment_proof_webp ? String(booking.payment_proof_webp) : null
                 }
                 status={String(booking.status)}
+                proofs={proofs}
+                totalPrice={Number(booking.total_price)}
+                confirmedAmount={Number(booking.dp_amount)}
+                holdExpiresAt={booking.payment_hold_expires_at ?? null}
+                refundRequestedAt={booking.refund_requested_at ?? null}
+                canRequestRefund={isOwner}
               />
             </div>
           </div>

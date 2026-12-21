@@ -84,7 +84,7 @@ export function BookingsClient({
   const nextTripSteps = useMemo(() => {
     if (!nextTrip) return [];
     const hasProof =
-      Boolean(nextTrip.payment_proof_webp) ||
+      nextTrip.has_payment_proof ||
       nextTrip.dp_amount > 0 ||
       nextTrip.status === "WAITING_VERIFICATION" ||
       nextTrip.status === "CONFIRMED" ||
@@ -358,7 +358,7 @@ export function BookingsClient({
                           {b.booking_code}
                         </span>
                         <span className={`a-pill ${pill.cls}`}>{pill.label}</span>
-                        {b.payment_proof_webp && b.status === "WAITING_VERIFICATION" && (
+                        {b.has_payment_proof && b.status === "WAITING_VERIFICATION" && (
                           <span className="font-mono text-[10px] text-[#40592f]">
                             · Bukti diunggah
                           </span>

@@ -1,6 +1,9 @@
 export type BookingStatus =
   | "PENDING_PAYMENT"
   | "WAITING_VERIFICATION"
+  | "PAYMENT_REVIEW"
+  | "PARTIAL_PAYMENT"
+  | "PARTIAL_HOLD"
   | "CONFIRMED"
   | "COMPLETED"
   | "CANCELLED";
@@ -13,6 +16,7 @@ export type PaymentMethod = "BANK_TRANSFER" | "QRIS";
 export const ACTIVE_STATUSES: string[] = [
   "PENDING_PAYMENT",
   "WAITING_VERIFICATION",
+  "PARTIAL_HOLD",
   "CONFIRMED",
   "COMPLETED",
 ];
@@ -35,7 +39,12 @@ export interface AdminBooking {
   admin_notes: string | null;
   guide_name: string | null;
   source: string;
-  payment_proof_webp: string | null;
+  has_payment_proof: boolean;
+  payment_hold_expires_at?: string | null;
+  refund_requested_at?: string | null;
+  refund_resolved_at?: string | null;
+  refund_amount?: number | null;
+  refund_note?: string | null;
   status: string;
   created_at: string;
   package_name: string;
@@ -63,7 +72,10 @@ export interface UserBooking {
   package_slug: string;
   price_type: string;
   guide_name: string | null;
-  payment_proof_webp: string | null;
+  has_payment_proof: boolean;
+  payment_hold_expires_at?: string | null;
+  refund_requested_at?: string | null;
+  refund_resolved_at?: string | null;
   notes: string | null;
   whatsapp_number: string;
   created_at: string;
@@ -87,6 +99,9 @@ export interface BookingDetail {
   notes: string | null;
   guide_name: string | null;
   payment_proof_webp: string | null;
+  payment_hold_expires_at?: string | null;
+  refund_requested_at?: string | null;
+  refund_resolved_at?: string | null;
   status: string;
   created_at: string;
   package_name: string;
@@ -142,4 +157,18 @@ export interface SiteSettings {
   address: string;
   dp_percent: number;
   qris_image_webp: string | null;
+  qris_merchant_name: string;
+  qris_nmid: string;
+}
+
+export interface PaymentProofRecord {
+  id: number;
+  booking_id: number;
+  detected_amount: number | null;
+  ocr_confidence: number | null;
+  confirmed_amount: number | null;
+  verification_status: string;
+  verification_reason: string;
+  created_at: string;
+  confirmed_at: string | null;
 }
