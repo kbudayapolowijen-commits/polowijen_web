@@ -15,24 +15,6 @@ import {
 import { ConservationOrbitSection } from "@/components/landing/ConservationOrbitSection";
 import { CommunityMarqueeSection } from "@/components/landing/CommunityMarqueeSection";
 
-function mergeUniqueMedia(
-  primary: ReadonlyArray<{ src: string; alt: string }>,
-  secondary: ReadonlyArray<{ src: string; alt: string }>,
-  limit?: number
-): ShowcaseSlide[] {
-  const seen = new Set<string>();
-  const combined: ShowcaseSlide[] = [];
-
-  for (const item of [...primary, ...secondary]) {
-    if (!item.src || seen.has(item.src)) continue;
-    seen.add(item.src);
-    combined.push({ src: item.src, alt: item.alt });
-    if (limit && combined.length >= limit) break;
-  }
-
-  return combined;
-}
-
 /**
  * Editorial landing showcase following the 10-section sequence:
  * Minimal Hero + scroll merge -> Narrative intro + asymmetric photos ->
@@ -42,7 +24,7 @@ function mergeUniqueMedia(
  */
 export function LandingShowcase({
   packages,
-  posts = [],
+  posts: _posts = [],
   todayBooked,
 }: {
   packages: PackageItem[];
@@ -54,32 +36,19 @@ export function LandingShowcase({
     packages[0]?.slug ?? "paket-sambang-kampung"
   )}`;
 
-  const postPhotos = useMemo(
-    () =>
-      posts
-        .filter((post) => Boolean(post.image_webp))
-        .map((post) => ({ src: post.image_webp, alt: post.title })),
-    [posts]
-  );
-
-  const showcaseSlides = useMemo(
-    () =>
-      mergeUniqueMedia(
-        postPhotos.filter((_, idx) => idx < 3),
-        LANDING_COPY.showcaseFallback,
-        6
-      ),
-    [postPhotos]
+  const showcaseSlides: ShowcaseSlide[] = useMemo(
+    () => LANDING_COPY.showcaseFallback.map((item) => ({ src: item.src, alt: item.alt })),
+    []
   );
 
   const conservationImages = useMemo(
-    () => mergeUniqueMedia(LANDING_COPY.conservation.images, postPhotos, 6),
-    [postPhotos]
+    () => LANDING_COPY.conservation.images.map((item) => ({ src: item.src, alt: item.alt })),
+    []
   );
 
   const communityImages = useMemo(
-    () => mergeUniqueMedia(LANDING_COPY.community.images, postPhotos, 10),
-    [postPhotos]
+    () => LANDING_COPY.community.images.map((item) => ({ src: item.src, alt: item.alt })),
+    []
   );
 
   // Hero entrance runs on every landing mount, waiting for any active curtain to clear.

@@ -249,7 +249,7 @@ export const LANDING_COPY = {
     ctaLabel: "Jelajahi Paket",
     ctaHref: "/paket",
     image: "/images/pendopo-topeng.webp",
-    imageAlt: "Pendopo dan koleksi Topeng Malangan di Kampung Budaya Polowijen",
+    imageAlt: "Pementasan tari tradisi Topeng Malangan oleh penari Kampung Budaya Polowijen",
   },
   narrative: {
     eyebrow: "Akar yang Hidup",
@@ -262,7 +262,7 @@ export const LANDING_COPY = {
     },
     leftPhoto: {
       src: "/images/arsip-tari.webp",
-      alt: "Pertunjukan Tari Topeng Malangan di pelataran Polowijen",
+      alt: "Perajin mencanting batik motif tradisional di Kampung Budaya Polowijen",
     },
   },
   statement: {
@@ -281,40 +281,40 @@ export const LANDING_COPY = {
   },
   showcaseFallback: [
     {
-      src: "/images/KBP 1.jpg",
-      alt: "Pementasan tari Topeng Malangan bersama penari di Polowijen",
+      src: "/images/paket-edukasi.webp",
+      alt: "Lorong permukiman berornamen bambu dan gazebo asri Kampung Budaya Polowijen",
     },
     {
-      src: "/images/KBP 2.webp",
-      alt: "Dinding anyaman bambu berhiaskan puluhan karakter Topeng Malangan",
+      src: "/images/kbp-mocopat.webp",
+      alt: "Anak-anak dan warga belajar sinau tembang mocopat Jawa di pelataran bambu",
     },
     {
       src: "/images/arsip-galeri.webp",
-      alt: "Pertunjukan tari tradisional Topeng Malangan di pelataran",
-    },
-    {
-      src: "/images/KBP 3.jpg",
-      alt: "Peserta lokakarya melukis topeng kayu Malangan",
+      alt: "Penari dan tokoh kampung mengenakan kostum Topeng Malangan saat peresmian",
     },
     {
       src: "/images/arsip-wayang.webp",
-      alt: "Wayang topeng dan ragam kriya warisan Polowijen",
+      alt: "Pementasan tari Topeng Malangan di panggung malam Polowijen",
     },
     {
-      src: "/images/paket-edukasi.webp",
-      alt: "Kunjungan studi rombongan pelajar dan mahasiswa di sanggar",
+      src: "/images/kbp-kriya-pahat.webp",
+      alt: "Bakal ukiran topeng kayu sengon khas sanggar pahat Polowijen",
+    },
+    {
+      src: "/images/kbp-kunjungan-kampus.webp",
+      alt: "Rombongan mahasiswa peserta outing class berkunjung ke Kampung Budaya Polowijen",
     },
   ],
   story: {
     eyebrow: "Kisah Kampung",
     lead: "Berakar pada silsilah panjang sejak masa Ki Tjondro Suwono dan dihidupkan kembali sejak 2017, Polowijen berdiri di atas gotong royong warga—mengubah gang kampung menjadi ruang belajar terbuka bagi seni, sejarah, dan adat Jawa Timur.",
     leftPhoto: {
-      src: "/images/sambung-kampung.webp",
-      alt: "Pelataran dan gerbang simbolis Topeng Malangan",
+      src: "/images/kbp-pendopo-bambu.webp",
+      alt: "Rumah bambu berhiaskan koleksi Topeng Malangan di Kampung Budaya Polowijen",
     },
     rightPhoto: {
-      src: "/images/KBP 5.jpg",
-      alt: "Sesi dialog dan sarasehan budaya bersama pengunjung di gazebo bambu",
+      src: "/images/kbp-sarasehan-gazebo.webp",
+      alt: "Sesi dialog dan sarasehan budaya bersama pengunjung di gazebo bambu Polowijen",
     },
     caption:
       "Hari ini, seluruh aktivitas belajar, kuliner pawon, dan pelestarian topeng dikelola secara kolektif oleh warga dan penggerak Kampung Budaya Polowijen.",
@@ -325,26 +325,26 @@ export const LANDING_COPY = {
     ctaLabel: "Pelajari Upaya Kami",
     ctaHref: "/pelestarian",
     images: [
-      { src: "/images/arsip-topeng.webp", alt: "Ukiran Topeng Malangan" },
-      { src: "/images/hasta-karya.webp", alt: "Peralatan melukis topeng" },
-      { src: "/images/sobo-pawon.webp", alt: "Kudapan tradisional pawon" },
-      { src: "/images/medoyoh.webp", alt: "Seniman topeng senior Polowijen" },
-      { src: "/images/arsip-tari.webp", alt: "Gerak tari tradisi" },
-      { src: "/images/KBP 4.jpg", alt: "Proses mencanting batik Polowijen" },
+      { src: "/images/arsip-topeng.webp", alt: "Koleksi Topeng Malangan Polowijen" },
+      { src: "/images/hasta-karya.webp", alt: "Melukis karakter Topeng Malangan di sanggar" },
+      { src: "/images/sobo-pawon.webp", alt: "Sajian kudapan tradisional dan nasi berkat pawon" },
+      { src: "/images/medoyoh.webp", alt: "Suasana medayoh dan sarasehan warga di gazebo bambu" },
+      { src: "/images/arsip-tari.webp", alt: "Proses mencanting batik motif Polowijen" },
+      { src: "/images/kbp-kriya-pahat.webp", alt: "Pahatan topeng kayu sengon sebelum pewarnaan" },
     ],
   },
   community: {
     eyebrow: "Komunitas",
     lead: "Tujuan kami melampaui pelestarian benda—ia tentang manusia di dalamnya. Bersama perajin, ibu-ibu pawon, penari muda, dan peneliti kampus, setiap kunjungan ikut menggerakkan ekonomi warga Polowijen.",
     images: [
-      { src: "/images/KBP 1.jpg", alt: "Penari Topeng Malangan Polowijen" },
-      { src: "/images/KBP 3.jpg", alt: "Peserta mewarnai topeng tradisi" },
-      { src: "/images/KBP 4.jpg", alt: "Ibu-ibu warga membatik motif kampung" },
-      { src: "/images/KBP 5.jpg", alt: "Sarasehan budaya di pendopo bambu" },
-      { src: "/images/kbp 6.jpg", alt: "Workshop kriya batik Malang bersama warga" },
-      { src: "/images/sobo-pawon.webp", alt: "Sajian jajanan tradisional dari dapur warga" },
-      { src: "/images/medoyoh.webp", alt: "Maestro pahat topeng bersama tamu" },
-      { src: "/images/paket-sambang-kampung.webp", alt: "Suasana penyambutan rombongan kampung" },
+      { src: "/images/kbp-gladhi-tari.webp", alt: "Gladhi tari Topeng Malangan bersama penari kampung" },
+      { src: "/images/kbp-pasar-jajanan.webp", alt: "Ibu-ibu warga menyajikan jajanan tradisional Pasar Minggu Legi" },
+      { src: "/images/kbp-galeri-bambu.webp", alt: "Dinding anyaman bambu galeri foto dokumentasi KBP" },
+      { src: "/images/kbp-dolanan-tradisi.webp", alt: "Permainan tradisional bersama warga dan pengunjung" },
+      { src: "/images/kbp-musik-kothekan.webp", alt: "Anak-anak memainkan musik tradisi kothekan di pendopo" },
+      { src: "/images/kbp-wayang-topeng.webp", alt: "Pementasan gebyak wayang topeng Polowijen" },
+      { src: "/images/sambung-kampung.webp", alt: "Rombongan tamu menikmati sajian kuliner pawon bersama warga" },
+      { src: "/images/kbp-sarasehan-gazebo.webp", alt: "Sarasehan budaya di gazebo bambu Kampung Budaya Polowijen" },
     ],
   },
   plan: {
@@ -354,6 +354,6 @@ export const LANDING_COPY = {
     body: "Pilih paket yang paling tepat, tentukan tanggal dan jam kunjungan mulai pukul 10.00 WIB di kalender eksklusif 1 grup per hari, bayar penuh tanpa DP, lalu konfirmasi via WhatsApp.",
     ctaLabel: "Pesan Kunjungan",
     image: "/images/selamatan-metri.webp",
-    imageAlt: "Suasana selamatan tradisi warga Kampung Budaya Polowijen",
+    imageAlt: "Ritual jamasan dan selamatan tradisi bersama sesepuh Kampung Budaya Polowijen",
   },
 } as const;
